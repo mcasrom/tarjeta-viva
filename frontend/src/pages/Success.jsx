@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { createCheckout, getCard, getConfig, qrUrl, publicUrl, vcfUrl } from '../lib/api';
+import { createCheckout, getCard, getConfig, qrUrl, publicUrl, trackClick, vcfUrl } from '../lib/api';
 import { editPath, editToken, rememberEdit } from '../lib/edit';
 import Layout from '../components/Layout';
 
@@ -11,6 +11,7 @@ export default function Success() {
   const [error, setError] = useState('');
   const [billing, setBilling] = useState(false);
   const [paying, setPaying] = useState(false);
+  const [shared, setShared] = useState(false);
 
   useEffect(() => {
     if (card) return;
@@ -19,6 +20,19 @@ export default function Success() {
 
   useEffect(() => { rememberEdit(card); }, [card]);
   useEffect(() => { getConfig().then((config) => setBilling(Boolean(config.billing))).catch(() => {}); }, []);
+
+  const phoneDigits = (card?.phone || '').replace(/[^\d]/g, '');
+  const whatsapp = phoneDigits ? `https://wa.me/${phoneDigits}` : '';
+
+  async function shareCard() {
+    if (!card) return;
+    trackClick(card.id, 'share');
+    try {
+      if (navigator.share) await navigator.share({ title: `${card.name} · Tarjeta Viva`, url: publicUrl(card) });
+      else await navigator.clipboard.writeText(publicUrl(card));
+      setShared(true);
+    } catch { /* cancelado */ }
+  }
 
   async function activatePro() {
     const token = editToken(card);
@@ -44,7 +58,14 @@ export default function Success() {
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={qrUrl(card)} download={`tarjeta-viva-${card.id}.png`} className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Descargar QR</a>
             <a href={publicUrl(card)} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Abrir tarjeta</a>
-            <a href={vcfUrl(card)} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Guardar contacto</a>
+            <a href={vcfUrl(card)} onClick={() => trackClick(card.id, 'vcf')} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Guardar contacto</a>
+            {whatsapp && <a href={whatsapp} onClick={() => trackClick(card.id, 'whatsapp')} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">WhatsApp</a>}
+            <button type="button" onClick={shareCard} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">{shared ? 'Enlace copiado' : 'Compartir'}</button>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+            {card.email && <a className="underline underline-offset-4 hover:text-clay" href={`mailto:${card.email}`} onClick={() => trackClick(card.id, 'email')}>Email</a>}
+            {card.phone && <a className="underline underline-offset-4 hover:text-clay" href={`tel:${card.phone}`} onClick={() => trackClick(card.id, 'phone')}>Llamar</a>}
+            {card.website && <a className="underline underline-offset-4 hover:text-clay" href={card.website} target="_blank" rel="noreferrer" onClick={() => trackClick(card.id, 'website')}>Web</a>}
           </div>
           <p className="mt-5 rounded-xl bg-moss/10 px-4 py-3 text-xs leading-5 text-ink/65">
             Guarda el enlace privado de edición: es la única forma de cambiar tus datos sin cambiar el QR.
