@@ -97,14 +97,15 @@ test('cuenta visitas sin bloquear y devuelve stats', async () => {
   const { app: a } = app();
   const created = await request(a).post('/api/cards').send({ name: 'Vistas', email: 'v@example.com' });
   const id = created.body.data.id;
+  const token = new URL(created.body.data.edit_url).hash.slice(1);
   await request(a).get(`/api/cards/${id}`);
   await new Promise((resolve) => setTimeout(resolve, 20));
-  const stats = await request(a).get(`/api/cards/${id}/stats`);
+  const stats = await request(a).get(`/api/cards/${id}/stats`).set('X-Edit-Token', token);
   assert.equal(stats.status, 200);
   assert.equal(stats.body.data.views, 1);
   await request(a).get(`/api/cards/${id}?count=0`);
   await new Promise((resolve) => setTimeout(resolve, 20));
-  const stats2 = await request(a).get(`/api/cards/${id}/stats`);
+  const stats2 = await request(a).get(`/api/cards/${id}/stats`).set('X-Edit-Token', token);
   assert.equal(stats2.body.data.views, 1);
 });
 
@@ -115,4 +116,62 @@ test('la plantilla Pro exige el flag premium y se guarda', async () => {
   const created = await request(a).post('/api/cards').send({ name: 'Pro', email: 'pro@example.com', template: 'pro', premium: true });
   assert.equal(created.status, 201);
   assert.equal(created.body.data.is_premium, true);
+});
+
+test('edición privada, vCard, clics agregados y borrado', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({
+    name: 'Editora', email: 'editora@example.com', phone: '+34 600 111 222', website: 'example.com',
+  });
+  assert.equal(created.status, 201);
+  const card = created.body.data;
+  const token = new URL(card.edit_url).hash.slice(1);
+  assert.ok(token.length > 20);
+
+  const unauthStats = await request(a).get(`/api/cards/${card.id}/stats`);
+  assert.equal(unauthStats.status, 401);
+
+  const patched = await request(a)
+    .patch(`/api/cards/${card.id}`)
+    .set('X-Edit-Token', token)
+    .send({ name: 'Editora Actualizada', email: 'nueva@example.com', phone: '+34 600 333 444', website: 'example.org' });
+  assert.equal(patched.status, 200, JSON.stringify(patched.body));
+  assert.equal(patched.body.data.name, 'Editora Actualizada');
+
+  const badPatch = await request(a).patch(`/api/cards/${card.id}`).set('X-Edit-Token', 'mal').send({ name: 'No', email: 'x@y.z' });
+  assert.equal(badPatch.status, 401);
+
+  const vcf = await request(a).get(`/api/cards/${card.id}/vcf`);
+  assert.equal(vcf.status, 200);
+  assert.match(vcf.headers['content-type'], /text\/vcard/);
+  assert.match(vcf.text, /BEGIN:VCARD/);
+  assert.match(vcf.text, /Editora Actualizada/);
+
+  await request(a).post(`/api/cards/${card.id}/click`).send({ channel: 'whatsapp' });
+  await request(a).post(`/api/cards/${card.id}/click`).send({ channel: 'whatsapp' });
+  await request(a).post(`/api/cards/${card.id}/click`).send({ channel: 'inventado' });
+  const stats = await request(a).get(`/api/cards/${card.id}/stats`).set('X-Edit-Token', token);
+  assert.equal(stats.status, 200);
+  assert.equal(stats.body.data.clicks.whatsapp, 2);
+  assert.equal(stats.body.data.clicks.inventado, undefined);
+
+  const exported = await request(a).get(`/api/cards/${card.id}/export`).set('X-Edit-Token', token);
+  assert.equal(exported.status, 200);
+  assert.equal(exported.body.data.name, 'Editora Actualizada');
+
+  const removed = await request(a).delete(`/api/cards/${card.id}`).set('X-Edit-Token', token);
+  assert.equal(removed.status, 204);
+  const gone = await request(a).get(`/api/cards/${card.id}`);
+  assert.equal(gone.status, 404);
+});
+
+test('el pago queda desactivado si no hay claves de Stripe', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({ name: 'Pago', email: 'pago@example.com' });
+  const token = new URL(created.body.data.edit_url).hash.slice(1);
+  const config = await request(a).get('/api/config');
+  assert.equal(config.status, 200);
+  assert.equal(config.body.data.billing, false);
+  const checkout = await request(a).post(`/api/cards/${created.body.data.id}/checkout`).set('X-Edit-Token', token);
+  assert.equal(checkout.status, 503);
 });

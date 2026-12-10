@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import InstallPWA from './InstallPWA';
 
 export default function Layout({ children, compact = false }) {
   return (
@@ -26,11 +27,13 @@ export default function Layout({ children, compact = false }) {
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/">Crear la tuya</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/privacidad">Privacidad</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
+          <InstallPWA />
         </footer>
       ) : (
         <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-7 text-[13px] text-ink/60 sm:px-8">
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/privacidad">Privacidad</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
+          <InstallPWA />
         </footer>
       )}
     </div>

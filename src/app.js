@@ -6,6 +6,7 @@ const { cardsRouter } = require('./routes/cards');
 const { templatesRouter } = require('./routes/templates');
 const { createCardsService } = require('./services/cards');
 const { injectMeta } = require('./lib/seo');
+const { billingConfigured, verifySignature, applyPro, applyFree } = require('./services/billing');
 
 function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localhost:3040' } = {}) {
   if (!db) throw new Error('createApp requiere una base de datos');
@@ -14,11 +15,30 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   app.locals.db = db;
   app.locals.baseUrl = baseUrl.replace(/\/$/, '');
   app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), (req, res) => {
+    const payload = Buffer.isBuffer(req.body) ? req.body.toString('utf8') : '';
+    if (!verifySignature(payload, req.get('stripe-signature'))) return res.status(400).json({ error: 'Firma no válida' });
+    let event;
+    try { event = JSON.parse(payload); } catch { return res.status(400).json({ error: 'Evento no válido' }); }
+    try {
+      if (event.type === 'checkout.session.completed' && event.data?.object?.metadata?.card_id) {
+        applyPro(req.app.locals.db, event.data.object.metadata.card_id, event.data.object);
+      }
+      if (event.type === 'customer.subscription.deleted') {
+        applyFree(req.app.locals.db, event.data?.object?.id);
+      }
+      return res.json({ received: true });
+    } catch (error) {
+      console.error('stripe webhook', error.message);
+      return res.status(500).json({ error: 'No se pudo aplicar el evento' });
+    }
+  });
+  app.get('/api/config', (req, res) => res.json({ data: { billing: billingConfigured() } }));
   if (process.env.NODE_ENV !== 'production') {
     app.use((req, res, next) => {
       if (req.headers.origin) res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
       res.setHeader('Vary', 'Origin');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-Edit-Token');
       res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
       if (req.method === 'OPTIONS') return res.sendStatus(204);
       return next();
@@ -87,7 +107,8 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     };
     for (const [route, meta] of Object.entries(legalPages)) {
       app.get(route, (req, res) => {
-        const html = fs.readFileSync(indexFile, 'utf8');
+        const legalFile = path.join(frontendDist, `${route.slice(1)}.html`);
+        const html = fs.readFileSync(fs.existsSync(legalFile) ? legalFile : indexFile, 'utf8');
         const url = `${req.app.locals.baseUrl}${route}`;
         return res.type('html').send(injectMeta(html, {
           ...meta,

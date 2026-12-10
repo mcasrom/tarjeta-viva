@@ -1,6 +1,8 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { createCardsService } = require('../services/cards');
+const { buildVcard } = require('../services/vcard');
+const { createCheckout } = require('../services/billing');
 const { generateQrPng } = require('../services/qr');
 const { renderOgSvg } = require('../services/og');
 
@@ -11,6 +13,18 @@ const createLimiter = rateLimit({
   legacyHeaders: false,
   message: { error: 'Demasiadas tarjetas desde esta IP; prueba más tarde.' },
 });
+
+const writeLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000,
+  limit: 60,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Demasiadas operaciones; prueba más tarde.' },
+});
+
+function editToken(req) {
+  return req.get('x-edit-token') || '';
+}
 
 function cardsRouter() {
   const router = express.Router();
@@ -32,9 +46,62 @@ function cardsRouter() {
 
   router.get('/:id/stats', (req, res) => {
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
-    const stats = service.stats(req.params.id);
-    if (!stats) return res.status(404).json({ error: 'Tarjeta no encontrada' });
-    return res.json({ data: stats });
+    const result = service.stats(req.params.id, editToken(req));
+    if (!result.ok) return res.status(result.status || 404).json({ error: result.error });
+    return res.json({ data: result.data });
+  });
+
+  router.patch('/:id', writeLimiter, (req, res) => {
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const result = service.update(req.params.id, editToken(req), req.body || {});
+    if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    return res.json({ data: result.data });
+  });
+
+  router.delete('/:id', writeLimiter, (req, res) => {
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const result = service.remove(req.params.id, editToken(req));
+    if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    return res.status(204).end();
+  });
+
+  router.get('/:id/export', (req, res) => {
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const result = service.export(req.params.id, editToken(req));
+    if (!result.ok) return res.status(result.status || 404).json({ error: result.error });
+    res.set('Content-Disposition', `attachment; filename="tarjeta-viva-${req.params.id}.json"`);
+    return res.json({ data: result.data });
+  });
+
+  router.get('/:id/vcf', (req, res) => {
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const card = service.get(req.params.id);
+    if (!card) return res.status(404).json({ error: 'Tarjeta no encontrada' });
+    res.set('Content-Type', 'text/vcard; charset=utf-8');
+    res.set('Content-Disposition', `attachment; filename="tarjeta-viva-${req.params.id}.vcf"`);
+    res.set('Cache-Control', 'public, max-age=300');
+    return res.send(buildVcard(card));
+  });
+
+  router.post('/:id/click', writeLimiter, (req, res) => {
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const channel = String(req.body?.channel || '');
+    if (!service.recordClick(req.params.id, channel)) return res.status(204).end();
+    return res.status(204).end();
+  });
+
+  router.post('/:id/checkout', writeLimiter, async (req, res, next) => {
+    try {
+      const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+      const card = service.get(req.params.id);
+      if (!card) return res.status(404).json({ error: 'Tarjeta no encontrada' });
+      const owner = service.export(req.params.id, editToken(req));
+      if (!owner.ok) return res.status(owner.status || 401).json({ error: owner.error });
+      if (card.is_premium) return res.status(409).json({ error: 'La tarjeta ya es Pro' });
+      const session = await createCheckout(card, req.app.locals.baseUrl);
+      if (!session) return res.status(503).json({ error: 'El pago todavía no está configurado' });
+      return res.json({ data: { url: session.url } });
+    } catch (error) { return next(error); }
   });
 
   router.get('/:id/og.svg', (req, res) => {

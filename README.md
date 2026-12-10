@@ -2,7 +2,7 @@
 
 Tarjetas digitales públicas con QR, enlace propio y estadísticas agregadas. API Node/Express + SQLite, frontend React/Vite/Tailwind, Docker y despliegue en `https://tarjetas.pruebapublica.com`.
 
-## Nombre y dominio propuestos
+## Nombre y dominio
 
 - **Marca:** Tarjeta Viva.
 - **Subdominio:** `tarjetas.pruebapublica.com`.
@@ -28,12 +28,13 @@ npm install
 npm run dev
 ```
 
-La base se crea en `data/cards.db` y se siembran tres plantillas: `minimal`, `editorial` y `nocturna`.
+La base se crea en `data/cards.db` y se siembran cuatro plantillas: `minimal`, `editorial`, `nocturna` y `pro`. La plantilla Pro se activa tras el pago.
 
 En desarrollo:
 - Frontend: `http://127.0.0.1:5173`
 - API: `http://127.0.0.1:3040`
-- `PUBLIC_BASE_URL` debe ser la URL del frontend (`http://localhost:5173`) para que el QR apunte a la vista pública.
+- `PUBLIC_BASE_URL` debe ser la URL pública (`http://localhost:5173` en desarrollo) para que el QR apunte a la vista correcta.
+- Tests: `npm test` (11 pruebas, incluye edición, vCard, clics, borrado y Stripe desactivado).
 
 ## Frontend
 
@@ -41,7 +42,8 @@ Rutas:
 - `/` · formulario de creación, vista previa en vivo y selector visual de plantillas.
 - `/exito/:id` · QR, descarga PNG, enlace público y acceso a estadísticas.
 - `/tarjeta/:id` · tarjeta pública responsive con la plantilla elegida.
-- `/mis-estadisticas/:id` · visitas agregadas de la tarjeta.
+- `/mis-estadisticas/:id` · visitas y clics agregados; requiere el token privado.
+- `/editar/:id` · edición privada; el token viaja en el fragmento `#…`, no en la petición.
 - `/privacidad` y `/terminos` · información legal.
 
 El cliente está en `frontend/src/lib/api.js`. Normaliza tanto la respuesta plana actual como una respuesta con `data` anidada.
@@ -49,12 +51,20 @@ El cliente está en `frontend/src/lib/api.js`. Normaliza tanto la respuesta plan
 ## API
 
 - `GET /health`
+- `GET /api/config` · indica si Stripe está configurado.
 - `GET /api/templates`
-- `POST /api/cards`
-- `GET /api/cards/:id` · suma una visita salvo `?count=0`.
+- `POST /api/cards` · devuelve `data` y `edit_url` (con token en `#…`).
+- `GET /api/cards/:id` · suma una visita salvo `?count=0`; incluye `vcf_url`.
+- `PATCH /api/cards/:id` · actualizar datos; requiere `X-Edit-Token`.
+- `DELETE /api/cards/:id` · borrar; requiere `X-Edit-Token`.
+- `GET /api/cards/:id/export` · JSON; requiere `X-Edit-Token`.
+- `GET /api/cards/:id/stats` · visitas y clics; requiere `X-Edit-Token`.
+- `POST /api/cards/:id/click` · registra un clic agregado (`email`, `phone`, `whatsapp`, `website`, `vcf`, redes o `share`).
+- `POST /api/cards/:id/checkout` · crea Checkout de Stripe; requiere `X-Edit-Token`.
+- `GET /api/cards/:id/vcf` · descarga la tarjeta como contacto.
 - `GET /api/cards/:id/qr.png`
-- `GET /api/cards/:id/stats`
 - `GET /api/cards/:id/og.svg`
+- `POST /api/stripe/webhook` · webhook firmado de Stripe.
 
 Ejemplo:
 
@@ -67,16 +77,20 @@ curl -X POST http://127.0.0.1:3040/api/cards \
 ## Modelo de datos
 
 `templates`: catálogo de plantillas visuales (colores, descripción y `is_premium`).
-`cards`: datos públicos de la tarjeta, plantilla elegida, URL pública, estado, fechas, `views` y `is_premium`. Los enlaces sociales se guardan como JSON.
+`cards`: datos públicos, plantilla, URL, estado, fechas, `views`, `is_premium`, `plan`, `premium_until`, IDs de Stripe y `edit_token_hash` (nunca el token en claro). Los enlaces sociales se guardan como JSON.
+`card_clicks`: eventos agregados por tarjeta y canal; no guarda IP, cookies ni identificadores personales.
 
 ## Seguridad y límites
 
 - Validación de entrada con Zod; solo `http`/`https`.
-- Límite de 20 creaciones por IP y hora.
+- Límite de 20 creaciones por IP y hora; escrituras y clics limitados aparte.
 - IDs aleatorios de 10 caracteres; no se usa email ni nombre como identificador.
 - SQLite con WAL y consultas parametrizadas.
-- La plantilla Pro exige el flag `premium`; el cobro es una demo, no hay pasarela.
-- No hay autenticación ni edición posterior todavía.
+- El `edit_token` se genera con 32 bytes aleatorios, se guarda solo como SHA-256 y viaja en el fragmento de la URL; no se escribe en logs del servidor.
+- Estadísticas, exportación, borrado y checkout exigen `X-Edit-Token`.
+- Las tarjetas públicas llevan `noindex,follow` y no entran en el sitemap.
+- El pago Pro usa Stripe Checkout; no se activa sin `STRIPE_SECRET_KEY` y `STRIPE_PRICE_PRO`.
+- No hay cuentas de usuario ni panel de administración todavía.
 
 ## Integración estática en producción
 
@@ -93,6 +107,42 @@ bash deploy/setup-dns.sh
 El script busca la zona si no se indica, crea/actualiza el A `<server-ip>` y verifica la propagación durante 60 s. Por defecto usa `proxied:false` para emitir el primer certificado; después del SSL se puede pasar a naranja con `PROXIED=true`. Requiere `curl`, `jq` y `dig` o `nslookup`.
 
 Estado actual: **naranja (proxied)** con TLS Client Auth de Cloudflare y certificado de origen válido. El acceso directo a la IP queda bloqueado por mTLS; el tráfico entra por Cloudflare.
+
+## Estado actual
+
+- Producción: `https://tarjetas.pruebapublica.com`.
+- Docker + SQLite persistente en `<app-dir>/data/cards.db`.
+- Backup diario a las 03:00, 7 copias.
+- Cloudflare proxied, TLS strict, mTLS de origen y Bot Fight Mode desactivado.
+- Stripe preparado, pendiente de claves y precio reales.
+
+## Configuración de producción
+
+Variables relevantes:
+
+```bash
+PUBLIC_BASE_URL=https://tarjetas.pruebapublica.com
+DB_PATH=/app/data/cards.db
+PORT=3040
+
+# Opcionales: activan el pago Pro
+STRIPE_SECRET_KEY=sk_live_...
+STRIPE_PRICE_PRO=price_...
+STRIPE_WEBHOOK_SECRET=whsec_...
+```
+
+El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook`. Sin las tres variables, `/api/config` devuelve `billing:false` y la interfaz oculta el botón Pro.
+
+## Sprint B · edición, contacto y PWA
+
+- Cada tarjeta nueva devuelve un `edit_url` con token en el fragmento (`#…`); no se envía al servidor ni aparece en logs.
+- `PATCH /api/cards/:id`, `DELETE`, `/export`, `/stats` y `/checkout` requieren `X-Edit-Token`.
+- `GET /api/cards/:id/vcf` descarga la tarjeta como contacto.
+- La vista pública ofrece WhatsApp, guardar contacto, compartir y registro de clics.
+- `GET /api/cards/:id` incluye `vcf_url`; los clics de contacto se registran agregados en `card_clicks`.
+- PWA: botón de instalación, instrucciones iOS y modo offline.
+- Prerender de portada/legales en el build para que el HTML inicial tenga contenido.
+- Pago Pro preparado con Stripe Checkout; se activa con `STRIPE_SECRET_KEY` y `STRIPE_PRICE_PRO` (webhook: `STRIPE_WEBHOOK_SECRET`). El webhook activa `is_premium`, cambia a la plantilla Pro y retira la marca; la cancelación de la suscripción devuelve la tarjeta a `minimal`.
 
 ## SEO y GSC
 
@@ -111,9 +161,9 @@ Estado actual: **naranja (proxied)** con TLS Client Auth de Cloudflare y certifi
 ## Fase 5 · analíticas y Pro
 
 - `GET /api/cards/:id` incrementa `views` en segundo plano salvo `?count=0`; `/tarjeta/:id` cuenta una visita al servir la página.
-- `GET /api/cards/:id/stats` devuelve `views`, `created_at`, `template`, `is_premium` y `name`.
+- `GET /api/cards/:id/stats` devuelve `views`, `clicks`, `created_at`, `template`, `is_premium` y `name`; requiere token.
 - `GET /api/cards/:id/og.svg` genera la imagen social dinámica.
-- Plantilla **Pro** en `templates.js`, marcada `is_premium`; su uso exige `premium: true` en el alta.
+- Plantilla **Pro** marcada `is_premium`; se activa desde una tarjeta creada, tras el pago.
 - Nueva ruta `/mis-estadisticas/:id`.
 - Migración: `src/migrations/002_analytics_premium.sql` y migración idempotente en `openDb`.
 

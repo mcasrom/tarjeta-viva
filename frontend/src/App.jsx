@@ -5,19 +5,27 @@ import PublicCard from './pages/PublicCard';
 import Stats from './pages/Stats';
 import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
+import EditCard from './pages/EditCard';
 
-export default function App() {
+export function AppRoutes() {
   return (
-    <BrowserRouter>
-      <Routes>
+    <Routes>
         <Route path="/" element={<CreateCard />} />
         <Route path="/exito/:id" element={<Success />} />
         <Route path="/tarjeta/:id" element={<PublicCard />} />
+        <Route path="/editar/:id" element={<EditCard />} />
         <Route path="/mis-estadisticas/:id" element={<Stats />} />
         <Route path="/privacidad" element={<Privacy />} />
         <Route path="/terminos" element={<Terms />} />
         <Route path="*" element={<CreateCard />} />
-      </Routes>
+    </Routes>
+  );
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <AppRoutes />
     </BrowserRouter>
   );
 }

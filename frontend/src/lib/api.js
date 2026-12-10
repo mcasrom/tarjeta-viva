@@ -7,8 +7,8 @@ function url(path) {
 
 async function request(path, options = {}) {
   const response = await fetch(url(path), {
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
     ...options,
+    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -26,6 +26,7 @@ export function normalizeCard(payload) {
     qr_url: raw.qr_url ?? data.qr_url,
     template: raw.template ?? raw.template_id ?? data.template ?? data.template_id ?? 'minimal',
     is_premium: Boolean(raw.is_premium ?? data.is_premium ?? false),
+    edit_url: raw.edit_url ?? data.edit_url,
     name: data.name ?? raw.name ?? '',
     company: data.company ?? raw.company ?? '',
     role: data.role ?? data.title ?? raw.role ?? raw.title ?? '',
@@ -56,14 +57,68 @@ export async function getCard(id, { countView = true } = {}) {
   return normalizeCard(payload);
 }
 
-export async function getStats(id) {
-  const payload = await request(`/api/cards/${encodeURIComponent(id)}/stats`);
+export async function getConfig() {
+  const payload = await request('/api/config');
   return payload.data;
+}
+
+export async function createCheckout(id, token) {
+  const payload = await request(`/api/cards/${encodeURIComponent(id)}/checkout`, {
+    method: 'POST',
+    headers: { 'X-Edit-Token': token },
+  });
+  return payload.data;
+}
+
+export async function getStats(id, token) {
+  const payload = await request(`/api/cards/${encodeURIComponent(id)}/stats`, {
+    headers: { 'X-Edit-Token': token },
+  });
+  return payload.data;
+}
+
+export async function updateCard(id, token, form) {
+  const payload = await request(`/api/cards/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'X-Edit-Token': token },
+    body: JSON.stringify(form),
+  });
+  return normalizeCard(payload);
+}
+
+export async function deleteCard(id, token) {
+  await request(`/api/cards/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+    headers: { 'X-Edit-Token': token },
+  });
+}
+
+export async function exportCard(id, token) {
+  const payload = await request(`/api/cards/${encodeURIComponent(id)}/export`, {
+    headers: { 'X-Edit-Token': token },
+  });
+  return payload.data;
+}
+
+export function trackClick(id, channel) {
+  const body = JSON.stringify({ channel });
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(url(`/api/cards/${encodeURIComponent(id)}/click`), new Blob([body], { type: 'application/json' }));
+    return;
+  }
+  fetch(url(`/api/cards/${encodeURIComponent(id)}/click`), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true,
+  }).catch(() => {});
 }
 
 export function qrUrl(card) {
   return url(`/api/cards/${encodeURIComponent(card?.id || '')}/qr.png`);
 }
+
+export function vcfUrl(card) {
+  return url(`/api/cards/${encodeURIComponent(card?.id || '')}/vcf`);
+}
+
 
 export function publicUrl(card) {
   return `${window.location.origin}/tarjeta/${encodeURIComponent(card?.id || '')}`;

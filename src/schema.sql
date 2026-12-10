@@ -25,6 +25,11 @@ CREATE TABLE IF NOT EXISTS cards (
   template_id TEXT NOT NULL REFERENCES templates(id),
   public_url TEXT NOT NULL,
   is_premium INTEGER NOT NULL DEFAULT 0,
+  plan TEXT NOT NULL DEFAULT 'free',
+  premium_until TEXT,
+  stripe_customer_id TEXT,
+  stripe_subscription_id TEXT,
+  edit_token_hash TEXT,
   views INTEGER NOT NULL DEFAULT 0,
   published INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL,
@@ -33,3 +38,12 @@ CREATE TABLE IF NOT EXISTS cards (
 
 CREATE INDEX IF NOT EXISTS idx_cards_created_at ON cards(created_at);
 CREATE INDEX IF NOT EXISTS idx_cards_template ON cards(template_id);
+
+CREATE TABLE IF NOT EXISTS card_clicks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  card_id TEXT NOT NULL REFERENCES cards(id) ON DELETE CASCADE,
+  channel TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_card_clicks_card ON card_clicks(card_id, channel);

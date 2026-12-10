@@ -93,7 +93,7 @@ export default function CreateCard() {
             <div>
               <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">Plantilla</span>
               <div className="grid gap-2 sm:grid-cols-3">
-                {templates.map((template) => {
+                {templates.filter((template) => !template.is_premium).map((template) => {
                   const selected = form.template === template.id;
                   return (
                     <button key={template.id} type="button" onClick={() => setForm((current) => ({ ...current, template: template.id, premium: template.is_premium ? current.premium : false }))} aria-pressed={selected} className={`relative rounded-xl border p-3 text-left transition ${selected ? 'border-clay ring-2 ring-clay/20' : 'border-ink/10 hover:border-ink/30'}`} style={{ background: template.background, color: template.text_color }}>
@@ -109,12 +109,7 @@ export default function CreateCard() {
                   );
                 })}
               </div>
-              {form.template === 'pro' && (
-                <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-clay/30 bg-amber-50 p-3 text-xs text-ink/75">
-                  <input type="checkbox" checked={form.premium} onChange={(e) => update('premium', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" />
-                  <span><strong>Desbloquear Pro · 5 €</strong> (demo)<br /><span className="opacity-70">Simula el paso a pago; no se cobra todavía.</span></span>
-                </label>
-              )}
+              <p className="mt-3 text-[11px] leading-5 text-ink/50">La plantilla Pro y la retirada de marca se activan después del pago desde tu tarjeta.</p>
             </div>
 
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}

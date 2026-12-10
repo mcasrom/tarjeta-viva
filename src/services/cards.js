@@ -1,5 +1,12 @@
+const crypto = require('node:crypto');
 const { nanoid } = require('nanoid');
 const { normalizeCard } = require('../lib/validate');
+
+const CLICK_CHANNELS = new Set([
+  'email', 'phone', 'whatsapp', 'website',
+  'linkedin', 'x', 'instagram', 'github', 'facebook', 'tiktok',
+  'share', 'vcf',
+]);
 
 function publicCard(row, baseUrl) {
   return {
@@ -15,20 +22,51 @@ function publicCard(row, baseUrl) {
     is_premium: Boolean(row.is_premium),
     public_url: `${baseUrl}/tarjeta/${row.id}`,
     qr_url: `${baseUrl}/api/cards/${row.id}/qr.png`,
+    vcf_url: `${baseUrl}/api/cards/${row.id}/vcf`,
     published: Boolean(row.published),
     created_at: row.created_at,
   };
 }
 
+function newEditToken() {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+function tokenHash(token) {
+  return crypto.createHash('sha256').update(String(token)).digest('hex');
+}
+
+function tokenMatches(row, token) {
+  if (!row?.edit_token_hash || !token) return false;
+  const actual = crypto.createHash('sha256').update(String(token)).digest();
+  const expected = Buffer.from(row.edit_token_hash, 'hex');
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
 function createCardsService(db, baseUrl) {
   const insert = db.prepare(`
-    INSERT INTO cards (id, name, company, role, phone, email, website, socials, template_id, public_url, is_premium, published, created_at, updated_at)
-    VALUES (@id, @name, @company, @role, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, 1, @created_at, @updated_at)
+    INSERT INTO cards (id, name, company, role, phone, email, website, socials, template_id, public_url, is_premium, edit_token_hash, published, created_at, updated_at)
+    VALUES (@id, @name, @company, @role, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, @edit_token_hash, 1, @created_at, @updated_at)
   `);
   const byId = db.prepare('SELECT * FROM cards WHERE id = ? AND published = 1');
+  const byIdAny = db.prepare('SELECT * FROM cards WHERE id = ?');
   const templateById = db.prepare('SELECT id, is_premium FROM templates WHERE id = ? AND active = 1');
   const incrementView = db.prepare('UPDATE cards SET views = views + 1 WHERE id = ? AND published = 1');
   const statsById = db.prepare('SELECT views, created_at, template_id, is_premium, name FROM cards WHERE id = ? AND published = 1');
+  const clicksById = db.prepare('SELECT channel, COUNT(*) AS n FROM card_clicks WHERE card_id = ? GROUP BY channel');
+  const insertClick = db.prepare('INSERT INTO card_clicks (card_id, channel, created_at) VALUES (?, ?, ?)');
+  const update = db.prepare(`
+    UPDATE cards SET name = @name, company = @company, role = @role, phone = @phone,
+      email = @email, website = @website, socials = @socials, template_id = @template_id,
+      updated_at = @updated_at
+    WHERE id = @id AND published = 1
+  `);
+  const remove = db.prepare('DELETE FROM cards WHERE id = ? AND published = 1');
+
+  function authorized(id, token) {
+    const row = byIdAny.get(id);
+    return tokenMatches(row, token) ? row : null;
+  }
 
   return {
     create(input) {
@@ -40,6 +78,7 @@ function createCardsService(db, baseUrl) {
       if (template.is_premium && !data.premium) return { ok: false, error: 'Activa la plantilla Pro para continuar' };
       const now = new Date().toISOString();
       const id = nanoid(10);
+      const editToken = newEditToken();
       insert.run({
         id,
         name: data.name,
@@ -52,25 +91,71 @@ function createCardsService(db, baseUrl) {
         template_id: data.template,
         public_url: `${baseUrl}/tarjeta/${id}`,
         is_premium: template.is_premium ? 1 : 0,
+        edit_token_hash: tokenHash(editToken),
         created_at: now,
         updated_at: now,
       });
-      return { ok: true, data: publicCard(byId.get(id), baseUrl) };
+      return {
+        ok: true,
+        data: { ...publicCard(byId.get(id), baseUrl), edit_url: `${baseUrl}/editar/${id}#${editToken}` },
+      };
     },
     get(id) {
       const row = byId.get(id);
       return row ? publicCard(row, baseUrl) : null;
+    },
+    update(id, token, input) {
+      const row = authorized(id, token);
+      if (!row) return { ok: false, status: 401, error: 'Enlace de edición no válido' };
+      const normalized = normalizeCard(input);
+      if (!normalized.ok) return normalized;
+      const data = normalized.data;
+      const template = templateById.get(data.template);
+      if (!template) return { ok: false, error: 'Plantilla no disponible' };
+      if (template.is_premium && !row.is_premium) return { ok: false, error: 'La plantilla Pro requiere pago' };
+      update.run({
+        id,
+        name: data.name,
+        company: data.company,
+        role: data.role,
+        phone: data.phone,
+        email: data.email,
+        website: data.website,
+        socials: JSON.stringify(data.socials),
+        template_id: data.template,
+        updated_at: new Date().toISOString(),
+      });
+      return { ok: true, data: publicCard(byId.get(id), baseUrl) };
+    },
+    remove(id, token) {
+      if (!authorized(id, token)) return { ok: false, status: 401, error: 'Enlace de edición no válido' };
+      remove.run(id);
+      return { ok: true };
+    },
+    export(id, token) {
+      const row = authorized(id, token);
+      if (!row) return { ok: false, status: 401, error: 'Enlace de edición no válido' };
+      return { ok: true, data: publicCard(row, baseUrl) };
     },
     recordView(id) {
       setImmediate(() => {
         try { incrementView.run(id); } catch (error) { console.error('recordView', error); }
       });
     },
-    stats(id) {
-      const row = statsById.get(id);
-      return row ? { views: row.views, created_at: row.created_at, template: row.template_id, is_premium: Boolean(row.is_premium), name: row.name } : null;
+    recordClick(id, channel) {
+      if (!CLICK_CHANNELS.has(channel)) return false;
+      if (!byId.get(id)) return false;
+      try { insertClick.run(id, channel, new Date().toISOString()); } catch (error) { console.error('recordClick', error); return false; }
+      return true;
+    },
+    stats(id, token) {
+      const row = authorized(id, token);
+      if (!row || !row.published) return { ok: false, status: 401, error: 'Enlace de estadísticas no válido' };
+      const base = statsById.get(id);
+      const clicks = Object.fromEntries(clicksById.all(id).map((item) => [item.channel, item.n]));
+      return { ok: true, data: { views: base.views, created_at: base.created_at, template: base.template_id, is_premium: Boolean(base.is_premium), name: base.name, clicks } };
     },
   };
 }
 
-module.exports = { createCardsService, publicCard };
+module.exports = { createCardsService, publicCard, tokenHash, newEditToken, CLICK_CHANNELS };

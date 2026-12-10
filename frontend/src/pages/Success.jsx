@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { getCard, qrUrl, publicUrl } from '../lib/api';
+import { createCheckout, getCard, getConfig, qrUrl, publicUrl, vcfUrl } from '../lib/api';
+import { editPath, editToken, rememberEdit } from '../lib/edit';
 import Layout from '../components/Layout';
 
 export default function Success() {
@@ -8,11 +9,27 @@ export default function Success() {
   const location = useLocation();
   const [card, setCard] = useState(location.state?.card || null);
   const [error, setError] = useState('');
+  const [billing, setBilling] = useState(false);
+  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     if (card) return;
-    getCard(id, { countView: false }).then(setCard).catch((err) => setError(err.message));
+    getCard(id, { countView: false }).then((value) => { setCard(value); rememberEdit(value); }).catch((err) => setError(err.message));
   }, [card, id]);
+
+  useEffect(() => { rememberEdit(card); }, [card]);
+  useEffect(() => { getConfig().then((config) => setBilling(Boolean(config.billing))).catch(() => {}); }, []);
+
+  async function activatePro() {
+    const token = editToken(card);
+    if (!token) { setError('Guarda el enlace privado para activar Pro.'); return; }
+    setPaying(true); setError('');
+    try {
+      const checkout = await createCheckout(card.id, token);
+      window.location.href = checkout.url;
+    } catch (err) { setError(err.message); }
+    finally { setPaying(false); }
+  }
 
   if (error) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
   if (!card) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando tarjeta…</div></Layout>;
@@ -27,9 +44,19 @@ export default function Success() {
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={qrUrl(card)} download={`tarjeta-viva-${card.id}.png`} className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Descargar QR</a>
             <a href={publicUrl(card)} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Abrir tarjeta</a>
+            <a href={vcfUrl(card)} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Guardar contacto</a>
           </div>
-          <div className="mt-6 flex flex-wrap gap-5">
-            <Link to={`/mis-estadisticas/${card.id}`} className="text-xs text-ink/50 underline underline-offset-4 hover:text-clay">Ver estadísticas</Link>
+          <p className="mt-5 rounded-xl bg-moss/10 px-4 py-3 text-xs leading-5 text-ink/65">
+            Guarda el enlace privado de edición: es la única forma de cambiar tus datos sin cambiar el QR.
+          </p>
+          {card.is_premium ? <p className="mt-4 rounded-xl bg-moss/10 px-4 py-3 text-xs font-semibold text-ink/70">Pro activo: plantilla premium y sin marca.</p> : billing && (
+            <button type="button" onClick={activatePro} disabled={paying} className="mt-4 w-full rounded-xl bg-clay px-5 py-3 text-sm font-bold text-white transition hover:bg-ink disabled:opacity-60">
+              {paying ? 'Abriendo pago…' : 'Activar Pro · 9,90 €/año'}
+            </button>
+          )}
+          <div className="mt-4 flex flex-wrap gap-5">
+            <Link to={editPath(card)} className="text-xs font-semibold text-ink underline underline-offset-4 hover:text-clay">Editar tarjeta</Link>
+            <Link to={`/mis-estadisticas/${card.id}#${editToken(card)}`} className="text-xs text-ink/50 underline underline-offset-4 hover:text-clay">Ver estadísticas</Link>
             <Link to="/" className="text-xs text-ink/50 underline underline-offset-4 hover:text-clay">Crear otra tarjeta</Link>
           </div>
         </div>
