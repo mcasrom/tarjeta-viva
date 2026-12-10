@@ -2,6 +2,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const Database = require('better-sqlite3');
 const { TEMPLATES } = require('./templates');
+const { normalizePhone, normalizeSocial } = require('./lib/validate');
 
 function openDb(dbPath = process.env.DB_PATH || path.join(process.cwd(), 'data', 'cards.db')) {
   if (dbPath !== ':memory:') {
@@ -13,6 +14,7 @@ function openDb(dbPath = process.env.DB_PATH || path.join(process.cwd(), 'data',
   db.exec(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
   migrate(db);
   seedTemplates(db);
+  repairStoredCards(db);
   return db;
 }
 
@@ -41,6 +43,25 @@ function seedTemplates(db) {
     if (find.get(t.id)) update.run(t.name, t.description, t.accent, t.background, t.text_color, premium, t.id);
     else insert.run(t.id, t.name, t.description, t.accent, t.background, t.text_color, premium, now);
   }))();
+}
+
+function repairStoredCards(db) {
+  const rows = db.prepare('SELECT id, phone, socials FROM cards').all();
+  const update = db.prepare('UPDATE cards SET phone = ?, socials = ? WHERE id = ?');
+  for (const row of rows) {
+    let socials;
+    try { socials = JSON.parse(row.socials || '{}'); } catch { continue; }
+    let changed = false;
+    const phone = normalizePhone(row.phone);
+    if (phone !== row.phone) changed = true;
+    for (const key of Object.keys(socials)) {
+      try {
+        const value = normalizeSocial(key, socials[key]);
+        if (value !== socials[key]) { socials[key] = value; changed = true; }
+      } catch { /* dato antiguo inválido: no bloquea el arranque */ }
+    }
+    if (changed) update.run(phone, JSON.stringify(socials), row.id);
+  }
 }
 
 module.exports = { openDb };

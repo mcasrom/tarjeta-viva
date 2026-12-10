@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getCard, trackClick, vcfUrl } from '../lib/api';
+import { whatsappDigits } from '../lib/phone';
 import { palette } from '../lib/templates';
 
 
@@ -22,7 +23,7 @@ export default function PublicCard() {
 
   const p = palette(card.template);
   const socials = Object.entries(card.socials || {}).filter(([, value]) => value);
-  const phoneDigits = (card.phone || '').replace(/[^\d]/g, '');
+  const phoneDigits = whatsappDigits(card.phone);
   const whatsapp = phoneDigits ? `https://wa.me/${phoneDigits}` : '';
   const track = (channel) => trackClick(card.id, channel);
   async function share() {

@@ -140,6 +140,7 @@ El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook
 - `GET /api/cards/:id/vcf` descarga la tarjeta como contacto.
 - La vista pública y la pantalla de éxito ofrecen WhatsApp, guardar contacto (vCard), compartir y enlaces a email/teléfono/web.
 - `GET /api/cards/:id` incluye `vcf_url`; los clics de contacto se registran agregados en `card_clicks`.
+- Los usuarios sociales aceptan `@usuario` o URL completa; los teléfonos españoles de 9 dígitos se normalizan a `+34` y WhatsApp usa el número internacional.
 - PWA: botón de instalación, instrucciones iOS y modo offline.
 - Prerender de portada/legales en el build para que el HTML inicial tenga contenido.
 - Pago Pro preparado con Stripe Checkout; se activa con `STRIPE_SECRET_KEY` y `STRIPE_PRICE_PRO` (webhook: `STRIPE_WEBHOOK_SECRET`). El webhook activa `is_premium`, cambia a la plantilla Pro y retira la marca; la cancelación de la suscripción devuelve la tarjeta a `minimal`.

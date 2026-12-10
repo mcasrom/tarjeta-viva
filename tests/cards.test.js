@@ -175,3 +175,15 @@ test('el pago queda desactivado si no hay claves de Stripe', async () => {
   const checkout = await request(a).post(`/api/cards/${created.body.data.id}/checkout`).set('X-Edit-Token', token);
   assert.equal(checkout.status, 503);
 });
+
+test('normaliza usuarios sociales y teléfono internacional', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({
+    name: 'Normaliza', email: 'norm@example.com', phone: '687397899',
+    socials: { x: 'vijeintel2026', linkedin: 'ana-martin' },
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  assert.equal(created.body.data.phone, '+34687397899');
+  assert.equal(created.body.data.socials.x, 'https://x.com/vijeintel2026');
+  assert.equal(created.body.data.socials.linkedin, 'https://www.linkedin.com/in/ana-martin');
+});

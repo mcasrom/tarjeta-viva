@@ -9,6 +9,15 @@ const socialSchema = z.object({
   tiktok: z.string().trim().max(300).optional().default(''),
 }).default({});
 
+const SOCIAL_HOSTS = {
+  linkedin: 'https://www.linkedin.com/in/',
+  x: 'https://x.com/',
+  instagram: 'https://www.instagram.com/',
+  github: 'https://github.com/',
+  facebook: 'https://www.facebook.com/',
+  tiktok: 'https://www.tiktok.com/@',
+};
+
 const cardSchema = z.object({
   name: z.string().trim().min(2, 'Nombre demasiado corto').max(80),
   company: z.string().trim().max(120).optional().default(''),
@@ -23,6 +32,40 @@ const cardSchema = z.object({
   message: 'Añade al menos email, teléfono o web',
   path: ['email'],
 });
+
+function normalizeSocial(key, value) {
+  if (!value) return '';
+  const raw = value.trim();
+  if (!raw) return '';
+  const host = SOCIAL_HOSTS[key];
+  if (!host) return normalizeUrl(raw);
+  if (/^https?:\/\//i.test(raw)) {
+    const url = new URL(raw);
+    if (!['http:', 'https:'].includes(url.protocol)) throw new Error('Solo se permiten enlaces http/https');
+    // Un host sin punto suele ser un usuario escrito sin dominio (p. ej. vijeintel2026).
+    if (host && !url.hostname.includes('.') && (url.pathname === '/' || url.pathname === '')) {
+      return `${host}${url.hostname.replace(/^@/, '')}`;
+    }
+    return url.toString();
+  }
+  if (/^[^\s/]+\.[a-z]{2,}(\/|$)/i.test(raw)) return normalizeUrl(raw);
+  const handle = raw.replace(/^@/, '');
+  if (!/^[A-Za-z0-9_.-]{1,64}$/.test(handle)) throw new Error('Usuario social no válido');
+  return `${host}${handle}`;
+}
+
+function normalizePhone(value) {
+  if (!value) return '';
+  const raw = value.trim();
+  if (!raw) return '';
+  let digits = raw.replace(/[^\d+]/g, '');
+  if (digits.startsWith('00')) digits = `+${digits.slice(2)}`;
+  if (digits.startsWith('+')) return `+${digits.slice(1).replace(/\D/g, '')}`;
+  digits = digits.replace(/\D/g, '');
+  if (/^[679]\d{8}$/.test(digits)) return `+34${digits}`;
+  if (/^34\d{9}$/.test(digits)) return `+${digits}`;
+  return raw;
+}
 
 function normalizeUrl(value) {
   if (!value) return '';
@@ -43,15 +86,15 @@ function normalizeCard(input) {
   const data = parsed.data;
   try {
     const socials = Object.fromEntries(
-      Object.entries(data.socials).map(([key, value]) => [key, value ? normalizeUrl(value) : ''])
+      Object.entries(data.socials).map(([key, value]) => [key, value ? normalizeSocial(key, value) : ''])
     );
     return {
       ok: true,
-      data: { ...data, website: normalizeUrl(data.website), socials },
+      data: { ...data, phone: normalizePhone(data.phone), website: normalizeUrl(data.website), socials },
     };
   } catch (error) {
     return { ok: false, error: error.message };
   }
 }
 
-module.exports = { normalizeCard, normalizeUrl };
+module.exports = { normalizeCard, normalizeUrl, normalizeSocial, normalizePhone };

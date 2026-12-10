@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { createCheckout, getCard, getConfig, qrUrl, publicUrl, trackClick, vcfUrl } from '../lib/api';
+import { whatsappDigits } from '../lib/phone';
 import { editPath, editToken, rememberEdit } from '../lib/edit';
 import Layout from '../components/Layout';
 
@@ -21,7 +22,7 @@ export default function Success() {
   useEffect(() => { rememberEdit(card); }, [card]);
   useEffect(() => { getConfig().then((config) => setBilling(Boolean(config.billing))).catch(() => {}); }, []);
 
-  const phoneDigits = (card?.phone || '').replace(/[^\d]/g, '');
+  const phoneDigits = whatsappDigits(card?.phone);
   const whatsapp = phoneDigits ? `https://wa.me/${phoneDigits}` : '';
 
   async function shareCard() {
