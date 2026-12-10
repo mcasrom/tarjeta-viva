@@ -34,7 +34,7 @@ En desarrollo:
 - Frontend: `http://127.0.0.1:5173`
 - API: `http://127.0.0.1:3040`
 - `PUBLIC_BASE_URL` debe ser la URL pública (`http://localhost:5173` en desarrollo) para que el QR apunte a la vista correcta.
-- Tests: `npm test` (11 pruebas, incluye edición, vCard, clics, borrado y Stripe desactivado).
+- Tests: `npm test` (12 pruebas, incluye edición, vCard, clics, borrado, normalización y Stripe desactivado).
 
 ## Frontend
 
@@ -199,6 +199,14 @@ APP_DIR=<app-dir> DOMAIN=tarjetas.pruebapublica.com EMAIL=info@pruebapublica.com
 ```
 
 Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
+
+## Próxima sesión
+
+- Campos profesionales opcionales: descripción, foto/logo, servicios, horario y localización.
+- QR en SVG/PDF y composición imprimible.
+- Tarjeta pública indexable solo con consentimiento explícito; por defecto sigue `noindex`.
+- Activar Stripe con claves y probar checkout, webhook y cancelación.
+- Panel de cuenta y límites por plan; hoy la edición es por enlace privado.
 
 ## Licencia
 
