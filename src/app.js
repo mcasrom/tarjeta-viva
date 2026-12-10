@@ -1,0 +1,95 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const express = require('express');
+const helmet = require('helmet');
+const { cardsRouter } = require('./routes/cards');
+const { templatesRouter } = require('./routes/templates');
+const { createCardsService } = require('./services/cards');
+const { injectMeta } = require('./lib/seo');
+
+function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localhost:3040' } = {}) {
+  if (!db) throw new Error('createApp requiere una base de datos');
+  const app = express();
+  app.disable('x-powered-by');
+  app.locals.db = db;
+  app.locals.baseUrl = baseUrl.replace(/\/$/, '');
+  app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+  if (process.env.NODE_ENV !== 'production') {
+    app.use((req, res, next) => {
+      if (req.headers.origin) res.setHeader('Access-Control-Allow-Origin', req.headers.origin);
+      res.setHeader('Vary', 'Origin');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+      if (req.method === 'OPTIONS') return res.sendStatus(204);
+      return next();
+    });
+  }
+  app.use(express.json({ limit: '16kb' }));
+
+  app.get('/health', (req, res) => {
+    let db = 'ok';
+    try { req.app.locals.db.prepare('SELECT 1').get(); } catch { db = 'error'; }
+    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.1.0', db, uptime_s: Math.round(process.uptime()) });
+  });
+
+  app.get('/metrics', (req, res) => {
+    let db = 'ok';
+    let cards = null;
+    try {
+      req.app.locals.db.prepare('SELECT 1').get();
+      cards = req.app.locals.db.prepare('SELECT COUNT(*) AS n FROM cards WHERE published = 1').get().n;
+    } catch { db = 'error'; }
+    const memory = process.memoryUsage();
+    res.json({
+      ok: db === 'ok',
+      service: 'tarjeta-viva',
+      version: '0.1.0',
+      db,
+      cards,
+      uptime_s: Math.round(process.uptime()),
+      memory_mb: {
+        rss: Math.round(memory.rss / 1024 / 1024),
+        heap_used: Math.round(memory.heapUsed / 1024 / 1024),
+      },
+    });
+  });
+  app.use('/api/templates', templatesRouter());
+  app.use('/api/cards', cardsRouter());
+
+  // Fase 4: OG dinámico para la vista pública.
+  const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
+  const indexFile = path.join(frontendDist, 'index.html');
+  if (fs.existsSync(indexFile)) {
+    app.get('/tarjeta/:id', (req, res, next) => {
+      const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+      const card = service.get(req.params.id);
+      const html = fs.readFileSync(indexFile, 'utf8');
+      if (!card) return res.status(404).send(html);
+      service.recordView(card.id);
+      const title = `${card.name} · Tarjeta Viva`;
+      const description = [card.role, card.company].filter(Boolean).join(' · ') || 'Tarjeta digital con QR';
+      const url = `${req.app.locals.baseUrl}/tarjeta/${encodeURIComponent(card.id)}`;
+      const image = `${req.app.locals.baseUrl}/api/cards/${encodeURIComponent(card.id)}/og.svg`;
+      return res.type('html').send(injectMeta(html, { title, description, url, image }));
+    });
+  }
+
+  // Fase 2: frontend compilado en producción. En desarrollo se usa Vite.
+  if (process.env.NODE_ENV === 'production' && fs.existsSync(frontendDist)) {
+    app.use(express.static(frontendDist, { index: false, maxAge: '1h' }));
+    app.get('*', (req, res, next) => {
+      if (req.path.startsWith('/api') || req.path === '/health' || req.path.includes('.')) return next();
+      return res.sendFile(path.join(frontendDist, 'index.html'));
+    });
+  }
+
+  app.use((req, res) => res.status(404).json({ error: 'No encontrado' }));
+  app.use((error, req, res, next) => {
+    console.error(error);
+    if (res.headersSent) return next(error);
+    res.status(500).json({ error: 'Error interno' });
+  });
+  return app;
+}
+
+module.exports = { createApp };

@@ -1,0 +1,116 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const request = require('supertest');
+const { createApp } = require('../src/app');
+const { openDb } = require('../src/db');
+
+function app() {
+  const db = openDb(':memory:');
+  return { db, app: createApp({ db, baseUrl: 'https://tarjetas.example.test' }) };
+}
+
+test('health responde', async () => {
+  const { app: a } = app();
+  const r = await request(a).get('/health');
+  assert.equal(r.status, 200);
+  assert.equal(r.body.ok, true);
+});
+
+test('plantillas básicas disponibles', async () => {
+  const { app: a } = app();
+  const r = await request(a).get('/api/templates');
+  assert.equal(r.status, 200);
+  assert.equal(r.body.data.length, 4);
+});
+
+test('crea una tarjeta, la devuelve y genera QR PNG', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({
+    name: 'Ana Prueba', email: 'ana@example.com', company: 'Estudio', template: 'minimal', website: 'example.com',
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const card = created.body.data;
+  assert.match(card.id, /^[A-Za-z0-9_-]{10}$/);
+  assert.equal(card.public_url, `https://tarjetas.example.test/tarjeta/${card.id}`);
+  assert.equal(card.qr_url, `https://tarjetas.example.test/api/cards/${card.id}/qr.png`);
+  assert.equal(card.website, 'https://example.com/');
+
+  const fetched = await request(a).get(`/api/cards/${card.id}`);
+  assert.equal(fetched.status, 200);
+  assert.equal(fetched.body.data.name, 'Ana Prueba');
+
+  const qr = await request(a).get(`/api/cards/${card.id}/qr.png`);
+  assert.equal(qr.status, 200);
+  assert.equal(qr.headers['content-type'], 'image/png');
+  assert.ok(qr.body.length > 1000);
+});
+
+test('rechaza plantilla desconocida y falta de contacto', async () => {
+  const { app: a } = app();
+  const badTemplate = await request(a).post('/api/cards').send({ name: 'Sin plantilla', email: 'a@b.c', template: 'nope' });
+  assert.equal(badTemplate.status, 400);
+  const noContact = await request(a).post('/api/cards').send({ name: 'Sin contacto' });
+  assert.equal(noContact.status, 400);
+});
+
+test('404 para tarjeta inexistente', async () => {
+  const { app: a } = app();
+  const r = await request(a).get('/api/cards/xxxxxxxxxx');
+  assert.equal(r.status, 404);
+});
+
+test('metrics y health exponen estado de la base y memoria', async () => {
+  const { app: a } = app();
+  const health = await request(a).get('/health');
+  assert.equal(health.status, 200);
+  assert.equal(health.body.db, 'ok');
+  const metrics = await request(a).get('/metrics');
+  assert.equal(metrics.status, 200);
+  assert.equal(metrics.body.ok, true);
+  assert.equal(metrics.body.db, 'ok');
+  assert.equal(metrics.body.cards, 0);
+  assert.equal(typeof metrics.body.memory_mb.rss, 'number');
+});
+
+test('la vista pública inyecta OG y sirve la imagen OG', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({ name: 'Ana Prueba', company: 'Estudio Norte', email: 'ana@example.com', template: 'editorial' });
+  assert.equal(created.status, 201);
+  const id = created.body.data.id;
+  const page = await request(a).get(`/tarjeta/${id}`);
+  assert.equal(page.status, 200);
+  assert.match(page.text, /<meta property="og:title" content="Ana Prueba · Tarjeta Viva">/);
+  assert.match(page.text, /<meta property="og:description" content="Estudio Norte">/);
+  assert.match(page.text, /og:image" content="https:\/\/tarjetas\.example\.test\/api\/cards\/[^/]+\/og\.svg"/);
+  const og = await request(a).get(`/api/cards/${id}/og.svg`);
+  assert.equal(og.status, 200);
+  assert.match(og.headers['content-type'], /image\/svg\+xml/);
+  const ogText = og.text ?? og.body.toString('utf8');
+  assert.match(ogText, /Ana Prueba/);
+  assert.match(ogText, /Estudio Norte/);
+});
+
+
+test('cuenta visitas sin bloquear y devuelve stats', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({ name: 'Vistas', email: 'v@example.com' });
+  const id = created.body.data.id;
+  await request(a).get(`/api/cards/${id}`);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const stats = await request(a).get(`/api/cards/${id}/stats`);
+  assert.equal(stats.status, 200);
+  assert.equal(stats.body.data.views, 1);
+  await request(a).get(`/api/cards/${id}?count=0`);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const stats2 = await request(a).get(`/api/cards/${id}/stats`);
+  assert.equal(stats2.body.data.views, 1);
+});
+
+test('la plantilla Pro exige el flag premium y se guarda', async () => {
+  const { app: a } = app();
+  const blocked = await request(a).post('/api/cards').send({ name: 'Pro', email: 'pro@example.com', template: 'pro' });
+  assert.equal(blocked.status, 400);
+  const created = await request(a).post('/api/cards').send({ name: 'Pro', email: 'pro@example.com', template: 'pro', premium: true });
+  assert.equal(created.status, 201);
+  assert.equal(created.body.data.is_premium, true);
+});

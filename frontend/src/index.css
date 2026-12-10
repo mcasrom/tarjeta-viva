@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #102a2f;
+  --color-paper: #f7f1e7;
+  --color-clay: #c96f4a;
+  --color-moss: #2f6b5f;
+  --color-sand: #eadfce;
+  --font-display: Georgia, "Times New Roman", serif;
+}
+
+html { background: #f7f1e7; }
+body { margin: 0; min-width: 320px; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; color: #102a2f; }
+button, input, textarea, select { font: inherit; }
+::selection { background: #eadfce; color: #102a2f; }

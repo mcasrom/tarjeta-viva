@@ -1,0 +1,119 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import { createCard, getTemplates } from '../lib/api';
+import Layout from '../components/Layout';
+
+const emptyForm = {
+  name: '', company: '', role: '', phone: '', email: '', website: '',
+  socials: { linkedin: '', x: '', instagram: '', github: '' },
+  template: 'minimal',
+  premium: false,
+};
+
+export default function CreateCard() {
+  const [form, setForm] = useState(emptyForm);
+  const [templates, setTemplates] = useState([]);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    getTemplates().then(setTemplates).catch(() => setError('No se pudieron cargar las plantillas. ¿Está el backend en marcha?'));
+  }, []);
+
+  function update(field, value) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+  function updateSocial(field, value) {
+    setForm((current) => ({ ...current, socials: { ...current.socials, [field]: value } }));
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    if (form.template === 'pro' && !form.premium) {
+      setError('Activa la plantilla Pro para continuar.');
+      return;
+    }
+    setSaving(true);
+    try {
+      const card = await createCard(form);
+      navigate(`/exito/${card.id}`, { state: { card } });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Layout compact>
+      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-16">
+        <div>
+          <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay"><span className="h-px w-8 bg-clay" />Tarjeta digital · QR</p>
+          <h1 className="max-w-xl font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una tarjeta que sigue viva.</h1>
+          <p className="mt-5 max-w-lg text-[15px] leading-7 text-ink/70">Rellena tus datos, elige una piel y comparte un enlace. El QR lleva a tu tarjeta pública; puedes descargarlo y llevarlo en el móvil, en la solapa o en la firma.</p>
+          <div className="mt-8 grid gap-3 text-sm text-ink/70 sm:grid-cols-3">
+            <span className="border-t border-ink/20 pt-3">Sin apps.</span>
+            <span className="border-t border-ink/20 pt-3">Sin cuenta.</span>
+            <span className="border-t border-ink/20 pt-3">Editable después.</span>
+          </div>
+        </div>
+
+        <div className="rounded-2xl bg-white/55 p-4 shadow-[0_18px_60px_rgba(16,42,47,0.08)] ring-1 ring-ink/8 sm:p-6">
+          <form onSubmit={submit} className="space-y-5">
+            <div>
+              <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="name">Nombre *</label>
+              <input id="name" required minLength={2} maxLength={80} value={form.name} onChange={(e) => update('name', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Ana Martín" />
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="company">Empresa</label><input id="company" value={form.company} onChange={(e) => update('company', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Estudio Norte" /></div>
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="role">Cargo</label><input id="role" value={form.role} onChange={(e) => update('role', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Diseñadora" /></div>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="email">Email *</label><input id="email" type="email" required value={form.email} onChange={(e) => update('email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="ana@estudio.com" /></div>
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="phone">Teléfono</label><input id="phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="+34 600 000 000" /></div>
+            </div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="website">Web</label><input id="website" value={form.website} onChange={(e) => update('website', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="tudominio.com" /></div>
+
+            <details className="rounded-xl border border-ink/10 bg-paper/60 p-4">
+              <summary className="cursor-pointer text-xs font-semibold text-ink/70">Añadir redes sociales</summary>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                {['linkedin', 'x', 'instagram', 'github'].map((key) => (
+                  <div key={key}><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor={`social-${key}`}>{key}</label><input id={`social-${key}`} value={form.socials[key]} onChange={(e) => updateSocial(key, e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="usuario o enlace" /></div>
+                ))}
+              </div>
+            </details>
+
+            <div>
+              <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">Plantilla</span>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {templates.map((template) => {
+                  const selected = form.template === template.id;
+                  return (
+                    <button key={template.id} type="button" onClick={() => setForm((current) => ({ ...current, template: template.id, premium: template.is_premium ? current.premium : false }))} aria-pressed={selected} className={`relative rounded-xl border p-3 text-left transition ${selected ? 'border-clay ring-2 ring-clay/20' : 'border-ink/10 hover:border-ink/30'}`} style={{ background: template.background, color: template.text_color }}>
+                      {template.is_premium && <span className="absolute right-2 top-2 rounded-full bg-clay px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white">Pro</span>}
+                      <span className="mb-5 block h-1 w-8 rounded-full" style={{ background: template.accent }} />
+                      <span className="block text-sm font-semibold">{template.name}</span>
+                      <span className="mt-1 block text-[10px] leading-4 opacity-70">{template.description}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              {form.template === 'pro' && (
+                <label className="mt-3 flex cursor-pointer items-start gap-2 rounded-xl border border-clay/30 bg-amber-50 p-3 text-xs text-ink/75">
+                  <input type="checkbox" checked={form.premium} onChange={(e) => update('premium', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" />
+                  <span><strong>Desbloquear Pro · 5 €</strong> (demo)<br /><span className="opacity-70">Simula el paso a pago; no se cobra todavía.</span></span>
+                </label>
+              )}
+            </div>
+
+            {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
+            <button disabled={saving} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:cursor-wait disabled:opacity-60">{saving ? 'Creando tarjeta…' : 'Crear mi tarjeta'}</button>
+            <p className="text-center text-[10px] leading-4 text-ink/45">Al crearla, la tarjeta será pública. Podrás descargar el QR en el siguiente paso.</p>
+          </form>
+        </div>
+      </section>
+    </Layout>
+  );
+}

@@ -1,0 +1,41 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const Database = require('better-sqlite3');
+const { TEMPLATES } = require('./templates');
+
+function openDb(dbPath = process.env.DB_PATH || path.join(process.cwd(), 'data', 'cards.db')) {
+  if (dbPath !== ':memory:') {
+    fs.mkdirSync(path.dirname(path.resolve(dbPath)), { recursive: true });
+  }
+  const db = new Database(dbPath);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
+  db.exec(fs.readFileSync(path.join(__dirname, 'schema.sql'), 'utf8'));
+  migrate(db);
+  seedTemplates(db);
+  return db;
+}
+
+function migrate(db) {
+  const cardColumns = new Set(db.prepare('PRAGMA table_info(cards)').all().map((column) => column.name));
+  if (!cardColumns.has('views')) db.exec('ALTER TABLE cards ADD COLUMN views INTEGER NOT NULL DEFAULT 0');
+  if (!cardColumns.has('is_premium')) db.exec('ALTER TABLE cards ADD COLUMN is_premium INTEGER NOT NULL DEFAULT 0');
+  const templateColumns = new Set(db.prepare('PRAGMA table_info(templates)').all().map((column) => column.name));
+  if (!templateColumns.has('is_premium')) db.exec('ALTER TABLE templates ADD COLUMN is_premium INTEGER NOT NULL DEFAULT 0');
+}
+
+function seedTemplates(db) {
+  const find = db.prepare('SELECT id FROM templates WHERE id = ?');
+  const insert = db.prepare(
+    'INSERT INTO templates (id, name, description, accent, background, text_color, is_premium, active, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?)'
+  );
+  const update = db.prepare('UPDATE templates SET name = ?, description = ?, accent = ?, background = ?, text_color = ?, is_premium = ? WHERE id = ?');
+  const now = new Date().toISOString();
+  db.transaction(() => TEMPLATES.forEach((t) => {
+    const premium = t.is_premium ? 1 : 0;
+    if (find.get(t.id)) update.run(t.name, t.description, t.accent, t.background, t.text_color, premium, t.id);
+    else insert.run(t.id, t.name, t.description, t.accent, t.background, t.text_color, premium, now);
+  }))();
+}
+
+module.exports = { openDb };

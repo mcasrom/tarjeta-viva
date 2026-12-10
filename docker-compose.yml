@@ -1,0 +1,38 @@
+services:
+  app:
+    build: .
+    container_name: tarjeta-viva-app
+    restart: unless-stopped
+    # El servidor escucha en 127.0.0.1:3040. Con host network no queda expuesto
+    # fuera de loopback y el Nginx del host puede alcanzarlo.
+    network_mode: host
+    environment:
+      NODE_ENV: production
+      PORT: "3040"
+      PUBLIC_BASE_URL: "https://tarjetas.pruebapublica.com"
+      DB_PATH: /app/data/cards.db
+    volumes:
+      - ./data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3040/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Modo edge para un servidor sin Nginx en el host.
+  # En el servidor actual, con Nginx del sistema, usar `docker compose up -d app`
+  # y el vhost de deploy/nginx-host.conf (o el deploy.sh, que detecta el caso).
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: tarjeta-viva-nginx
+    restart: unless-stopped
+    network_mode: host
+    depends_on:
+      app:
+        condition: service_healthy
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./deploy/letsencrypt:/etc/letsencrypt:ro
+      - ./deploy/certbot-www:/var/www/certbot:ro
+    profiles: ["edge"]

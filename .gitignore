@@ -1,0 +1,12 @@
+node_modules/
+data/*.db
+data/*.db-*
+.env
+frontend/node_modules/
+frontend/dist/
+backups/
+frontend/.env
+deploy/letsencrypt/
+deploy/certbot-www/
+logs/
+*.log
