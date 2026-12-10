@@ -138,7 +138,7 @@ El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook
 - Cada tarjeta nueva devuelve un `edit_url` con token en el fragmento (`#…`); no se envía al servidor ni aparece en logs.
 - `PATCH /api/cards/:id`, `DELETE`, `/export`, `/stats` y `/checkout` requieren `X-Edit-Token`.
 - `GET /api/cards/:id/vcf` descarga la tarjeta como contacto.
-- La vista pública ofrece WhatsApp, guardar contacto, compartir y registro de clics.
+- La vista pública y la pantalla de éxito ofrecen WhatsApp, guardar contacto (vCard), compartir y enlaces a email/teléfono/web.
 - `GET /api/cards/:id` incluye `vcf_url`; los clics de contacto se registran agregados en `card_clicks`.
 - PWA: botón de instalación, instrucciones iOS y modo offline.
 - Prerender de portada/legales en el build para que el HTML inicial tenga contenido.
