@@ -3,6 +3,8 @@ import CreateCard from './pages/CreateCard';
 import Success from './pages/Success';
 import PublicCard from './pages/PublicCard';
 import Stats from './pages/Stats';
+import Privacy from './pages/Privacy';
+import Terms from './pages/Terms';
 
 export default function App() {
   return (
@@ -12,6 +14,8 @@ export default function App() {
         <Route path="/exito/:id" element={<Success />} />
         <Route path="/tarjeta/:id" element={<PublicCard />} />
         <Route path="/mis-estadisticas/:id" element={<Stats />} />
+        <Route path="/privacidad" element={<Privacy />} />
+        <Route path="/terminos" element={<Terms />} />
         <Route path="*" element={<CreateCard />} />
       </Routes>
     </BrowserRouter>

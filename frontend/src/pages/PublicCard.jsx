@@ -1,12 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getCard } from '../lib/api';
+import { palette } from '../lib/templates';
 
-const palettes = {
-  minimal: { bg: '#fffdf8', text: '#1e292d', accent: '#123c46', soft: '#f1eadf' },
-  editorial: { bg: '#f7f2e8', text: '#123c46', accent: '#d99532', soft: '#eadfce' },
-  nocturna: { bg: '#0b2b33', text: '#fffdf8', accent: '#f0b65b', soft: '#173c44' },
-};
 
 function socialLabel(key) {
   return ({ linkedin: 'LinkedIn', x: 'X', instagram: 'Instagram', github: 'GitHub', facebook: 'Facebook', tiktok: 'TikTok' })[key] || key;
@@ -24,7 +20,7 @@ export default function PublicCard() {
   if (error) return <div className="grid min-h-screen place-items-center bg-paper px-5"><div className="max-w-md text-center"><p className="font-display text-3xl">Esta tarjeta no existe.</p><p className="mt-3 text-sm text-ink/60">{error}</p><Link className="mt-6 inline-block text-sm underline" to="/">Crear una tarjeta</Link></div></div>;
   if (!card) return <div className="grid min-h-screen place-items-center bg-paper text-sm text-ink/50">Abriendo tarjeta…</div>;
 
-  const p = palettes[card.template] || palettes.minimal;
+  const p = palette(card.template);
   const socials = Object.entries(card.socials || {}).filter(([, value]) => value);
 
   return (

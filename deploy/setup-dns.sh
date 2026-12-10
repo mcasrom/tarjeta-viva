@@ -17,7 +17,8 @@ set -euo pipefail
 # Uso:
 #   export CF_API_TOKEN='...'          # o el script lo pedirá en modo oculto
 #   export CF_ZONE_ID='...'            # opcional
-#   bash deploy/setup-dns.sh
+#   bash deploy/setup-dns.sh           # DNS only (para emitir el primer cert)
+#   PROXIED=true bash deploy/setup-dns.sh  # naranja (después del cert)
 #
 # Variables opcionales: DOMAIN, SUBDOMAIN, TARGET_IP, TTL.
 
@@ -25,6 +26,7 @@ DOMAIN="${DOMAIN:-pruebapublica.com}"
 SUBDOMAIN="${SUBDOMAIN:-tarjetas}"
 TARGET_IP="${TARGET_IP:-<server-ip>}"
 TTL="${TTL:-120}"
+PROXIED="${PROXIED:-false}"
 RECORD_NAME="${SUBDOMAIN}.${DOMAIN}"
 API="https://api.cloudflare.com/client/v4"
 
@@ -51,7 +53,7 @@ if [ -z "${CF_ZONE_ID:-}" ]; then
   [ -n "$CF_ZONE_ID" ] || fail "No se encontró ${DOMAIN}. Revisa el token y sus permisos."
 fi
 
-log "Zona: ${CF_ZONE_ID} · registro: ${RECORD_NAME} → ${TARGET_IP} (DNS only, TTL ${TTL})"
+log "Zona: ${CF_ZONE_ID} · registro: ${RECORD_NAME} → ${TARGET_IP} (proxied=${PROXIED}, TTL ${TTL})"
 EXISTING="$(curl -fsS "${AUTH[@]}" "${API}/zones/${CF_ZONE_ID}/dns_records?type=A&name=${RECORD_NAME}")" || fail "No se pudo listar el registro"
 EXISTING_ID="$(printf '%s' "$EXISTING" | jq -r '.result[0].id // empty')"
 
@@ -59,7 +61,8 @@ PAYLOAD="$(jq -n \
   --arg name "$SUBDOMAIN" \
   --arg content "$TARGET_IP" \
   --argjson ttl "$TTL" \
-  '{type:"A", name:$name, content:$content, proxied:false, ttl:$ttl}')"
+  --argjson proxied "$PROXIED" \
+  '{type:"A", name:$name, content:$content, proxied:$proxied, ttl:$ttl}')"
 
 if [ -n "$EXISTING_ID" ]; then
   log "El registro ya existe; actualizando"

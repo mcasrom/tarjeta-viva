@@ -76,7 +76,16 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
 
   // Fase 2: frontend compilado en producción. En desarrollo se usa Vite.
   if (process.env.NODE_ENV === 'production' && fs.existsSync(frontendDist)) {
-    app.use(express.static(frontendDist, { index: false, maxAge: '1h' }));
+    app.use(express.static(frontendDist, {
+      index: false,
+      setHeaders(res, filePath) {
+        if (/[\\/](sw\.js|manifest\.webmanifest|index\.html)$/.test(filePath)) {
+          res.setHeader('Cache-Control', 'no-cache');
+        } else {
+          res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+        }
+      },
+    }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api') || req.path === '/health' || req.path.includes('.')) return next();
       return res.sendFile(path.join(frontendDist, 'index.html'));

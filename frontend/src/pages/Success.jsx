@@ -23,7 +23,7 @@ export default function Success() {
         <div>
           <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-moss">Tarjeta creada</p>
           <h1 className="font-display text-4xl leading-tight tracking-[-0.03em] sm:text-5xl">Ya está. Tu tarjeta está viva.</h1>
-          <p className="mt-4 text-sm leading-7 text-ink/65">Guarda el QR o comparte directamente el enlace. La tarjeta es pública y está lista para abrirse en cualquier móvil.</p>
+          <p className="mt-4 text-sm leading-7 text-ink/65">Guarda el QR o comparte directamente el enlace. La tarjeta es pública y está lista para abrirse en cualquier móvil; cada visita cuenta en tus estadísticas.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={qrUrl(card)} download={`tarjeta-viva-${card.id}.png`} className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Descargar QR</a>
             <a href={publicUrl(card)} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Abrir tarjeta</a>

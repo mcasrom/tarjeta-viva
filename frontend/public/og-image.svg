@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f7f1e7"/>
+  <circle cx="930" cy="320" r="250" fill="#102a2f"/>
+  <circle cx="930" cy="320" r="178" fill="none" stroke="#f0b65b" stroke-width="2" opacity=".8"/>
+  <circle cx="930" cy="320" r="64" fill="#c96f4a"/>
+  <path d="M820 210l110 110M1040 210L930 320M820 430l110-110M1040 430L930 320" stroke="#f0b65b" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+  <text x="78" y="145" font-family="Georgia,serif" font-size="28" letter-spacing="5" fill="#123c46">TARJETA VIVA</text>
+  <text x="75" y="285" font-family="Georgia,serif" font-size="78" font-weight="700" fill="#102a2f">Una tarjeta</text>
+  <text x="75" y="375" font-family="Georgia,serif" font-size="78" font-weight="700" fill="#102a2f">que sigue viva.</text>
+  <text x="78" y="450" font-family="Arial,sans-serif" font-size="27" fill="#102a2f" opacity=".65">Tu identidad, en un gesto.</text>
+  <text x="78" y="555" font-family="Arial,sans-serif" font-size="19" letter-spacing="2" fill="#c96f4a">TARJETAS DIGITALES CON QR · TARJETAS.PRUEBAPUBLICA.COM</text>
+</svg>

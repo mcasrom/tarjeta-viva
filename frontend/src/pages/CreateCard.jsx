@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { createCard, getTemplates } from '../lib/api';
 import Layout from '../components/Layout';
+import CardPreview from '../components/CardPreview';
 
 const emptyForm = {
   name: '', company: '', role: '', phone: '', email: '', website: '',
@@ -58,6 +59,10 @@ export default function CreateCard() {
             <span className="border-t border-ink/20 pt-3">Sin cuenta.</span>
             <span className="border-t border-ink/20 pt-3">Editable después.</span>
           </div>
+          <div className="mt-9 max-w-sm">
+            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/45">Vista previa en vivo</p>
+            <CardPreview card={form} template={form.template} />
+          </div>
         </div>
 
         <div className="rounded-2xl bg-white/55 p-4 shadow-[0_18px_60px_rgba(16,42,47,0.08)] ring-1 ring-ink/8 sm:p-6">
@@ -93,7 +98,11 @@ export default function CreateCard() {
                   return (
                     <button key={template.id} type="button" onClick={() => setForm((current) => ({ ...current, template: template.id, premium: template.is_premium ? current.premium : false }))} aria-pressed={selected} className={`relative rounded-xl border p-3 text-left transition ${selected ? 'border-clay ring-2 ring-clay/20' : 'border-ink/10 hover:border-ink/30'}`} style={{ background: template.background, color: template.text_color }}>
                       {template.is_premium && <span className="absolute right-2 top-2 rounded-full bg-clay px-2 py-1 text-[8px] font-bold uppercase tracking-[0.12em] text-white">Pro</span>}
-                      <span className="mb-5 block h-1 w-8 rounded-full" style={{ background: template.accent }} />
+                      <div className="mb-3 rounded-md border p-2" style={{ borderColor: `${template.text_color}25`, background: template.background }}>
+                        <span className="block h-1 w-6 rounded-full" style={{ background: template.accent }} />
+                        <span className="mt-2 block h-1.5 w-3/4 rounded-full opacity-25" style={{ background: template.text_color }} />
+                        <span className="mt-1 block h-1 w-1/2 rounded-full opacity-15" style={{ background: template.text_color }} />
+                      </div>
                       <span className="block text-sm font-semibold">{template.name}</span>
                       <span className="mt-1 block text-[10px] leading-4 opacity-70">{template.description}</span>
                     </button>

@@ -1,6 +1,6 @@
-# Tarjeta Viva · Fase 1
+# Tarjeta Viva
 
-Microservicio para crear tarjetas digitales con QR. Fases 1 y 2: API, SQLite, QR y frontend React/Vite/Tailwind. Sin despliegue todavía.
+Tarjetas digitales públicas con QR, enlace propio y estadísticas agregadas. API Node/Express + SQLite, frontend React/Vite/Tailwind, Docker y despliegue en `https://tarjetas.pruebapublica.com`.
 
 ## Nombre y dominio propuestos
 
@@ -38,9 +38,11 @@ En desarrollo:
 ## Frontend
 
 Rutas:
-- `/` · formulario de creación y selector visual de plantillas.
-- `/exito/:id` · QR, descarga PNG y enlace público.
+- `/` · formulario de creación, vista previa en vivo y selector visual de plantillas.
+- `/exito/:id` · QR, descarga PNG, enlace público y acceso a estadísticas.
 - `/tarjeta/:id` · tarjeta pública responsive con la plantilla elegida.
+- `/mis-estadisticas/:id` · visitas agregadas de la tarjeta.
+- `/privacidad` y `/terminos` · información legal.
 
 El cliente está en `frontend/src/lib/api.js`. Normaliza tanto la respuesta plana actual como una respuesta con `data` anidada.
 
@@ -49,8 +51,10 @@ El cliente está en `frontend/src/lib/api.js`. Normaliza tanto la respuesta plan
 - `GET /health`
 - `GET /api/templates`
 - `POST /api/cards`
-- `GET /api/cards/:id`
+- `GET /api/cards/:id` · suma una visita salvo `?count=0`.
 - `GET /api/cards/:id/qr.png`
+- `GET /api/cards/:id/stats`
+- `GET /api/cards/:id/og.svg`
 
 Ejemplo:
 
@@ -62,8 +66,8 @@ curl -X POST http://127.0.0.1:3040/api/cards \
 
 ## Modelo de datos
 
-`templates`: catálogo de plantillas visuales (colores y descripción).
-`cards`: datos públicos de la tarjeta, plantilla elegida, URL pública, estado y fechas. Los enlaces sociales se guardan como JSON.
+`templates`: catálogo de plantillas visuales (colores, descripción y `is_premium`).
+`cards`: datos públicos de la tarjeta, plantilla elegida, URL pública, estado, fechas, `views` y `is_premium`. Los enlaces sociales se guardan como JSON.
 
 ## Seguridad y límites
 
@@ -71,7 +75,8 @@ curl -X POST http://127.0.0.1:3040/api/cards \
 - Límite de 20 creaciones por IP y hora.
 - IDs aleatorios de 10 caracteres; no se usa email ni nombre como identificador.
 - SQLite con WAL y consultas parametrizadas.
-- No hay autenticación todavía: fase 1 no incluye panel ni pagos.
+- La plantilla Pro exige el flag `premium`; el cobro es una demo, no hay pasarela.
+- No hay autenticación ni edición posterior todavía.
 
 ## Integración estática en producción
 
@@ -85,7 +90,16 @@ export CF_API_TOKEN='...'
 bash deploy/setup-dns.sh
 ```
 
-El script busca la zona si no se indica, crea/actualiza el A `<server-ip>` con `proxied:false` y TTL 120, y verifica la propagación durante 60 s. Requiere `curl`, `jq` y `dig` o `nslookup`.
+El script busca la zona si no se indica, crea/actualiza el A `<server-ip>` y verifica la propagación durante 60 s. Por defecto usa `proxied:false` para emitir el primer certificado; después del SSL se puede pasar a naranja con `PROXIED=true`. Requiere `curl`, `jq` y `dig` o `nslookup`.
+
+Estado actual: **naranja (proxied)** con TLS Client Auth de Cloudflare y certificado de origen válido. El acceso directo a la IP queda bloqueado por mTLS; el tráfico entra por Cloudflare.
+
+## Fase 6 · producto y PWA
+
+- Vista previa en vivo en el formulario y miniaturas de plantilla.
+- `/privacidad` y `/terminos`, con enlaces en el pie.
+- Favicon, iconos, `manifest.webmanifest`, `og-image.png` y service worker con versión.
+- Cache de assets con hash (`7d`, immutable) y `sw.js`/manifest sin caché de aplicación.
 
 ## Fase 5 · analíticas y Pro
 
@@ -106,7 +120,7 @@ El script busca la zona si no se indica, crea/actualiza el A `<server-ip>` con `
 Cron diario:
 
 ```cron
-0 3 * * * cd /opt/tarjeta-viva && ./deploy/backup.sh >> /opt/tarjeta-viva/backups/backup.log 2>&1
+0 3 * * * cd <app-dir> && ./deploy/backup.sh >> <app-dir>/backups/backup.log 2>&1
 ```
 
 ## Fase 3 · contenedores y despliegue
@@ -123,7 +137,7 @@ La app escucha en `127.0.0.1:3040`, así que usa `network_mode: host`; el Nginx 
 En este servidor ya hay Nginx del sistema: `deploy.sh` detecta el puerto 80 y usa `deploy/nginx-host.conf`, sin levantar el contenedor Nginx. En un servidor limpio usa `--profile edge`.
 
 ```bash
-APP_DIR=/opt/tarjeta-viva DOMAIN=tarjetas.pruebapublica.com EMAIL=info@pruebapublica.com bash deploy.sh
+APP_DIR=<app-dir> DOMAIN=tarjetas.pruebapublica.com EMAIL=info@pruebapublica.com bash deploy.sh
 ```
 
 Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.

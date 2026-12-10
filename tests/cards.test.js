@@ -79,6 +79,7 @@ test('la vista pública inyecta OG y sirve la imagen OG', async () => {
   const id = created.body.data.id;
   const page = await request(a).get(`/tarjeta/${id}`);
   assert.equal(page.status, 200);
+  assert.equal((page.text.match(/property="og:title"/g) || []).length, 1);
   assert.match(page.text, /<meta property="og:title" content="Ana Prueba · Tarjeta Viva">/);
   assert.match(page.text, /<meta property="og:description" content="Estudio Norte">/);
   assert.match(page.text, /og:image" content="https:\/\/tarjetas\.example\.test\/api\/cards\/[^/]+\/og\.svg"/);
