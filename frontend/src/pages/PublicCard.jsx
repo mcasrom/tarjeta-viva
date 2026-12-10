@@ -33,7 +33,7 @@ export default function PublicCard() {
             {(card.role || card.company) && <p className="mt-3 text-sm leading-6 opacity-70">{[card.role, card.company].filter(Boolean).join(' · ')}</p>}
             <div className="mt-8 h-px w-full" style={{ background: `${p.text}20` }} />
           </div>
-          <div className="grid gap-4 px-7 py-7 sm:grid-cols-2 sm:px-9">
+          <div className="grid gap-4 px-7 py-7 sm:grid-cols-[1.65fr_1fr] sm:px-9">
             {card.email && <a href={`mailto:${card.email}`} className="group rounded-2xl p-4 transition" style={{ background: p.soft }}><span className="block text-[9px] font-bold uppercase tracking-[0.15em] opacity-55">Email</span><span className="mt-2 block break-all text-sm font-semibold group-hover:underline">{card.email}</span></a>}
             {card.phone && <a href={`tel:${card.phone}`} className="group rounded-2xl p-4 transition" style={{ background: p.soft }}><span className="block text-[9px] font-bold uppercase tracking-[0.15em] opacity-55">Teléfono</span><span className="mt-2 block text-sm font-semibold group-hover:underline">{card.phone}</span></a>}
             {card.website && <a href={card.website} target="_blank" rel="noreferrer" className="group rounded-2xl p-4 transition sm:col-span-2" style={{ background: p.accent, color: p.bg }}><span className="block text-[9px] font-bold uppercase tracking-[0.15em] opacity-60">Web</span><span className="mt-2 block break-all text-sm font-semibold group-hover:underline">{card.website.replace(/^https?:\/\//, '')}</span></a>}

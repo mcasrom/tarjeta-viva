@@ -10,7 +10,8 @@ function escapeHtml(value) {
 function injectMeta(html, meta) {
   const tags = [
     `<meta name="description" content="${escapeHtml(meta.description)}">`,
-    `<meta property="og:type" content="profile">`,
+    `<meta name="robots" content="${escapeHtml(meta.robots || 'index,follow')}">`,
+    `<meta property="og:type" content="${escapeHtml(meta.ogType || 'profile')}">`,
     `<meta property="og:site_name" content="Tarjeta Viva">`,
     `<meta property="og:title" content="${escapeHtml(meta.title)}">`,
     `<meta property="og:description" content="${escapeHtml(meta.description)}">`,
@@ -26,7 +27,7 @@ function injectMeta(html, meta) {
     `<link rel="canonical" href="${escapeHtml(meta.url)}">`,
   ].join('\n    ');
   const clean = html
-    .replace(/<meta\s+(?:name|property)="(?:description|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '')
+    .replace(/<meta\s+(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '')
     .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(meta.title)}</title>`);
   return clean.replace('</head>', `    ${tags}\n  </head>`);

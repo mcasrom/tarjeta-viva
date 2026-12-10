@@ -12,7 +12,7 @@ export default function CardPreview({ card, template }) {
         <p className="mt-2 text-xs opacity-65">{subtitle}</p>
         <div className="mt-5 h-px" style={{ background: `${p.text}22` }} />
         <div className="mt-4 space-y-2 text-[11px]">
-          {card.email && <p className="rounded-lg px-3 py-2" style={{ background: p.soft }}><span className="opacity-55">Email · </span>{card.email}</p>}
+          {card.email && <p className="break-words rounded-lg px-3 py-2 [overflow-wrap:anywhere]" style={{ background: p.soft }}><span className="opacity-55">Email · </span>{card.email}</p>}
           {card.phone && <p className="rounded-lg px-3 py-2" style={{ background: p.soft }}><span className="opacity-55">Teléfono · </span>{card.phone}</p>}
           {card.website && <p className="rounded-lg px-3 py-2" style={{ background: p.accent, color: p.bg }}>{card.website.replace(/^https?:\/\//, '')}</p>}
         </div>

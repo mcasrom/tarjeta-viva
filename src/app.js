@@ -70,8 +70,34 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       const description = [card.role, card.company].filter(Boolean).join(' · ') || 'Tarjeta digital con QR';
       const url = `${req.app.locals.baseUrl}/tarjeta/${encodeURIComponent(card.id)}`;
       const image = `${req.app.locals.baseUrl}/api/cards/${encodeURIComponent(card.id)}/og.svg`;
-      return res.type('html').send(injectMeta(html, { title, description, url, image }));
+      return res.type('html').send(injectMeta(html, { title, description, url, image, robots: 'noindex,follow' }));
     });
+  }
+
+  if (fs.existsSync(indexFile)) {
+    const legalPages = {
+      '/privacidad': {
+        title: 'Privacidad · Tarjeta Viva',
+        description: 'Cómo trata Tarjeta Viva los datos de las tarjetas y de las visitas.',
+      },
+      '/terminos': {
+        title: 'Términos de uso · Tarjeta Viva',
+        description: 'Condiciones de uso y responsabilidad de Tarjeta Viva.',
+      },
+    };
+    for (const [route, meta] of Object.entries(legalPages)) {
+      app.get(route, (req, res) => {
+        const html = fs.readFileSync(indexFile, 'utf8');
+        const url = `${req.app.locals.baseUrl}${route}`;
+        return res.type('html').send(injectMeta(html, {
+          ...meta,
+          url,
+          image: `${req.app.locals.baseUrl}/og-image.png`,
+          robots: 'index,follow',
+          ogType: 'website',
+        }));
+      });
+    }
   }
 
   // Fase 2: frontend compilado en producción. En desarrollo se usa Vite.
@@ -79,7 +105,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     app.use(express.static(frontendDist, {
       index: false,
       setHeaders(res, filePath) {
-        if (/[\\/](sw\.js|manifest\.webmanifest|index\.html)$/.test(filePath)) {
+        if (/[\\/](sw\.js|manifest\.webmanifest|index\.html|sitemap\.xml|robots\.txt)$/.test(filePath)) {
           res.setHeader('Cache-Control', 'no-cache');
         } else {
           res.setHeader('Cache-Control', 'public, max-age=604800, immutable');

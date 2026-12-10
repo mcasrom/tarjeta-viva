@@ -94,6 +94,13 @@ El script busca la zona si no se indica, crea/actualiza el A `<server-ip>` y ver
 
 Estado actual: **naranja (proxied)** con TLS Client Auth de Cloudflare y certificado de origen válido. El acceso directo a la IP queda bloqueado por mTLS; el tráfico entra por Cloudflare.
 
+## SEO y GSC
+
+- `/sitemap.xml`: portada y páginas legales.
+- `/robots.txt`: permite el sitio público, bloquea API, éxito, estadísticas y tarjetas.
+- Las tarjetas públicas llevan `noindex,follow` para no indexar datos personales.
+- Sitemap para Search Console: `https://tarjetas.pruebapublica.com/sitemap.xml`.
+
 ## Fase 6 · producto y PWA
 
 - Vista previa en vivo en el formulario y miniaturas de plantilla.

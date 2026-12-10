@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /exito/
+Disallow: /mis-estadisticas/
+Disallow: /tarjeta/
+
+Sitemap: https://tarjetas.pruebapublica.com/sitemap.xml
