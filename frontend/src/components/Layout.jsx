@@ -31,6 +31,7 @@ export default function Layout({ children, compact = false }) {
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/">Crear la tuya</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/privacidad">Privacidad</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/precios">Precios</Link>
+          <a className="underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer">Soluciones</a>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
@@ -41,6 +42,7 @@ export default function Layout({ children, compact = false }) {
         <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-7 text-[13px] text-ink/75 sm:px-8">
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/privacidad">Privacidad</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/precios">Precios</Link>
+          <a className="underline decoration-clay/30 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer">Soluciones</a>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
