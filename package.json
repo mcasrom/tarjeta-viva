@@ -10,13 +10,16 @@
     "test": "node --test",
     "db:init": "node -e \"require('./src/db').openDb()\""
   },
-  "engines": {"node": ">=22"},
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "better-sqlite3": "^11.10.0",
     "dotenv": "^16.5.0",
     "express": "^4.21.2",
     "express-rate-limit": "^7.5.0",
     "helmet": "^8.1.0",
+    "multer": "^2.5.0",
     "nanoid": "^5.1.5",
     "qrcode": "^1.5.4",
     "zod": "^3.25.0"

@@ -25,4 +25,9 @@ fi
 
 gzip -9 -c "$TMP" > "$BACKUP_DIR/cards-$STAMP.sqlite3.gz"
 find "$BACKUP_DIR" -maxdepth 1 -type f -name 'cards-*.sqlite3.gz' -mtime +6 -delete
+if [ -d "$APP_DIR/uploads" ]; then
+  tar -czf "$BACKUP_DIR/uploads-$STAMP.tar.gz" -C "$APP_DIR" uploads
+  find "$BACKUP_DIR" -maxdepth 1 -type f -name 'uploads-*.tar.gz' -mtime +6 -delete
+  echo "backup: $BACKUP_DIR/uploads-$STAMP.tar.gz"
+fi
 echo "backup: $BACKUP_DIR/cards-$STAMP.sqlite3.gz"

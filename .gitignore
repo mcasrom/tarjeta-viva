@@ -1,6 +1,7 @@
 node_modules/
 data/*.db
 data/*.db-*
+uploads/
 .env
 frontend/node_modules/
 frontend/dist/

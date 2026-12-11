@@ -20,10 +20,11 @@ FROM node:22-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production \
     PORT=3040 \
+    UPLOAD_DIR=/app/uploads \
     PUBLIC_BASE_URL=https://tarjetas.pruebapublica.com \
     DB_PATH=/app/data/cards.db
 RUN apk add --no-cache libstdc++ \
-    && mkdir -p /app/data \
+    && mkdir -p /app/data /app/uploads \
     && chown -R node:node /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY package.json ./

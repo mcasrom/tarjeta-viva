@@ -2,6 +2,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { createCardsService } = require('../services/cards');
 const { buildVcard } = require('../services/vcard');
+const { upload, saveImage, deleteLocalUpload } = require('../services/uploads');
 const { createCheckout } = require('../services/billing');
 const { generateQrPng, generateQrSvg } = require('../services/qr');
 const { renderOgSvg } = require('../services/og');
@@ -60,8 +61,13 @@ function cardsRouter() {
 
   router.delete('/:id', writeLimiter, (req, res) => {
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const card = service.get(req.params.id);
     const result = service.remove(req.params.id, editToken(req));
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    if (card) {
+      deleteLocalUpload(card.logo_url, req.app.locals.baseUrl);
+      deleteLocalUpload(card.photo_url, req.app.locals.baseUrl);
+    }
     return res.status(204).end();
   });
 
@@ -72,6 +78,27 @@ function cardsRouter() {
     res.set('Content-Disposition', `attachment; filename="tarjeta-viva-${req.params.id}.json"`);
     return res.json({ data: result.data });
   });
+
+  router.post('/:id/image', writeLimiter, (req, res, next) => upload.single('image')(req, res, (uploadError) => {
+    if (uploadError) return res.status(400).json({ error: uploadError.message || 'No se pudo subir la imagen' });
+    try {
+      const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+      const owner = service.export(req.params.id, editToken(req));
+      if (!owner.ok) return res.status(owner.status || 401).json({ error: owner.error });
+      if (!req.file) return res.status(400).json({ error: 'Adjunta una imagen PNG, JPG o WebP' });
+      const kind = req.body?.kind === 'logo' ? 'logo_url' : 'photo_url';
+      const previous = owner.data[kind];
+      const name = saveImage(req.file.buffer, req.params.id, kind === 'logo_url' ? 'logo' : 'photo');
+      const url = `${req.app.locals.baseUrl}/uploads/${name}`;
+      const result = service.setImage(req.params.id, editToken(req), kind, url);
+      if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+      deleteLocalUpload(previous, req.app.locals.baseUrl);
+      return res.json({ data: { url, kind } });
+    } catch (error) {
+      if (error.message && /imagen|archivo|formato/i.test(error.message)) return res.status(400).json({ error: error.message });
+      return next(error);
+    }
+  }));
 
   router.get('/:id/vcf', (req, res) => {
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);

@@ -73,6 +73,8 @@ function createCardsService(db, baseUrl) {
     WHERE id = @id AND published = 1
   `);
   const remove = db.prepare('DELETE FROM cards WHERE id = ? AND published = 1');
+  const setPhoto = db.prepare("UPDATE cards SET photo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
+  const setLogo = db.prepare("UPDATE cards SET logo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
 
   function authorized(id, token) {
     const row = byIdAny.get(id);
@@ -150,6 +152,12 @@ function createCardsService(db, baseUrl) {
         template_id: data.template,
         updated_at: new Date().toISOString(),
       });
+      return { ok: true, data: publicCard(byId.get(id), baseUrl) };
+    },
+    setImage(id, token, field, url) {
+      if (!authorized(id, token)) return { ok: false, status: 401, error: 'Enlace de edición no válido' };
+      if (!['logo_url', 'photo_url'].includes(field)) return { ok: false, status: 400, error: 'Campo de imagen no válido' };
+      (field === 'logo_url' ? setLogo : setPhoto).run(url, new Date().toISOString(), id);
       return { ok: true, data: publicCard(byId.get(id), baseUrl) };
     },
     remove(id, token) {

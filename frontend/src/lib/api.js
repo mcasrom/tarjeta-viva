@@ -84,6 +84,20 @@ export async function getStats(id, token) {
   return payload.data;
 }
 
+export async function uploadCardImage(id, token, kind, file) {
+  const body = new FormData();
+  body.append('kind', kind);
+  body.append('image', file);
+  const response = await fetch(url(`/api/cards/${encodeURIComponent(id)}/image`), {
+    method: 'POST',
+    headers: { 'X-Edit-Token': token },
+    body,
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(payload.error || 'No se pudo subir la imagen');
+  return payload.data;
+}
+
 export async function updateCard(id, token, form) {
   const payload = await request(`/api/cards/${encodeURIComponent(id)}`, {
     method: 'PATCH',

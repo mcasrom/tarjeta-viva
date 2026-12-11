@@ -34,7 +34,7 @@ En desarrollo:
 - Frontend: `http://127.0.0.1:5173`
 - API: `http://127.0.0.1:3040`
 - `PUBLIC_BASE_URL` debe ser la URL pública (`http://localhost:5173` en desarrollo) para que el QR apunte a la vista correcta.
-- Tests: `npm test` (13 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales y Stripe desactivado).
+- Tests: `npm test` (14 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen y Stripe desactivado).
 
 ## Frontend
 
@@ -64,6 +64,7 @@ El cliente está en `frontend/src/lib/api.js`. Normaliza tanto la respuesta plan
 - `GET /api/cards/:id/vcf` · descarga la tarjeta como contacto.
 - `GET /api/cards/:id/qr.png`
 - `GET /api/cards/:id/og.svg`
+- `POST /api/cards/:id/image` · sube logo/foto (PNG/JPG/WebP, 2 MB); requiere `X-Edit-Token`.
 - `POST /api/stripe/webhook` · webhook firmado de Stripe.
 
 Ejemplo:
@@ -123,6 +124,7 @@ Variables relevantes:
 ```bash
 PUBLIC_BASE_URL=https://tarjetas.pruebapublica.com
 DB_PATH=/app/data/cards.db
+UPLOAD_DIR=/app/uploads
 PORT=3040
 
 # Opcionales: activan el pago Pro
@@ -139,7 +141,8 @@ El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook
 - `PATCH /api/cards/:id`, `DELETE`, `/export`, `/stats` y `/checkout` requieren `X-Edit-Token`.
 - `GET /api/cards/:id/vcf` descarga la tarjeta como contacto.
 - La vista pública y la pantalla de éxito ofrecen WhatsApp, guardar contacto (vCard), compartir y enlaces a email/teléfono/web.
-- Campos profesionales opcionales: especialidad, descripción, localización, horario, servicios, logo y foto por URL.
+- Campos profesionales opcionales: especialidad, descripción, localización, horario, servicios, logo y foto. Las imágenes se pueden indicar por URL o subir en edición (PNG/JPG/WebP, máximo 2 MB).
+- Las imágenes se guardan en `uploads/`, se sirven desde `/uploads/` y entran en el backup diario; al borrar una tarjeta se eliminan sus imágenes locales.
 - QR descargable en PNG y SVG; página imprimible para guardar PDF desde el navegador; URL y QR estables al editar.
 - `GET /api/cards/:id` incluye `vcf_url`; los clics de contacto se registran agregados en `card_clicks`.
 - Los usuarios sociales aceptan `@usuario` o URL completa; los teléfonos españoles de 9 dígitos se normalizan a `+34` y WhatsApp usa el número internacional.
@@ -204,7 +207,7 @@ Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
 
 ## Próxima sesión
 
-- Subida de archivos para logo/foto (hoy se aceptan URL).
+- Procesado/optimización de imágenes y límites de almacenamiento por plan.
 - Composición visual más rica y PDF generado en servidor.
 - Tarjeta pública indexable solo con consentimiento explícito; por defecto sigue `noindex`.
 - Activar Stripe con claves y probar checkout, webhook y cancelación.

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { deleteCard, exportCard, getCard, getTemplates, publicUrl, updateCard } from '../lib/api';
+import { deleteCard, exportCard, getCard, getTemplates, publicUrl, updateCard, uploadCardImage } from '../lib/api';
 import { editToken as readEditToken, tokenFromHash } from '../lib/edit';
 import CardPreview from '../components/CardPreview';
 import Layout from '../components/Layout';
@@ -16,6 +16,7 @@ export default function EditCard() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState('');
 
   useEffect(() => {
     if (!token) { setError('Falta el enlace privado de edición.'); return; }
@@ -56,6 +57,17 @@ export default function EditCard() {
       navigate('/');
     } catch (err) { setError(err.message); }
   }
+  async function uploadImage(kind, file) {
+    if (!file) return;
+    setUploading(kind); setError('');
+    try {
+      const result = await uploadCardImage(id, token, kind, file);
+      update(kind === 'logo' ? 'logo_url' : 'photo_url', result.url);
+      setNotice(`${kind === 'logo' ? 'Logo' : 'Foto'} subido.`);
+    } catch (err) { setError(err.message); }
+    finally { setUploading(''); }
+  }
+
   async function downloadExport() {
     try {
       const card = await exportCard(id, token);
@@ -105,7 +117,7 @@ export default function EditCard() {
                 <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="description">Descripción</label><textarea id="description" rows={3} maxLength={600} value={form.description} onChange={(e) => update('description', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
                 <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="location">Localización</label><input id="location" value={form.location} onChange={(e) => update('location', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="hours">Horario</label><input id="hours" value={form.hours} onChange={(e) => update('hours', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div></div>
                 <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="services">Servicios</label><textarea id="services" rows={3} maxLength={1000} value={form.services} onChange={(e) => update('services', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
-                <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="logo_url">Logo (URL)</label><input id="logo_url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="photo_url">Foto (URL)</label><input id="photo_url" value={form.photo_url} onChange={(e) => update('photo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div></div>
+                <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="logo_url">Logo (URL)</label><input id="logo_url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /><label className="mt-2 block cursor-pointer text-[10px] text-ink/50 underline underline-offset-4 hover:text-clay">o subir archivo<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => uploadImage('logo', e.target.files?.[0])} /></label>{uploading === 'logo' && <span className="ml-2 text-[10px] text-ink/40">subiendo…</span>}</div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="photo_url">Foto (URL)</label><input id="photo_url" value={form.photo_url} onChange={(e) => update('photo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /><label className="mt-2 block cursor-pointer text-[10px] text-ink/50 underline underline-offset-4 hover:text-clay">o subir archivo<input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => uploadImage('photo', e.target.files?.[0])} /></label>{uploading === 'photo' && <span className="ml-2 text-[10px] text-ink/40">subiendo…</span>}</div></div>
               </div>
             </details>
             <div className="grid gap-3 sm:grid-cols-2">

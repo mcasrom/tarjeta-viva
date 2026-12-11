@@ -213,3 +213,28 @@ test('guarda y publica campos profesionales', async () => {
   assert.equal(publicPage.body.data.specialty, 'Electricidad');
   assert.match(publicPage.body.data.qr_svg_url, /qr\.svg$/);
 });
+
+test('sube logo con token y devuelve URL persistente', async () => {
+  const { app: a } = app();
+  const invalid = await request(a).post('/api/cards').send({ name: 'Imagen mala', email: 'bad@example.com' });
+  const invalidToken = new URL(invalid.body.data.edit_url).hash.slice(1);
+  const rejected = await request(a)
+    .post(`/api/cards/${invalid.body.data.id}/image`)
+    .set('X-Edit-Token', invalidToken)
+    .field('kind', 'logo')
+    .attach('image', Buffer.from('no soy una imagen'), { filename: 'x.png', contentType: 'image/png' });
+  assert.equal(rejected.status, 400);
+  const created = await request(a).post('/api/cards').send({ name: 'Imagen', email: 'img@example.com' });
+  const card = created.body.data;
+  const token = new URL(card.edit_url).hash.slice(1);
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
+  const uploaded = await request(a)
+    .post(`/api/cards/${card.id}/image`)
+    .set('X-Edit-Token', token)
+    .field('kind', 'logo')
+    .attach('image', png, { filename: 'logo.png', contentType: 'image/png' });
+  assert.equal(uploaded.status, 200, JSON.stringify(uploaded.body));
+  assert.match(uploaded.body.data.url, /\/uploads\/.+\.png$/);
+  const fetched = await request(a).get(`/api/cards/${card.id}?count=0`);
+  assert.equal(fetched.body.data.logo_url, uploaded.body.data.url);
+});

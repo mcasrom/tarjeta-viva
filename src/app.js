@@ -7,6 +7,7 @@ const { templatesRouter } = require('./routes/templates');
 const { createCardsService } = require('./services/cards');
 const { injectMeta } = require('./lib/seo');
 const { billingConfigured, verifySignature, applyPro, applyFree } = require('./services/billing');
+const { uploadDir } = require('./services/uploads');
 
 function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localhost:3040' } = {}) {
   if (!db) throw new Error('createApp requiere una base de datos');
@@ -45,6 +46,10 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     });
   }
   app.use(express.json({ limit: '16kb' }));
+  app.use('/uploads', express.static(uploadDir, {
+    maxAge: 0,
+    setHeaders(res) { res.setHeader('Cache-Control', 'private, no-store'); },
+  }));
 
   app.get('/health', (req, res) => {
     let db = 'ok';

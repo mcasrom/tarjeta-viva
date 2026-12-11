@@ -11,8 +11,10 @@ services:
       PORT: "3040"
       PUBLIC_BASE_URL: "https://tarjetas.pruebapublica.com"
       DB_PATH: /app/data/cards.db
+      UPLOAD_DIR: /app/uploads
     volumes:
       - ./data:/app/data
+      - ./uploads:/app/uploads
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3040/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
