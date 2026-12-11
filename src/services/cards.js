@@ -78,6 +78,10 @@ function createCardsService(db, baseUrl) {
     WHERE id = @id AND published = 1
   `);
   const remove = db.prepare('DELETE FROM cards WHERE id = ? AND published = 1');
+  const insertRecoveryRequest = db.prepare('INSERT INTO recovery_requests (email, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?)');
+  const findRecoveryRequest = db.prepare('SELECT * FROM recovery_requests WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?');
+  const useRecoveryRequest = db.prepare('UPDATE recovery_requests SET used_at = ? WHERE id = ? AND used_at IS NULL');
+  const cardsByEmail = db.prepare('SELECT id, name FROM cards WHERE published = 1 AND lower(email) = lower(?) ORDER BY created_at DESC');
   const setPhoto = db.prepare("UPDATE cards SET photo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
   const setLogo = db.prepare("UPDATE cards SET logo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
 
@@ -145,6 +149,30 @@ function createCardsService(db, baseUrl) {
       db.prepare('UPDATE cards SET edit_token_hash = ?, recovery_hash = ?, updated_at = ? WHERE id = ?')
         .run(tokenHash(editToken), tokenHash(recoveryCode), new Date().toISOString(), id);
       return { ok: true, data: { edit_url: `${baseUrl}/editar/${id}#${editToken}`, recovery_code: recoveryCode } };
+    },
+    requestRecovery(email) {
+      const normalized = String(email || '').trim().toLowerCase();
+      if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return { ok: false, status: 400, error: 'Email no válido' };
+      const token = crypto.randomBytes(32).toString('base64url');
+      const now = new Date();
+      const expires = new Date(now.getTime() + 30 * 60 * 1000);
+      db.prepare('DELETE FROM recovery_requests WHERE expires_at < ?').run(now.toISOString());
+      insertRecoveryRequest.run(normalized, tokenHash(token), expires.toISOString(), now.toISOString());
+      return { ok: true, token, email: normalized };
+    },
+    confirmRecovery(token) {
+      const now = new Date().toISOString();
+      const request = findRecoveryRequest.get(tokenHash(token), now);
+      if (!request) return { ok: false, status: 401, error: 'Enlace de recuperación no válido o caducado' };
+      useRecoveryRequest.run(now, request.id);
+      const cards = cardsByEmail.all(request.email).map((card) => {
+        const editToken = newEditToken();
+        const recoveryCode = newRecoveryCode();
+        db.prepare('UPDATE cards SET edit_token_hash = ?, recovery_hash = ?, updated_at = ? WHERE id = ?')
+          .run(tokenHash(editToken), tokenHash(recoveryCode), now, card.id);
+        return { id: card.id, name: card.name, edit_url: `${baseUrl}/editar/${card.id}#${editToken}`, recovery_code: recoveryCode };
+      });
+      return { ok: true, cards };
     },
     update(id, token, input) {
       const row = authorized(id, token);

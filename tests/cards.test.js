@@ -287,3 +287,22 @@ test('cuenta escaneos QR separados de visitas directas', async () => {
   assert.equal(stats.body.data.views, 1);
   assert.equal(stats.body.data.qr_scans, 1);
 });
+
+test('la recuperación por email rota todas las tarjetas de la cuenta', async () => {
+  const { db, app: a } = app();
+  const created = await request(a).post('/api/cards').send({ name: 'Email Recovery', email: 'owner@example.com' });
+  const card = created.body.data;
+  const oldToken = new URL(card.edit_url).hash.slice(1);
+  const service = require('../src/services/cards').createCardsService(db, 'https://tarjetas.example.test');
+  const requestRecovery = service.requestRecovery('owner@example.com');
+  assert.equal(requestRecovery.ok, true);
+  const confirmed = service.confirmRecovery(requestRecovery.token);
+  assert.equal(confirmed.ok, true);
+  assert.equal(confirmed.cards.length, 1);
+  const newToken = new URL(confirmed.cards[0].edit_url).hash.slice(1);
+  assert.notEqual(newToken, oldToken);
+  const oldPatch = await request(a).patch(`/api/cards/${card.id}`).set('X-Edit-Token', oldToken).send({ name: 'Old', email: 'owner@example.com' });
+  assert.equal(oldPatch.status, 401);
+  const newPatch = await request(a).patch(`/api/cards/${card.id}`).set('X-Edit-Token', newToken).send({ name: 'New', email: 'owner@example.com' });
+  assert.equal(newPatch.status, 200);
+});

@@ -34,7 +34,7 @@ En desarrollo:
 - Frontend: `http://127.0.0.1:5173`
 - API: `http://127.0.0.1:3040`
 - `PUBLIC_BASE_URL` debe ser la URL pública (`http://localhost:5173` en desarrollo) para que el QR apunte a la vista correcta.
-- Tests: `npm test` (17 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen, indexación, recuperación, QR y Stripe desactivado).
+- Tests: `npm test` (18 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen, indexación, recuperación por código/email, QR y Stripe desactivado).
 
 ## Frontend
 
@@ -142,7 +142,8 @@ El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook
 - `GET /api/cards/:id/vcf` descarga la tarjeta como contacto.
 - La vista pública y la pantalla de éxito ofrecen WhatsApp, guardar contacto (vCard), compartir y enlaces a email/teléfono/web.
 - `/precios` muestra Free y Pro con estado real del pago; el enlace privado se puede copiar o descargar como kit de recuperación.
-- Cada tarjeta nueva devuelve un `recovery_code`; `/recuperar` permite generar un enlace de edición nuevo e invalida el anterior. La recuperación por email queda pendiente.
+- Cada tarjeta nueva devuelve un `recovery_code`; `/recuperar` permite generar un enlace de edición nuevo e invalida el anterior.
+- Recuperación por email con enlace de un solo uso (30 min): `POST /api/cards/recover/request` y `POST /api/cards/recover/confirm`; requiere `RESEND_API_KEY` y `RECOVERY_FROM`, con límite de 5 solicitudes cada 15 minutos.
 - Campos profesionales opcionales: especialidad, descripción, localización, horario, servicios, logo y foto. Las imágenes se pueden indicar por URL o subir en edición (PNG/JPG/WebP, máximo 2 MB).
 - Las imágenes se guardan en `uploads/`, se sirven desde `/uploads/` y entran en el backup diario; al borrar una tarjeta se eliminan sus imágenes locales.
 - QR descargable en PNG y SVG; página imprimible para guardar PDF desde el navegador; URL y QR estables al editar.

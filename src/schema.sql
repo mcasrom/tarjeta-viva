@@ -57,3 +57,14 @@ CREATE TABLE IF NOT EXISTS card_clicks (
 );
 
 CREATE INDEX IF NOT EXISTS idx_card_clicks_card ON card_clicks(card_id, channel);
+
+CREATE TABLE IF NOT EXISTS recovery_requests (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TEXT NOT NULL,
+  used_at TEXT,
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_recovery_requests_expiry ON recovery_requests(expires_at);

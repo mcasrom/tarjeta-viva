@@ -4,6 +4,7 @@ const { createCardsService } = require('../services/cards');
 const { buildVcard } = require('../services/vcard');
 const { upload, saveImage, deleteLocalUpload } = require('../services/uploads');
 const { createCheckout } = require('../services/billing');
+const { emailConfigured, sendRecoveryEmail } = require('../services/email');
 const { generateQrPng, generateQrSvg } = require('../services/qr');
 const { renderOgSvg } = require('../services/og');
 
@@ -21,6 +22,14 @@ const writeLimiter = rateLimit({
   standardHeaders: 'draft-7',
   legacyHeaders: false,
   message: { error: 'Demasiadas operaciones; prueba más tarde.' },
+});
+
+const recoveryLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Demasiadas solicitudes de recuperación; prueba más tarde.' },
 });
 
 function editToken(req) {
@@ -99,6 +108,26 @@ function cardsRouter() {
       return next(error);
     }
   }));
+
+  router.post('/recover/request', recoveryLimiter, async (req, res) => {
+    if (!emailConfigured()) return res.status(503).json({ error: 'La recuperación por email no está configurada' });
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const result = service.requestRecovery(req.body?.email);
+    if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    try {
+      await sendRecoveryEmail(result.email, `${req.app.locals.baseUrl}/recuperar/confirmar#${result.token}`);
+    } catch (error) {
+      console.error('recovery email', error.message);
+    }
+    return res.status(202).json({ ok: true, message: 'Si el email existe, recibirás un enlace de recuperación.' });
+  });
+
+  router.post('/recover/confirm', recoveryLimiter, (req, res) => {
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const result = service.confirmRecovery(String(req.body?.token || ''));
+    if (!result.ok) return res.status(result.status || 401).json({ error: result.error });
+    return res.json({ data: { cards: result.cards } });
+  });
 
   router.post('/:id/recover', writeLimiter, (req, res) => {
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);

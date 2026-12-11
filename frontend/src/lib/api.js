@@ -100,6 +100,22 @@ export async function uploadCardImage(id, token, kind, file) {
   return payload.data;
 }
 
+export async function requestEmailRecovery(email) {
+  const payload = await request('/api/cards/recover/request', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+  return payload;
+}
+
+export async function confirmEmailRecovery(token) {
+  const payload = await request('/api/cards/recover/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+  return payload.data;
+}
+
 export async function recoverCard(id, code) {
   const payload = await request(`/api/cards/${encodeURIComponent(id)}/recover`, {
     method: 'POST',

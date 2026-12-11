@@ -9,6 +9,7 @@ import EditCard from './pages/EditCard';
 import PrintCard from './pages/PrintCard';
 import Pricing from './pages/Pricing';
 import Recover from './pages/Recover';
+import ConfirmRecovery from './pages/ConfirmRecovery';
 
 export function AppRoutes() {
   return (
@@ -21,6 +22,7 @@ export function AppRoutes() {
         <Route path="/mis-estadisticas/:id" element={<Stats />} />
         <Route path="/precios" element={<Pricing />} />
         <Route path="/recuperar" element={<Recover />} />
+        <Route path="/recuperar/confirmar" element={<ConfirmRecovery />} />
         <Route path="/privacidad" element={<Privacy />} />
         <Route path="/terminos" element={<Terms />} />
         <Route path="*" element={<CreateCard />} />

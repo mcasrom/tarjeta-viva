@@ -7,6 +7,7 @@ const { templatesRouter } = require('./routes/templates');
 const { createCardsService } = require('./services/cards');
 const { injectMeta } = require('./lib/seo');
 const { billingConfigured, verifySignature, applyPro, applyFree } = require('./services/billing');
+const { emailConfigured, sendRecoveryEmail } = require('./services/email');
 const { uploadDir } = require('./services/uploads');
 
 function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localhost:3040' } = {}) {
@@ -34,7 +35,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       return res.status(500).json({ error: 'No se pudo aplicar el evento' });
     }
   });
-  app.get('/api/config', (req, res) => res.json({ data: { billing: billingConfigured() } }));
+  app.get('/api/config', (req, res) => res.json({ data: { billing: billingConfigured(), emailRecovery: emailConfigured() } }));
   if (process.env.NODE_ENV !== 'production') {
     app.use((req, res, next) => {
       if (req.headers.origin) res.setHeader('Access-Control-Allow-Origin', req.headers.origin);

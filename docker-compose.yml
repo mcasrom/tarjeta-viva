@@ -12,6 +12,8 @@ services:
       PUBLIC_BASE_URL: "https://tarjetas.pruebapublica.com"
       DB_PATH: /app/data/cards.db
       UPLOAD_DIR: /app/uploads
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RECOVERY_FROM: ${RECOVERY_FROM:-}
     volumes:
       - ./data:/app/data
       - ./uploads:/app/uploads
