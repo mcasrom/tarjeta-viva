@@ -100,6 +100,13 @@ function cardsRouter() {
     }
   }));
 
+  router.post('/:id/recover', writeLimiter, (req, res) => {
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const result = service.recover(req.params.id, String(req.body?.code || ''));
+    if (!result.ok) return res.status(result.status || 401).json({ error: result.error });
+    return res.json({ data: result.data });
+  });
+
   router.get('/:id/vcf', (req, res) => {
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
     const card = service.get(req.params.id);

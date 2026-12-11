@@ -28,6 +28,7 @@ export function normalizeCard(payload) {
     is_premium: Boolean(raw.is_premium ?? data.is_premium ?? false),
     indexable: Boolean(raw.indexable ?? data.indexable ?? false),
     edit_url: raw.edit_url ?? data.edit_url,
+    recovery_code: raw.recovery_code ?? data.recovery_code,
     name: data.name ?? raw.name ?? '',
     company: data.company ?? raw.company ?? '',
     role: data.role ?? data.title ?? raw.role ?? raw.title ?? '',
@@ -96,6 +97,14 @@ export async function uploadCardImage(id, token, kind, file) {
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || 'No se pudo subir la imagen');
+  return payload.data;
+}
+
+export async function recoverCard(id, code) {
+  const payload = await request(`/api/cards/${encodeURIComponent(id)}/recover`, {
+    method: 'POST',
+    body: JSON.stringify({ code }),
+  });
   return payload.data;
 }
 

@@ -45,6 +45,10 @@ function tokenHash(token) {
   return crypto.createHash('sha256').update(String(token)).digest('hex');
 }
 
+function newRecoveryCode() {
+  return crypto.randomBytes(16).toString('base64url');
+}
+
 function tokenMatches(row, token) {
   if (!row?.edit_token_hash || !token) return false;
   const actual = crypto.createHash('sha256').update(String(token)).digest();
@@ -54,8 +58,8 @@ function tokenMatches(row, token) {
 
 function createCardsService(db, baseUrl) {
   const insert = db.prepare(`
-    INSERT INTO cards (id, name, company, role, specialty, description, location, hours, services, photo_url, logo_url, phone, email, website, socials, template_id, public_url, is_premium, indexable, edit_token_hash, published, created_at, updated_at)
-    VALUES (@id, @name, @company, @role, @specialty, @description, @location, @hours, @services, @photo_url, @logo_url, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, @indexable, @edit_token_hash, 1, @created_at, @updated_at)
+    INSERT INTO cards (id, name, company, role, specialty, description, location, hours, services, photo_url, logo_url, phone, email, website, socials, template_id, public_url, is_premium, indexable, edit_token_hash, recovery_hash, published, created_at, updated_at)
+    VALUES (@id, @name, @company, @role, @specialty, @description, @location, @hours, @services, @photo_url, @logo_url, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, @indexable, @edit_token_hash, @recovery_hash, 1, @created_at, @updated_at)
   `);
   const byId = db.prepare('SELECT * FROM cards WHERE id = ? AND published = 1');
   const byIdAny = db.prepare('SELECT * FROM cards WHERE id = ?');
@@ -93,6 +97,7 @@ function createCardsService(db, baseUrl) {
       const now = new Date().toISOString();
       const id = nanoid(10);
       const editToken = newEditToken();
+      const recoveryCode = newRecoveryCode();
       insert.run({
         id,
         name: data.name,
@@ -114,17 +119,32 @@ function createCardsService(db, baseUrl) {
         is_premium: template.is_premium ? 1 : 0,
         indexable: data.indexable ? 1 : 0,
         edit_token_hash: tokenHash(editToken),
+        recovery_hash: tokenHash(recoveryCode),
         created_at: now,
         updated_at: now,
       });
       return {
         ok: true,
-        data: { ...publicCard(byId.get(id), baseUrl), edit_url: `${baseUrl}/editar/${id}#${editToken}` },
+        data: { ...publicCard(byId.get(id), baseUrl), edit_url: `${baseUrl}/editar/${id}#${editToken}`, recovery_code: recoveryCode },
       };
     },
     get(id) {
       const row = byId.get(id);
       return row ? publicCard(row, baseUrl) : null;
+    },
+    recover(id, code) {
+      const row = byIdAny.get(id);
+      if (!row?.recovery_hash || !code) return { ok: false, status: 401, error: 'Código de recuperación no válido' };
+      const actual = Buffer.from(tokenHash(code), 'hex');
+      const expected = Buffer.from(row.recovery_hash, 'hex');
+      if (actual.length !== expected.length || !crypto.timingSafeEqual(actual, expected)) {
+        return { ok: false, status: 401, error: 'Código de recuperación no válido' };
+      }
+      const editToken = newEditToken();
+      const recoveryCode = newRecoveryCode();
+      db.prepare('UPDATE cards SET edit_token_hash = ?, recovery_hash = ?, updated_at = ? WHERE id = ?')
+        .run(tokenHash(editToken), tokenHash(recoveryCode), new Date().toISOString(), id);
+      return { ok: true, data: { edit_url: `${baseUrl}/editar/${id}#${editToken}`, recovery_code: recoveryCode } };
     },
     update(id, token, input) {
       const row = authorized(id, token);

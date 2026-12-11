@@ -255,3 +255,22 @@ test('la tarjeta solo se indexa si el propietario lo activa y entra en el sitema
   assert.equal(sitemap.status, 200);
   assert.match(sitemap.text, new RegExp(card.id));
 });
+
+test('el código de recuperación rota el enlace privado', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({ name: 'Recuperable', email: 'rec@example.com' });
+  const card = created.body.data;
+  const oldToken = new URL(card.edit_url).hash.slice(1);
+  assert.ok(card.recovery_code);
+  const recovered = await request(a).post(`/api/cards/${card.id}/recover`).send({ code: card.recovery_code });
+  assert.equal(recovered.status, 200, JSON.stringify(recovered.body));
+  const newToken = new URL(recovered.body.data.edit_url).hash.slice(1);
+  assert.notEqual(newToken, oldToken);
+  assert.ok(recovered.body.data.recovery_code);
+  const oldPatch = await request(a).patch(`/api/cards/${card.id}`).set('X-Edit-Token', oldToken).send({ name: 'Viejo', email: 'old@example.com' });
+  assert.equal(oldPatch.status, 401);
+  const newPatch = await request(a).patch(`/api/cards/${card.id}`).set('X-Edit-Token', newToken).send({ name: 'Nuevo', email: 'new@example.com' });
+  assert.equal(newPatch.status, 200);
+  const bad = await request(a).post(`/api/cards/${card.id}/recover`).send({ code: 'no' });
+  assert.equal(bad.status, 401);
+});

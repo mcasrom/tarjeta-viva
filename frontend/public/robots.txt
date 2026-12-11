@@ -4,5 +4,6 @@ Disallow: /api/
 Disallow: /exito/
 Disallow: /mis-estadisticas/
 Disallow: /imprimir/
+Disallow: /recuperar
 
 Sitemap: https://tarjetas.pruebapublica.com/sitemap.xml

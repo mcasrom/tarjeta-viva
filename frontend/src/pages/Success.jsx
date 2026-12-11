@@ -36,7 +36,7 @@ export default function Success() {
   function downloadEditKit() {
     const tokenValue = editToken(card);
     if (!tokenValue) return;
-    const text = `Tarjeta Viva · enlace privado de edición\n\n${window.location.origin}${editPath(card)}\n\nGuarda este enlace. Quien lo tenga puede editar la tarjeta.\n`;
+    const text = `Tarjeta Viva · kit de recuperación\n\nEnlace privado de edición:\n${window.location.origin}${editPath(card)}\n\nCódigo de recuperación:\n${card.recovery_code || 'no disponible'}\n\nGuarda ambos. El código permite generar un enlace nuevo si pierdes el anterior.\n`;
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);

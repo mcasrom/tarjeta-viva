@@ -35,6 +35,7 @@ function migrate(db) {
   if (!cardColumns.has('stripe_customer_id')) db.exec('ALTER TABLE cards ADD COLUMN stripe_customer_id TEXT');
   if (!cardColumns.has('stripe_subscription_id')) db.exec('ALTER TABLE cards ADD COLUMN stripe_subscription_id TEXT');
   if (!cardColumns.has('edit_token_hash')) db.exec('ALTER TABLE cards ADD COLUMN edit_token_hash TEXT');
+  if (!cardColumns.has('recovery_hash')) db.exec('ALTER TABLE cards ADD COLUMN recovery_hash TEXT');
   const templateColumns = new Set(db.prepare('PRAGMA table_info(templates)').all().map((column) => column.name));
   if (!templateColumns.has('is_premium')) db.exec('ALTER TABLE templates ADD COLUMN is_premium INTEGER NOT NULL DEFAULT 0');
 }
