@@ -1,0 +1,50 @@
+import { Link } from 'react-router-dom';
+import Layout from '../components/Layout';
+
+export default function Pricing() {
+  return (
+    <Layout>
+      <section className="mx-auto max-w-5xl px-5 py-14 sm:px-8 lg:py-20">
+        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Precios</p>
+        <h1 className="max-w-3xl font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Primero la tarjeta. Después, lo que necesites.</h1>
+        <p className="mt-5 max-w-2xl text-[15px] leading-7 text-ink/70">Sin cuenta obligatoria y sin cuotas para empezar. El pago de Pro estará disponible próximamente; no cobro nada hasta que esté probado.</p>
+
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          <article className="rounded-2xl border border-ink/15 bg-white/55 p-6 sm:p-8">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-moss">Gratis</p>
+            <p className="mt-4 font-display text-5xl">0 €</p>
+            <p className="mt-2 text-sm leading-6 text-ink/60">Para empezar y compartir tu tarjeta.</p>
+            <ul className="mt-7 space-y-3 text-sm text-ink/75">
+              <li>Tarjeta viva con URL y QR</li>
+              <li>Email, teléfono, web y redes</li>
+              <li>Guardar contacto (vCard)</li>
+              <li>Edición mediante enlace privado</li>
+              <li>Visitas y clics agregados</li>
+              <li>QR PNG y SVG · versión imprimible</li>
+            </ul>
+            <Link to="/" className="mt-8 block rounded-xl bg-ink px-5 py-3 text-center text-sm font-bold text-paper transition hover:bg-clay">Crear gratis</Link>
+          </article>
+
+          <article className="rounded-2xl border border-clay/40 bg-ink p-6 text-paper sm:p-8">
+            <div className="flex items-center justify-between gap-4">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay">Pro</p>
+              <span className="rounded-full border border-paper/20 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-paper/70">Próximamente</span>
+            </div>
+            <p className="mt-4 font-display text-5xl">9,90 € <span className="font-sans text-base font-normal text-paper/60">/ año</span></p>
+            <p className="mt-2 text-sm leading-6 text-paper/65">Para una identidad profesional más cuidada.</p>
+            <ul className="mt-7 space-y-3 text-sm text-paper/80">
+              <li>Plantilla Pro</li>
+              <li>Sin marca Tarjeta Viva en la tarjeta pública</li>
+              <li>Las funciones nuevas de identidad profesional</li>
+            </ul>
+            <a href="mailto:info@pruebapublica.com?subject=Tarjeta%20Viva%20Pro" className="mt-8 block rounded-xl border border-paper/25 px-5 py-3 text-center text-sm font-bold text-paper transition hover:border-clay hover:text-clay">Avísame cuando esté</a>
+          </article>
+        </div>
+
+        <div className="mt-10 rounded-2xl border border-ink/10 bg-paper/60 p-5 text-xs leading-6 text-ink/55 sm:p-6">
+          <p><strong className="text-ink/75">Honestidad:</strong> el pago aún no está habilitado. No hay dominio propio, cuentas de equipo ni CRM incluidos en esta versión. La tarjeta sigue siendo pública por defecto y lleva <code>noindex</code> para no exponer datos de contacto en buscadores.</p>
+        </div>
+      </section>
+    </Layout>
+  );
+}

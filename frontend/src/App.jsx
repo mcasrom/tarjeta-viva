@@ -7,6 +7,7 @@ import Privacy from './pages/Privacy';
 import Terms from './pages/Terms';
 import EditCard from './pages/EditCard';
 import PrintCard from './pages/PrintCard';
+import Pricing from './pages/Pricing';
 
 export function AppRoutes() {
   return (
@@ -17,6 +18,7 @@ export function AppRoutes() {
         <Route path="/imprimir/:id" element={<PrintCard />} />
         <Route path="/editar/:id" element={<EditCard />} />
         <Route path="/mis-estadisticas/:id" element={<Stats />} />
+        <Route path="/precios" element={<Pricing />} />
         <Route path="/privacidad" element={<Privacy />} />
         <Route path="/terminos" element={<Terms />} />
         <Route path="*" element={<CreateCard />} />

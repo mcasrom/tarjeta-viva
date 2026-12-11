@@ -8,6 +8,7 @@ const routes = [
   ['/', 'index.html'],
   ['/privacidad', 'privacidad.html'],
   ['/terminos', 'terminos.html'],
+  ['/precios', 'precios.html'],
 ];
 
 for (const [route, file] of routes) {

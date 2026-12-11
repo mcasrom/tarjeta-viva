@@ -109,6 +109,10 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         title: 'Términos de uso · Tarjeta Viva',
         description: 'Condiciones de uso y responsabilidad de Tarjeta Viva.',
       },
+      '/precios': {
+        title: 'Precios · Tarjeta Viva',
+        description: 'Tarjeta gratis y plan Pro de Tarjeta Viva. Precio de lanzamiento y estado real del pago.',
+      },
     };
     for (const [route, meta] of Object.entries(legalPages)) {
       app.get(route, (req, res) => {

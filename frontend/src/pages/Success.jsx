@@ -13,6 +13,7 @@ export default function Success() {
   const [billing, setBilling] = useState(false);
   const [paying, setPaying] = useState(false);
   const [shared, setShared] = useState(false);
+  const [editCopied, setEditCopied] = useState(false);
 
   useEffect(() => {
     if (card) return;
@@ -24,6 +25,25 @@ export default function Success() {
 
   const phoneDigits = whatsappDigits(card?.phone);
   const whatsapp = phoneDigits ? `https://wa.me/${phoneDigits}` : '';
+
+  async function copyEditLink() {
+    const tokenValue = editToken(card);
+    if (!tokenValue) return;
+    await navigator.clipboard.writeText(`${window.location.origin}${editPath(card)}`);
+    setEditCopied(true);
+  }
+
+  function downloadEditKit() {
+    const tokenValue = editToken(card);
+    if (!tokenValue) return;
+    const text = `Tarjeta Viva · enlace privado de edición\n\n${window.location.origin}${editPath(card)}\n\nGuarda este enlace. Quien lo tenga puede editar la tarjeta.\n`;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `tarjeta-viva-${card.id}-edicion.txt`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
 
   async function shareCard() {
     if (!card) return;
@@ -70,9 +90,13 @@ export default function Success() {
             {card.phone && <a className="underline underline-offset-4 hover:text-clay" href={`tel:${card.phone}`} onClick={() => trackClick(card.id, 'phone')}>Llamar</a>}
             {card.website && <a className="underline underline-offset-4 hover:text-clay" href={card.website} target="_blank" rel="noreferrer" onClick={() => trackClick(card.id, 'website')}>Web</a>}
           </div>
-          <p className="mt-5 rounded-xl bg-moss/10 px-4 py-3 text-xs leading-5 text-ink/65">
-            Guarda el enlace privado de edición: es la única forma de cambiar tus datos sin cambiar el QR.
-          </p>
+          <div className="mt-5 rounded-xl bg-moss/10 px-4 py-3 text-xs leading-5 text-ink/65">
+            <p>Guarda el enlace privado de edición: es la única forma de cambiar tus datos sin cambiar el QR.</p>
+            <div className="mt-3 flex flex-wrap gap-4">
+              <button type="button" onClick={copyEditLink} className="font-semibold underline underline-offset-4">{editCopied ? 'Enlace copiado' : 'Copiar enlace privado'}</button>
+              <button type="button" onClick={downloadEditKit} className="underline underline-offset-4">Descargar kit de recuperación</button>
+            </div>
+          </div>
           {card.is_premium ? <p className="mt-4 rounded-xl bg-moss/10 px-4 py-3 text-xs font-semibold text-ink/70">Pro activo: plantilla premium y sin marca.</p> : billing && (
             <button type="button" onClick={activatePro} disabled={paying} className="mt-4 w-full rounded-xl bg-clay px-5 py-3 text-sm font-bold text-white transition hover:bg-ink disabled:opacity-60">
               {paying ? 'Abriendo pago…' : 'Activar Pro · 9,90 €/año'}

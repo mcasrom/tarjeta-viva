@@ -141,6 +141,7 @@ El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook
 - `PATCH /api/cards/:id`, `DELETE`, `/export`, `/stats` y `/checkout` requieren `X-Edit-Token`.
 - `GET /api/cards/:id/vcf` descarga la tarjeta como contacto.
 - La vista pública y la pantalla de éxito ofrecen WhatsApp, guardar contacto (vCard), compartir y enlaces a email/teléfono/web.
+- `/precios` muestra Free y Pro con estado real del pago; el enlace privado se puede copiar o descargar como kit de recuperación.
 - Campos profesionales opcionales: especialidad, descripción, localización, horario, servicios, logo y foto. Las imágenes se pueden indicar por URL o subir en edición (PNG/JPG/WebP, máximo 2 MB).
 - Las imágenes se guardan en `uploads/`, se sirven desde `/uploads/` y entran en el backup diario; al borrar una tarjeta se eliminan sus imágenes locales.
 - QR descargable en PNG y SVG; página imprimible para guardar PDF desde el navegador; URL y QR estables al editar.
