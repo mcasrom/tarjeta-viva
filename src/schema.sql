@@ -23,6 +23,8 @@ CREATE TABLE IF NOT EXISTS cards (
   location TEXT NOT NULL DEFAULT '',
   hours TEXT NOT NULL DEFAULT '',
   services TEXT NOT NULL DEFAULT '',
+  photo_url TEXT NOT NULL DEFAULT '',
+  logo_url TEXT NOT NULL DEFAULT '',
   phone TEXT NOT NULL DEFAULT '',
   email TEXT NOT NULL DEFAULT '',
   website TEXT NOT NULL DEFAULT '',

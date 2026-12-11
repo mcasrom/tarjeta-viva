@@ -199,12 +199,15 @@ test('guarda y publica campos profesionales', async () => {
     name: 'Profesional', email: 'pro@example.com', specialty: 'Electricidad',
     description: 'Instalaciones y mantenimiento.', location: 'Murcia', hours: 'L–V · 8–18 h',
     services: 'Cuadros eléctricos\nMantenimiento', phone: '+34 600 222 333',
+    logo_url: 'https://example.com/logo.png', photo_url: 'https://example.com/foto.jpg',
   });
   assert.equal(created.status, 201, JSON.stringify(created.body));
   const card = created.body.data;
   assert.equal(card.specialty, 'Electricidad');
   assert.equal(card.location, 'Murcia');
   assert.equal(card.services, 'Cuadros eléctricos\nMantenimiento');
+  assert.equal(card.logo_url, 'https://example.com/logo.png');
+  assert.equal(card.photo_url, 'https://example.com/foto.jpg');
   const publicPage = await request(a).get(`/api/cards/${card.id}?count=0`);
   assert.equal(publicPage.status, 200);
   assert.equal(publicPage.body.data.specialty, 'Electricidad');

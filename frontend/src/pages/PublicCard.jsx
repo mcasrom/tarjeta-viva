@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { getCard, qrSvgUrl, trackClick, vcfUrl } from '../lib/api';
+import { getCard, trackClick, vcfUrl } from '../lib/api';
 import { whatsappDigits } from '../lib/phone';
 import { palette } from '../lib/templates';
 
@@ -40,6 +40,7 @@ export default function PublicCard() {
         <div className="overflow-hidden rounded-[2rem] border shadow-[0_30px_80px_rgba(0,0,0,0.12)]" style={{ borderColor: `${p.text}22`, background: p.bg }}>
           <div className="px-7 pt-8 sm:px-9 sm:pt-10">
             <span className="inline-flex rounded-full px-3 py-1 text-[9px] font-bold uppercase tracking-[0.17em]" style={{ background: p.soft, color: p.text }}>Tarjeta Viva</span>
+            {(card.logo_url || card.photo_url) && <img src={card.logo_url || card.photo_url} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} className="mt-5 h-16 w-16 rounded-2xl object-cover" />}
             <h1 className="mt-7 font-display text-5xl leading-[0.96] tracking-[-0.04em] sm:text-6xl">{card.name}</h1>
             {(card.specialty || card.role || card.company) && <p className="mt-3 text-sm leading-6 opacity-70">{[card.specialty, card.role, card.company].filter(Boolean).join(' · ')}</p>}
             <div className="mt-8 h-px w-full" style={{ background: `${p.text}20` }} />
@@ -62,6 +63,7 @@ export default function PublicCard() {
             {whatsapp && <a href={whatsapp} onClick={() => track('whatsapp')} target="_blank" rel="noreferrer" className="rounded-full px-4 py-2 text-xs font-bold" style={{ background: p.accent, color: p.bg }}>WhatsApp</a>}
             <a href={vcfUrl(card)} onClick={() => track('vcf')} className="rounded-full border px-4 py-2 text-xs font-bold" style={{ borderColor: `${p.text}30`, color: p.text }}>Guardar contacto</a>
             <button type="button" onClick={share} className="rounded-full border px-4 py-2 text-xs font-bold" style={{ borderColor: `${p.text}30`, color: p.text }}>Compartir</button>
+            <Link to={`/imprimir/${card.id}`} className="rounded-full border px-4 py-2 text-xs font-bold" style={{ borderColor: `${p.text}30`, color: p.text }}>Imprimir</Link>
           </div>
           {!card.is_premium && <div className="border-t px-7 py-5 text-[10px] uppercase tracking-[0.15em] opacity-45 sm:px-9" style={{ borderColor: `${p.text}18` }}>Hecha con Tarjeta Viva</div>}
         </div>

@@ -25,7 +25,7 @@ export default function EditCard() {
         setForm({
           name: card.name, company: card.company, role: card.role, specialty: card.specialty || '',
           description: card.description || '', location: card.location || '', hours: card.hours || '',
-          services: card.services || '', phone: card.phone, email: card.email, website: card.website,
+          services: card.services || '', photo_url: card.photo_url || '', logo_url: card.logo_url || '', phone: card.phone, email: card.email, website: card.website,
           socials: { linkedin: '', x: '', instagram: '', github: '', facebook: '', tiktok: '', ...(card.socials || {}) },
           template: card.template, premium: card.is_premium,
         });
@@ -105,6 +105,7 @@ export default function EditCard() {
                 <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="description">Descripción</label><textarea id="description" rows={3} maxLength={600} value={form.description} onChange={(e) => update('description', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
                 <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="location">Localización</label><input id="location" value={form.location} onChange={(e) => update('location', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="hours">Horario</label><input id="hours" value={form.hours} onChange={(e) => update('hours', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div></div>
                 <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="services">Servicios</label><textarea id="services" rows={3} maxLength={1000} value={form.services} onChange={(e) => update('services', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
+                <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="logo_url">Logo (URL)</label><input id="logo_url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="photo_url">Foto (URL)</label><input id="photo_url" value={form.photo_url} onChange={(e) => update('photo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div></div>
               </div>
             </details>
             <div className="grid gap-3 sm:grid-cols-2">

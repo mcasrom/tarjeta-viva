@@ -35,6 +35,8 @@ export function normalizeCard(payload) {
     location: data.location ?? raw.location ?? '',
     hours: data.hours ?? raw.hours ?? '',
     services: data.services ?? raw.services ?? '',
+    photo_url: data.photo_url ?? raw.photo_url ?? '',
+    logo_url: data.logo_url ?? raw.logo_url ?? '',
     phone: data.phone ?? raw.phone ?? '',
     email: data.email ?? raw.email ?? '',
     website: data.website ?? raw.website ?? '',

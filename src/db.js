@@ -27,6 +27,8 @@ function migrate(db) {
   if (!cardColumns.has('location')) db.exec("ALTER TABLE cards ADD COLUMN location TEXT NOT NULL DEFAULT ''");
   if (!cardColumns.has('hours')) db.exec("ALTER TABLE cards ADD COLUMN hours TEXT NOT NULL DEFAULT ''");
   if (!cardColumns.has('services')) db.exec("ALTER TABLE cards ADD COLUMN services TEXT NOT NULL DEFAULT ''");
+  if (!cardColumns.has('photo_url')) db.exec("ALTER TABLE cards ADD COLUMN photo_url TEXT NOT NULL DEFAULT ''");
+  if (!cardColumns.has('logo_url')) db.exec("ALTER TABLE cards ADD COLUMN logo_url TEXT NOT NULL DEFAULT ''");
   if (!cardColumns.has('plan')) db.exec("ALTER TABLE cards ADD COLUMN plan TEXT NOT NULL DEFAULT 'free'");
   if (!cardColumns.has('premium_until')) db.exec('ALTER TABLE cards ADD COLUMN premium_until TEXT');
   if (!cardColumns.has('stripe_customer_id')) db.exec('ALTER TABLE cards ADD COLUMN stripe_customer_id TEXT');

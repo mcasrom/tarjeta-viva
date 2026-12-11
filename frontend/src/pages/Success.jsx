@@ -59,6 +59,7 @@ export default function Success() {
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={qrUrl(card)} download={`tarjeta-viva-${card.id}.png`} className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Descargar QR</a>
             <a href={qrSvgUrl(card)} download={`tarjeta-viva-${card.id}.svg`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">QR SVG</a>
+            <Link to={`/imprimir/${card.id}`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Imprimir</Link>
             <a href={publicUrl(card)} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Abrir tarjeta</a>
             <a href={vcfUrl(card)} onClick={() => trackClick(card.id, 'vcf')} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Guardar contacto</a>
             {whatsapp && <a href={whatsapp} onClick={() => trackClick(card.id, 'whatsapp')} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">WhatsApp</a>}

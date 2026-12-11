@@ -27,6 +27,8 @@ const cardSchema = z.object({
   location: z.string().trim().max(160).optional().default(''),
   hours: z.string().trim().max(200).optional().default(''),
   services: z.string().trim().max(1000).optional().default(''),
+  photo_url: z.string().trim().max(500).optional().default(''),
+  logo_url: z.string().trim().max(500).optional().default(''),
   phone: z.string().trim().max(40).optional().default(''),
   email: z.string().trim().email('Email no válido').max(160).optional().or(z.literal('')),
   website: z.string().trim().max(300).optional().default(''),
@@ -95,7 +97,14 @@ function normalizeCard(input) {
     );
     return {
       ok: true,
-      data: { ...data, phone: normalizePhone(data.phone), website: normalizeUrl(data.website), socials },
+      data: {
+        ...data,
+        phone: normalizePhone(data.phone),
+        website: normalizeUrl(data.website),
+        photo_url: normalizeUrl(data.photo_url),
+        logo_url: normalizeUrl(data.logo_url),
+        socials,
+      },
     };
   } catch (error) {
     return { ok: false, error: error.message };

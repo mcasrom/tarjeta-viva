@@ -5,7 +5,7 @@ import Layout from '../components/Layout';
 import CardPreview from '../components/CardPreview';
 
 const emptyForm = {
-  name: '', company: '', role: '', specialty: '', description: '', location: '', hours: '', services: '', phone: '', email: '', website: '',
+  name: '', company: '', role: '', specialty: '', description: '', location: '', hours: '', services: '', photo_url: '', logo_url: '', phone: '', email: '', website: '',
   socials: { linkedin: '', x: '', instagram: '', github: '', facebook: '', tiktok: '' },
   template: 'minimal',
   premium: false,
@@ -91,6 +91,10 @@ export default function CreateCard() {
                   <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="hours">Horario</label><input id="hours" value={form.hours} onChange={(e) => update('hours', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="L–V · 9–18 h" /></div>
                 </div>
                 <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="services">Servicios</label><textarea id="services" rows={3} maxLength={1000} value={form.services} onChange={(e) => update('services', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Un servicio por línea" /></div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="logo_url">Logo (URL)</label><input id="logo_url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="https://…/logo.png" /></div>
+                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="photo_url">Foto (URL)</label><input id="photo_url" value={form.photo_url} onChange={(e) => update('photo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="https://…/foto.jpg" /></div>
+                </div>
               </div>
             </details>
 
