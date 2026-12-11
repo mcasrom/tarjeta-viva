@@ -17,6 +17,7 @@ export default function Layout({ children, compact = false }) {
             </span>
           </Link>
           <div className="flex items-center gap-4">
+            <a href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=header" className="hidden text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay sm:inline">Soluciones</a>
             <Link to="/precios" className="text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay">Precios</Link>
             <Link to="/" className="rounded-full border border-ink/20 px-4 py-2 text-xs font-semibold transition hover:border-clay hover:text-clay">
               Crear tarjeta
@@ -35,7 +36,7 @@ export default function Layout({ children, compact = false }) {
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
-          <span>v{APP_VERSION} · {formatBuildDate()} · AGPL-3.0</span>
+          <span>v{APP_VERSION} · {formatBuildDate()} · AGPL-3.0 · Comercializa: MJ Martinez · Desarrollo: soluciones propias</span>
           <InstallPWA />
         </footer>
       ) : (
@@ -46,7 +47,7 @@ export default function Layout({ children, compact = false }) {
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
-          <span>v{APP_VERSION} · {formatBuildDate()} · AGPL-3.0</span>
+          <span>v{APP_VERSION} · {formatBuildDate()} · AGPL-3.0 · Comercializa: MJ Martinez · Desarrollo: soluciones propias</span>
           <InstallPWA />
         </footer>
       )}
