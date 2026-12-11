@@ -79,6 +79,8 @@ CREATE TABLE IF NOT EXISTS events (
   starts_at TEXT NOT NULL,
   ends_at TEXT NOT NULL,
   edit_token_hash TEXT NOT NULL,
+  terms_version TEXT NOT NULL DEFAULT '',
+  terms_accepted_at TEXT,
   views INTEGER NOT NULL DEFAULT 0,
   qr_scans INTEGER NOT NULL DEFAULT 0,
   published INTEGER NOT NULL DEFAULT 1,

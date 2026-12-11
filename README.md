@@ -217,10 +217,10 @@ Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
 
 ## Eventos
 
-- `/eventos` crea una página de evento con inicio, fin, lugar, organizador y logo.
+- `/eventos` crea una página de evento con inicio, fin, lugar, organizador y logo; exige aceptar las condiciones de eventos versionadas.
 - `/e/<id>` muestra el evento y cambia a **finalizado** al pasar `ends_at`.
 - QR PNG/SVG y atribución de escaneos; edición privada en `/editar-evento/<id>#<token>`.
-- Los eventos son `noindex`; no sustituyen un control de acceso por asistente.
+- Los eventos son `noindex`; no sustituyen un control de acceso por asistente. La página y las condiciones avisan de que el QR no es una entrada ni verifica identidad.
 
 ## Próxima sesión
 

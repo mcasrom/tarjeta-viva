@@ -316,11 +316,14 @@ test('crea evento, genera QR y respeta edición privada y caducidad', async () =
     organizer: 'Tarjeta Viva',
     starts_at: '2027-01-10T09:00:00.000Z',
     ends_at: '2027-01-10T12:00:00.000Z',
+    accept_terms: true,
   });
   assert.equal(created.status, 201, JSON.stringify(created.body));
   const event = created.body.data;
   assert.equal(event.status, 'upcoming');
   const token = new URL(event.edit_url).hash.slice(1);
+  const noTerms = await request(a).post('/api/events').send({ name: 'Sin términos', starts_at: '2027-01-10T09:00:00.000Z', ends_at: '2027-01-10T10:00:00.000Z' });
+  assert.equal(noTerms.status, 400);
   const fetched = await request(a).get(`/api/events/${event.id}?count=0`);
   assert.equal(fetched.status, 200);
   assert.equal(fetched.body.data.name, 'Seminario de prueba');

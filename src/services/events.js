@@ -2,6 +2,8 @@ const { z } = require('zod');
 const { nanoid } = require('nanoid');
 const { tokenHash, newEditToken, tokenMatches } = require('./cards');
 
+const EVENT_TERMS_VERSION = '2026-12-11';
+
 const eventSchema = z.object({
   name: z.string().trim().min(2, 'Nombre demasiado corto').max(120),
   description: z.string().trim().max(800).optional().default(''),
@@ -39,8 +41,8 @@ function publicEvent(row, baseUrl) {
 
 function createEventsService(db, baseUrl) {
   const insert = db.prepare(`
-    INSERT INTO events (id, name, description, location, organizer, logo_url, starts_at, ends_at, edit_token_hash, published, created_at, updated_at)
-    VALUES (@id, @name, @description, @location, @organizer, @logo_url, @starts_at, @ends_at, @edit_token_hash, 1, @created_at, @updated_at)
+    INSERT INTO events (id, name, description, location, organizer, logo_url, starts_at, ends_at, edit_token_hash, terms_version, terms_accepted_at, published, created_at, updated_at)
+    VALUES (@id, @name, @description, @location, @organizer, @logo_url, @starts_at, @ends_at, @edit_token_hash, @terms_version, @terms_accepted_at, 1, @created_at, @updated_at)
   `);
   const byId = db.prepare('SELECT * FROM events WHERE id = ? AND published = 1');
   const anyById = db.prepare('SELECT * FROM events WHERE id = ?');
@@ -75,6 +77,7 @@ function createEventsService(db, baseUrl) {
 
   return {
     create(input) {
+      if (input?.accept_terms !== true) return { ok: false, error: 'Acepta las condiciones de eventos para continuar' };
       const normalized = parse(input);
       if (!normalized.ok) return normalized;
       const data = normalized.data;
@@ -91,6 +94,8 @@ function createEventsService(db, baseUrl) {
         starts_at: new Date(data.starts_at).toISOString(),
         ends_at: new Date(data.ends_at).toISOString(),
         edit_token_hash: tokenHash(editToken),
+        terms_version: EVENT_TERMS_VERSION,
+        terms_accepted_at: now,
         created_at: now,
         updated_at: now,
       });
@@ -126,4 +131,4 @@ function createEventsService(db, baseUrl) {
   };
 }
 
-module.exports = { createEventsService, publicEvent, eventStatus };
+module.exports = { createEventsService, publicEvent, eventStatus, EVENT_TERMS_VERSION };
