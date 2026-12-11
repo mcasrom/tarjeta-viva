@@ -7,12 +7,12 @@ export default function Layout({ children, compact = false }) {
       <header className="border-b border-ink/10">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <Link to="/" className="group flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-full border border-ink/30 text-sm font-semibold tracking-tight transition group-hover:border-clay">
+            <span className="grid size-9 place-items-center rounded-full border border-ink/30 text-sm font-semibold tracking-tight transition group-hover:border-clay sm:size-10 sm:text-base">
               TV
             </span>
             <span>
-              <span className="block font-display text-xl leading-none tracking-tight">Tarjeta Viva</span>
-              <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-ink/50">Tu identidad, en un gesto</span>
+              <span className="block font-display text-xl leading-none tracking-tight sm:text-2xl">Tarjeta Viva</span>
+              <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-ink/50 sm:text-[11px]">Tu identidad, en un gesto</span>
             </span>
           </Link>
           <div className="flex items-center gap-4">
