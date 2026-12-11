@@ -51,23 +51,23 @@ export default function CreateCard() {
     <Layout compact>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-16">
         <div>
-          <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay"><span className="h-px w-8 bg-clay" />Tarjeta digital · QR</p>
+          <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark"><span className="h-px w-8 bg-clay" />Tarjeta digital · QR</p>
           <h1 className="max-w-xl font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una tarjeta que sigue viva.</h1>
           <p className="mt-5 max-w-lg text-[15px] leading-7 text-ink/70">Rellena tus datos, elige una piel y comparte un enlace. El QR lleva a tu tarjeta pública; puedes descargarlo y llevarlo en el móvil, en la solapa o en la firma.</p>
           <div className="mt-8">
-            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/45">Cómo funciona</p>
+            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/70">Cómo funciona</p>
             <div className="grid gap-3 text-sm text-ink/70 sm:grid-cols-3">
-              <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay">01</span><strong className="mt-1 block text-ink">Crea</strong><span className="mt-1 block text-xs leading-5">Rellena y elige piel.</span></div>
-              <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay">02</span><strong className="mt-1 block text-ink">Comparte</strong><span className="mt-1 block text-xs leading-5">Enlace o QR.</span></div>
-              <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay">03</span><strong className="mt-1 block text-ink">Edita</strong><span className="mt-1 block text-xs leading-5">Sin cambiar el QR.</span></div>
+              <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay-dark">01</span><strong className="mt-1 block text-ink">Crea</strong><span className="mt-1 block text-xs leading-5">Rellena y elige piel.</span></div>
+              <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay-dark">02</span><strong className="mt-1 block text-ink">Comparte</strong><span className="mt-1 block text-xs leading-5">Enlace o QR.</span></div>
+              <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay-dark">03</span><strong className="mt-1 block text-ink">Edita</strong><span className="mt-1 block text-xs leading-5">Sin cambiar el QR.</span></div>
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink/55">
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink/70">
               <span>Sin apps. Sin cuenta para empezar.</span>
-              <Link to="/ejemplo" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay">Ver una tarjeta de ejemplo</Link>
+              <Link to="/ejemplo" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay-dark">Ver una tarjeta de ejemplo</Link>
             </div>
           </div>
           <div className="mt-9 max-w-sm">
-            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/45">Vista previa en vivo</p>
+            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/70">Vista previa en vivo</p>
             <CardPreview card={form} template={form.template} />
           </div>
         </div>
@@ -75,32 +75,32 @@ export default function CreateCard() {
         <div className="rounded-2xl bg-white/55 p-4 shadow-[0_18px_60px_rgba(16,42,47,0.08)] ring-1 ring-ink/8 sm:p-6">
           <form onSubmit={submit} className="space-y-5">
             <div>
-              <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="name">Nombre *</label>
+              <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="name">Nombre *</label>
               <input id="name" required minLength={2} maxLength={80} value={form.name} onChange={(e) => update('name', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Ana Martín" />
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="company">Empresa</label><input id="company" value={form.company} onChange={(e) => update('company', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Estudio Norte" /></div>
-              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="role">Cargo</label><input id="role" value={form.role} onChange={(e) => update('role', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Diseñadora" /></div>
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="company">Empresa</label><input id="company" value={form.company} onChange={(e) => update('company', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Estudio Norte" /></div>
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="role">Cargo</label><input id="role" value={form.role} onChange={(e) => update('role', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Diseñadora" /></div>
             </div>
             <div className="grid gap-4 sm:grid-cols-[1.65fr_1fr]">
-              <div className="min-w-0"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="email">Email *</label><input id="email" type="email" required value={form.email} onChange={(e) => update('email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="ana@estudio.com" /></div>
-              <div className="min-w-0"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="phone">Teléfono</label><input id="phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="+34 600 000 000" /></div>
+              <div className="min-w-0"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="email">Email *</label><input id="email" type="email" required value={form.email} onChange={(e) => update('email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="ana@estudio.com" /></div>
+              <div className="min-w-0"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="phone">Teléfono</label><input id="phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="+34 600 000 000" /></div>
             </div>
-            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="website">Web</label><input id="website" value={form.website} onChange={(e) => update('website', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="tudominio.com" /></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="website">Web</label><input id="website" value={form.website} onChange={(e) => update('website', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="tudominio.com" /></div>
 
             <details className="rounded-xl border border-ink/10 bg-paper/60 p-4">
               <summary className="cursor-pointer text-xs font-semibold text-ink/70">Perfil profesional (opcional)</summary>
               <div className="mt-4 space-y-3">
-                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="specialty">Especialidad</label><input id="specialty" value={form.specialty} onChange={(e) => update('specialty', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Electricidad industrial" /></div>
-                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="description">Descripción breve</label><textarea id="description" rows={3} maxLength={600} value={form.description} onChange={(e) => update('description', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Qué haces y para quién" /></div>
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor="specialty">Especialidad</label><input id="specialty" value={form.specialty} onChange={(e) => update('specialty', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Electricidad industrial" /></div>
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor="description">Descripción breve</label><textarea id="description" rows={3} maxLength={600} value={form.description} onChange={(e) => update('description', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Qué haces y para quién" /></div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="location">Localización</label><input id="location" value={form.location} onChange={(e) => update('location', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Murcia" /></div>
-                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="hours">Horario</label><input id="hours" value={form.hours} onChange={(e) => update('hours', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="L–V · 9–18 h" /></div>
+                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor="location">Localización</label><input id="location" value={form.location} onChange={(e) => update('location', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Murcia" /></div>
+                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor="hours">Horario</label><input id="hours" value={form.hours} onChange={(e) => update('hours', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="L–V · 9–18 h" /></div>
                 </div>
-                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="services">Servicios</label><textarea id="services" rows={3} maxLength={1000} value={form.services} onChange={(e) => update('services', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Un servicio por línea" /></div>
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor="services">Servicios</label><textarea id="services" rows={3} maxLength={1000} value={form.services} onChange={(e) => update('services', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Un servicio por línea" /></div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="logo_url">Logo (URL)</label><input id="logo_url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="https://…/logo.png" /></div>
-                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="photo_url">Foto (URL)</label><input id="photo_url" value={form.photo_url} onChange={(e) => update('photo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="https://…/foto.jpg" /></div>
+                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor="logo_url">Logo (URL)</label><input id="logo_url" value={form.logo_url} onChange={(e) => update('logo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="https://…/logo.png" /></div>
+                  <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor="photo_url">Foto (URL)</label><input id="photo_url" value={form.photo_url} onChange={(e) => update('photo_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="https://…/foto.jpg" /></div>
                 </div>
               </div>
             </details>
@@ -109,13 +109,13 @@ export default function CreateCard() {
               <summary className="cursor-pointer text-xs font-semibold text-ink/70">Añadir redes sociales</summary>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {['linkedin', 'x', 'instagram', 'github', 'facebook', 'tiktok'].map((key) => (
-                  <div key={key}><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor={`social-${key}`}>{key}</label><input id={`social-${key}`} value={form.socials[key]} onChange={(e) => updateSocial(key, e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="usuario o enlace" /></div>
+                  <div key={key}><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor={`social-${key}`}>{key}</label><input id={`social-${key}`} value={form.socials[key]} onChange={(e) => updateSocial(key, e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="usuario o enlace" /></div>
                 ))}
               </div>
             </details>
 
             <div>
-              <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60">Plantilla</span>
+              <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75">Plantilla</span>
               <div className="grid gap-2 sm:grid-cols-3">
                 {templates.filter((template) => !template.is_premium).map((template) => {
                   const selected = form.template === template.id;
@@ -133,12 +133,12 @@ export default function CreateCard() {
                   );
                 })}
               </div>
-              <p className="mt-3 text-[11px] leading-5 text-ink/50">La plantilla Pro y la retirada de marca se activan después del pago desde tu tarjeta.</p>
+              <p className="mt-3 text-[11px] leading-5 text-ink/70">La plantilla Pro y la retirada de marca se activan después del pago desde tu tarjeta.</p>
             </div>
 
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
             <button disabled={saving} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:cursor-wait disabled:opacity-60">{saving ? 'Creando tarjeta…' : 'Crear mi tarjeta'}</button>
-            <p className="text-center text-[10px] leading-4 text-ink/45">Al crearla, la tarjeta será pública. Podrás descargar el QR en el siguiente paso.</p>
+            <p className="text-center text-[10px] leading-4 text-ink/70">Al crearla, la tarjeta será pública. Podrás descargar el QR en el siguiente paso.</p>
           </form>
         </div>
       </section>

@@ -34,7 +34,9 @@ En desarrollo:
 - Frontend: `http://127.0.0.1:5173`
 - API: `http://127.0.0.1:3040`
 - `PUBLIC_BASE_URL` debe ser la URL pública (`http://localhost:5173` en desarrollo) para que el QR apunte a la vista correcta.
-- Tests: `npm test` (18 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen, indexación, recuperación por código/email, QR y Stripe desactivado).
+- Lighthouse móvil: **100 rendimiento · 100 accesibilidad · 100 buenas prácticas · 100 SEO**.
+
+Tests: `npm test` (18 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen, indexación, recuperación por código/email, QR y Stripe desactivado).
 
 ## Frontend
 

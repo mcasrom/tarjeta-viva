@@ -5,7 +5,7 @@ export default function Pricing() {
   return (
     <Layout>
       <section className="mx-auto max-w-5xl px-5 py-14 sm:px-8 lg:py-20">
-        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Precios</p>
+        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay-dark">Precios</p>
         <h1 className="max-w-3xl font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Primero la tarjeta. Después, lo que necesites.</h1>
         <p className="mt-5 max-w-2xl text-[15px] leading-7 text-ink/70">Sin cuenta obligatoria y sin cuotas para empezar. El pago de Pro estará disponible próximamente; no cobro nada hasta que esté probado.</p>
 
@@ -27,7 +27,7 @@ export default function Pricing() {
 
           <article className="rounded-2xl border border-clay/40 bg-ink p-6 text-paper sm:p-8">
             <div className="flex items-center justify-between gap-4">
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay">Pro</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Pro</p>
               <span className="rounded-full border border-paper/20 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-paper/70">Próximamente</span>
             </div>
             <p className="mt-4 font-display text-5xl">9,90 € <span className="font-sans text-base font-normal text-paper/60">/ año</span></p>
