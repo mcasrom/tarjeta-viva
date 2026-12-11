@@ -32,6 +32,7 @@ CREATE TABLE IF NOT EXISTS cards (
   template_id TEXT NOT NULL REFERENCES templates(id),
   public_url TEXT NOT NULL,
   is_premium INTEGER NOT NULL DEFAULT 0,
+  indexable INTEGER NOT NULL DEFAULT 0,
   plan TEXT NOT NULL DEFAULT 'free',
   premium_until TEXT,
   stripe_customer_id TEXT,

@@ -27,6 +27,7 @@ function publicCard(row, baseUrl) {
     socials: JSON.parse(row.socials || '{}'),
     template: row.template_id,
     is_premium: Boolean(row.is_premium),
+    indexable: Boolean(row.indexable),
     public_url: `${baseUrl}/tarjeta/${row.id}`,
     qr_url: `${baseUrl}/api/cards/${row.id}/qr.png`,
     qr_svg_url: `${baseUrl}/api/cards/${row.id}/qr.svg`,
@@ -53,8 +54,8 @@ function tokenMatches(row, token) {
 
 function createCardsService(db, baseUrl) {
   const insert = db.prepare(`
-    INSERT INTO cards (id, name, company, role, specialty, description, location, hours, services, photo_url, logo_url, phone, email, website, socials, template_id, public_url, is_premium, edit_token_hash, published, created_at, updated_at)
-    VALUES (@id, @name, @company, @role, @specialty, @description, @location, @hours, @services, @photo_url, @logo_url, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, @edit_token_hash, 1, @created_at, @updated_at)
+    INSERT INTO cards (id, name, company, role, specialty, description, location, hours, services, photo_url, logo_url, phone, email, website, socials, template_id, public_url, is_premium, indexable, edit_token_hash, published, created_at, updated_at)
+    VALUES (@id, @name, @company, @role, @specialty, @description, @location, @hours, @services, @photo_url, @logo_url, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, @indexable, @edit_token_hash, 1, @created_at, @updated_at)
   `);
   const byId = db.prepare('SELECT * FROM cards WHERE id = ? AND published = 1');
   const byIdAny = db.prepare('SELECT * FROM cards WHERE id = ?');
@@ -67,7 +68,7 @@ function createCardsService(db, baseUrl) {
     UPDATE cards SET name = @name, company = @company, role = @role,
       specialty = @specialty, description = @description, location = @location,
       hours = @hours, services = @services, photo_url = @photo_url,
-      logo_url = @logo_url, phone = @phone, email = @email,
+      logo_url = @logo_url, indexable = @indexable, phone = @phone, email = @email,
       website = @website, socials = @socials, template_id = @template_id,
       updated_at = @updated_at
     WHERE id = @id AND published = 1
@@ -111,6 +112,7 @@ function createCardsService(db, baseUrl) {
         template_id: data.template,
         public_url: `${baseUrl}/tarjeta/${id}`,
         is_premium: template.is_premium ? 1 : 0,
+        indexable: data.indexable ? 1 : 0,
         edit_token_hash: tokenHash(editToken),
         created_at: now,
         updated_at: now,
@@ -145,6 +147,7 @@ function createCardsService(db, baseUrl) {
         services: data.services,
         photo_url: data.photo_url,
         logo_url: data.logo_url,
+        indexable: data.indexable ? 1 : 0,
         phone: data.phone,
         email: data.email,
         website: data.website,

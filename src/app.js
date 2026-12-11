@@ -78,6 +78,18 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       },
     });
   });
+  app.get('/sitemap.xml', (req, res) => {
+    const staticUrls = ['/', '/precios', '/privacidad', '/terminos'];
+    const cards = req.app.locals.db.prepare("SELECT id, updated_at FROM cards WHERE published = 1 AND indexable = 1 ORDER BY updated_at DESC LIMIT 5000").all();
+    const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    const urls = [
+      ...staticUrls.map((route) => ({ loc: `${req.app.locals.baseUrl}${route}`, lastmod: new Date().toISOString().slice(0, 10) })),
+      ...cards.map((card) => ({ loc: `${req.app.locals.baseUrl}/tarjeta/${encodeURIComponent(card.id)}`, lastmod: String(card.updated_at || '').slice(0, 10) })),
+    ];
+    const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map((item) => `  <url><loc>${escape(item.loc)}</loc><lastmod>${escape(item.lastmod)}</lastmod></url>`).join('\n')}\n</urlset>\n`;
+    res.type('application/xml').set('Cache-Control', 'no-cache').send(body);
+  });
+
   app.use('/api/templates', templatesRouter());
   app.use('/api/cards', cardsRouter());
 
@@ -95,7 +107,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       const description = [card.role, card.company].filter(Boolean).join(' · ') || 'Tarjeta digital con QR';
       const url = `${req.app.locals.baseUrl}/tarjeta/${encodeURIComponent(card.id)}`;
       const image = `${req.app.locals.baseUrl}/api/cards/${encodeURIComponent(card.id)}/og.svg`;
-      return res.type('html').send(injectMeta(html, { title, description, url, image, robots: 'noindex,follow' }));
+      return res.type('html').send(injectMeta(html, { title, description, url, image, robots: card.indexable ? 'index,follow' : 'noindex,follow' }));
     });
   }
 

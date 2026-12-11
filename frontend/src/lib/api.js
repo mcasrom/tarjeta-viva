@@ -26,6 +26,7 @@ export function normalizeCard(payload) {
     qr_url: raw.qr_url ?? data.qr_url,
     template: raw.template ?? raw.template_id ?? data.template ?? data.template_id ?? 'minimal',
     is_premium: Boolean(raw.is_premium ?? data.is_premium ?? false),
+    indexable: Boolean(raw.indexable ?? data.indexable ?? false),
     edit_url: raw.edit_url ?? data.edit_url,
     name: data.name ?? raw.name ?? '',
     company: data.company ?? raw.company ?? '',

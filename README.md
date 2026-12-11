@@ -34,7 +34,7 @@ En desarrollo:
 - Frontend: `http://127.0.0.1:5173`
 - API: `http://127.0.0.1:3040`
 - `PUBLIC_BASE_URL` debe ser la URL pública (`http://localhost:5173` en desarrollo) para que el QR apunte a la vista correcta.
-- Tests: `npm test` (14 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen y Stripe desactivado).
+- Tests: `npm test` (15 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen, indexación y Stripe desactivado).
 
 ## Frontend
 
@@ -153,9 +153,9 @@ El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook
 
 ## SEO y GSC
 
-- `/sitemap.xml`: portada y páginas legales.
+- `/sitemap.xml`: portada, precios, legales y tarjetas marcadas como indexables (máximo 5.000).
 - `/robots.txt`: permite el sitio público, bloquea API, éxito, estadísticas y tarjetas.
-- Las tarjetas públicas llevan `noindex,follow` para no indexar datos personales.
+- Las tarjetas llevan `noindex,follow` por defecto; el propietario puede activar la indexación en edición y entonces entran en `/sitemap.xml`.
 - Sitemap para Search Console: `https://tarjetas.pruebapublica.com/sitemap.xml`.
 
 ## Fase 6 · producto y PWA

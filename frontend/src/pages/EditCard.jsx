@@ -28,7 +28,7 @@ export default function EditCard() {
           description: card.description || '', location: card.location || '', hours: card.hours || '',
           services: card.services || '', photo_url: card.photo_url || '', logo_url: card.logo_url || '', phone: card.phone, email: card.email, website: card.website,
           socials: { linkedin: '', x: '', instagram: '', github: '', facebook: '', tiktok: '', ...(card.socials || {}) },
-          template: card.template, premium: card.is_premium,
+          template: card.template, premium: card.is_premium, indexable: Boolean(card.indexable),
         });
       })
       .catch((err) => setError(err.message));
@@ -132,6 +132,10 @@ export default function EditCard() {
                 })}
               </div>
             </div>
+            <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65">
+              <input type="checkbox" checked={form.indexable} onChange={(e) => update('indexable', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" />
+              <span><strong className="text-ink">Permitir indexación en buscadores</strong><br />Por defecto la tarjeta lleva <code>noindex</code>. Si lo activas, teléfono, email y web podrán aparecer en Google y entrarán en el sitemap.</span>
+            </label>
             {notice && <p className="rounded-lg bg-moss/10 px-3 py-2 text-xs text-ink/70">{notice}</p>}
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
             <button disabled={saving} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:opacity-60">{saving ? 'Guardando…' : 'Guardar cambios'}</button>

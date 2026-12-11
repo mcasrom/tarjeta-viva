@@ -35,6 +35,7 @@ const cardSchema = z.object({
   socials: socialSchema,
   template: z.string().trim().min(1).max(40).default('minimal'),
   premium: z.boolean().optional().default(false),
+  indexable: z.boolean().optional().default(false),
 }).refine((data) => Boolean(data.email || data.phone || data.website), {
   message: 'Añade al menos email, teléfono o web',
   path: ['email'],

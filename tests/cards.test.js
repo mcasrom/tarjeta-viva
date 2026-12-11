@@ -238,3 +238,20 @@ test('sube logo con token y devuelve URL persistente', async () => {
   const fetched = await request(a).get(`/api/cards/${card.id}?count=0`);
   assert.equal(fetched.body.data.logo_url, uploaded.body.data.url);
 });
+
+test('la tarjeta solo se indexa si el propietario lo activa y entra en el sitemap', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({ name: 'Indexable', email: 'index@example.com' });
+  const card = created.body.data;
+  const token = new URL(card.edit_url).hash.slice(1);
+  const before = await request(a).get(`/tarjeta/${card.id}`);
+  assert.match(before.text, /name="robots" content="noindex,follow"/);
+  await request(a).patch(`/api/cards/${card.id}`).set('X-Edit-Token', token).send({
+    name: 'Indexable', email: 'index@example.com', indexable: true,
+  });
+  const after = await request(a).get(`/tarjeta/${card.id}`);
+  assert.match(after.text, /name="robots" content="index,follow"/);
+  const sitemap = await request(a).get('/sitemap.xml');
+  assert.equal(sitemap.status, 200);
+  assert.match(sitemap.text, new RegExp(card.id));
+});
