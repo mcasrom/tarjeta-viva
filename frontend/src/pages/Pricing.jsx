@@ -42,7 +42,7 @@ export default function Pricing() {
         </div>
 
         <div className="mt-10 rounded-2xl border border-ink/10 bg-paper/60 p-5 text-xs leading-6 text-ink/55 sm:p-6">
-          <p><strong className="text-ink/75">Honestidad:</strong> el pago aún no está habilitado. No hay dominio propio, cuentas de equipo ni CRM incluidos en esta versión. La tarjeta sigue siendo pública por defecto y lleva <code>noindex</code> para no exponer datos de contacto en buscadores.</p>
+          <p><strong className="text-ink/75">Honestidad:</strong> el pago aún no está habilitado. No hay un dominio dedicado para Tarjeta Viva: usamos el subdominio de Prueba Pública, que sí es propio. Tampoco hay cuentas de equipo ni CRM en esta versión. La tarjeta sigue siendo pública por defecto y lleva <code>noindex</code> para no exponer datos de contacto en buscadores.</p>
         </div>
       </section>
     </Layout>

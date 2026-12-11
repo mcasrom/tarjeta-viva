@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import InstallPWA from './InstallPWA';
+import { APP_VERSION, formatBuildDate } from '../lib/build';
 
 export default function Layout({ children, compact = false }) {
   return (
@@ -33,6 +34,7 @@ export default function Layout({ children, compact = false }) {
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
+          <span>v{APP_VERSION} · {formatBuildDate()}</span>
           <InstallPWA />
         </footer>
       ) : (
@@ -42,6 +44,7 @@ export default function Layout({ children, compact = false }) {
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
+          <span>v{APP_VERSION} · {formatBuildDate()}</span>
           <InstallPWA />
         </footer>
       )}

@@ -1,4 +1,5 @@
 import Layout from '../components/Layout';
+import { formatBuildDate } from '../lib/build';
 
 export default function Privacy() {
   return (
@@ -12,7 +13,7 @@ export default function Privacy() {
           <section><h2 className="font-display text-xl text-ink">Para qué se usan</h2><p className="mt-2">Para crear y mostrar la tarjeta, generar su QR y mostrar al creador el número agregado de visitas. No se usan para publicidad ni se venden. La base jurídica es el consentimiento al crear la tarjeta y la ejecución del servicio solicitado.</p></section>
           <section><h2 className="font-display text-xl text-ink">Conservación y acceso</h2><p className="mt-2">La tarjeta permanece mientras no se solicite su retirada. Las visitas se cuentan de forma agregada; no se usan cookies de analítica. El alojamiento técnico está en Hetzner (UE) y la entrega web puede pasar por Cloudflare. Para solicitar la retirada o corregir datos, escribe al contacto indicando la URL de la tarjeta.</p></section>
           <section><h2 className="font-display text-xl text-ink">Tus derechos</h2><p className="mt-2">Puedes solicitar acceso, rectificación, supresión, oposición o portabilidad escribiendo al contacto. También puedes reclamar ante la Agencia Española de Protección de Datos.</p></section>
-          <p className="text-xs text-ink/45">Última actualización: 10 de diciembre de 2026. Este texto describe el funcionamiento real del servicio; no sustituye una revisión jurídica específica.</p>
+          <p className="text-xs text-ink/45">Última actualización: {formatBuildDate()}. Este texto describe el funcionamiento real del servicio; no sustituye una revisión jurídica específica.</p>
         </div>
       </article>
     </Layout>

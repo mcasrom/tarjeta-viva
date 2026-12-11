@@ -1,4 +1,5 @@
 import Layout from '../components/Layout';
+import { formatBuildDate } from '../lib/build';
 
 export default function Terms() {
   return (
@@ -13,7 +14,7 @@ export default function Terms() {
           <section><h2 className="font-display text-xl text-ink">Contenido y licencia</h2><p className="mt-2">El código de la herramienta es AGPL-3.0. Los datos y textos que introduces siguen siendo tuyos; al publicarlos autorizas su visualización en la tarjeta pública. No se adquiere ningún derecho sobre la marca o el diseño de Tarjeta Viva.</p></section>
           <section id="eventos"><h2 className="font-display text-xl text-ink">Eventos y QR</h2><p className="mt-2">La función de eventos crea una página informativa con fecha de caducidad. El QR no es una entrada, no verifica la identidad del asistente y no constituye un control de acceso. Un QR impreso o compartido puede seguir abriéndose hasta que el evento se archive o se elimine. El organizador es responsable del contenido, de su uso y de los datos que publique. Para control de asistencia o cobro de entradas hace falta un sistema adicional.</p></section>
           <section><h2 className="font-display text-xl text-ink">Contacto</h2><p className="mt-2">Para incidencias, retirada de tarjetas o cuestiones legales: <a className="underline decoration-clay/40 underline-offset-4" href="mailto:info@pruebapublica.com">info@pruebapublica.com</a>.</p></section>
-          <p className="text-xs text-ink/45">Última actualización: 10 de diciembre de 2026.</p>
+          <p className="text-xs text-ink/45">Última actualización: {formatBuildDate()}.</p>
         </div>
       </article>
     </Layout>
