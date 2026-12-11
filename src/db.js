@@ -22,6 +22,11 @@ function migrate(db) {
   const cardColumns = new Set(db.prepare('PRAGMA table_info(cards)').all().map((column) => column.name));
   if (!cardColumns.has('views')) db.exec('ALTER TABLE cards ADD COLUMN views INTEGER NOT NULL DEFAULT 0');
   if (!cardColumns.has('is_premium')) db.exec('ALTER TABLE cards ADD COLUMN is_premium INTEGER NOT NULL DEFAULT 0');
+  if (!cardColumns.has('specialty')) db.exec("ALTER TABLE cards ADD COLUMN specialty TEXT NOT NULL DEFAULT ''");
+  if (!cardColumns.has('description')) db.exec("ALTER TABLE cards ADD COLUMN description TEXT NOT NULL DEFAULT ''");
+  if (!cardColumns.has('location')) db.exec("ALTER TABLE cards ADD COLUMN location TEXT NOT NULL DEFAULT ''");
+  if (!cardColumns.has('hours')) db.exec("ALTER TABLE cards ADD COLUMN hours TEXT NOT NULL DEFAULT ''");
+  if (!cardColumns.has('services')) db.exec("ALTER TABLE cards ADD COLUMN services TEXT NOT NULL DEFAULT ''");
   if (!cardColumns.has('plan')) db.exec("ALTER TABLE cards ADD COLUMN plan TEXT NOT NULL DEFAULT 'free'");
   if (!cardColumns.has('premium_until')) db.exec('ALTER TABLE cards ADD COLUMN premium_until TEXT');
   if (!cardColumns.has('stripe_customer_id')) db.exec('ALTER TABLE cards ADD COLUMN stripe_customer_id TEXT');

@@ -17,6 +17,8 @@ function buildVcard(card) {
   ];
   if (card.company) lines.push(`ORG:${vcardEscape(card.company)}`);
   if (card.role) lines.push(`TITLE:${vcardEscape(card.role)}`);
+  if (card.specialty) lines.push(`ROLE:${vcardEscape(card.specialty)}`);
+  if (card.location) lines.push(`ADR;TYPE=WORK:;;${vcardEscape(card.location)};;;;`);
   if (card.phone) lines.push(`TEL;TYPE=CELL:${vcardEscape(card.phone)}`);
   if (card.email) lines.push(`EMAIL;TYPE=INTERNET:${vcardEscape(card.email)}`);
   if (card.website) lines.push(`URL:${vcardEscape(card.website)}`);
@@ -24,7 +26,8 @@ function buildVcard(card) {
   for (const [key, value] of Object.entries(socials)) {
     if (value) lines.push(`X-SOCIALPROFILE;TYPE=${vcardEscape(key)}:${vcardEscape(value)}`);
   }
-  lines.push(`NOTE:${vcardEscape('Tarjeta Viva · ' + card.public_url)}`);
+  const note = [card.description, card.services, card.hours, `Tarjeta Viva · ${card.public_url}`].filter(Boolean).join(' · ');
+  lines.push(`NOTE:${vcardEscape(note)}`);
   lines.push('END:VCARD');
   return `${lines.join('\r\n')}\r\n`;
 }

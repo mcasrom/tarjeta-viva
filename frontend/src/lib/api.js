@@ -30,6 +30,11 @@ export function normalizeCard(payload) {
     name: data.name ?? raw.name ?? '',
     company: data.company ?? raw.company ?? '',
     role: data.role ?? data.title ?? raw.role ?? raw.title ?? '',
+    specialty: data.specialty ?? raw.specialty ?? '',
+    description: data.description ?? raw.description ?? '',
+    location: data.location ?? raw.location ?? '',
+    hours: data.hours ?? raw.hours ?? '',
+    services: data.services ?? raw.services ?? '',
     phone: data.phone ?? raw.phone ?? '',
     email: data.email ?? raw.email ?? '',
     website: data.website ?? raw.website ?? '',
@@ -113,6 +118,10 @@ export function trackClick(id, channel) {
 
 export function qrUrl(card) {
   return url(`/api/cards/${encodeURIComponent(card?.id || '')}/qr.png`);
+}
+
+export function qrSvgUrl(card) {
+  return url(`/api/cards/${encodeURIComponent(card?.id || '')}/qr.svg`);
 }
 
 export function vcfUrl(card) {

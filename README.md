@@ -34,7 +34,7 @@ En desarrollo:
 - Frontend: `http://127.0.0.1:5173`
 - API: `http://127.0.0.1:3040`
 - `PUBLIC_BASE_URL` debe ser la URL pública (`http://localhost:5173` en desarrollo) para que el QR apunte a la vista correcta.
-- Tests: `npm test` (12 pruebas, incluye edición, vCard, clics, borrado, normalización y Stripe desactivado).
+- Tests: `npm test` (13 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales y Stripe desactivado).
 
 ## Frontend
 
@@ -139,6 +139,8 @@ El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook
 - `PATCH /api/cards/:id`, `DELETE`, `/export`, `/stats` y `/checkout` requieren `X-Edit-Token`.
 - `GET /api/cards/:id/vcf` descarga la tarjeta como contacto.
 - La vista pública y la pantalla de éxito ofrecen WhatsApp, guardar contacto (vCard), compartir y enlaces a email/teléfono/web.
+- Campos profesionales opcionales: especialidad, descripción, localización, horario y servicios.
+- QR descargable en PNG y SVG; la URL y el QR permanecen estables al editar.
 - `GET /api/cards/:id` incluye `vcf_url`; los clics de contacto se registran agregados en `card_clicks`.
 - Los usuarios sociales aceptan `@usuario` o URL completa; los teléfonos españoles de 9 dígitos se normalizan a `+34` y WhatsApp usa el número internacional.
 - PWA: botón de instalación, instrucciones iOS y modo offline.
@@ -202,8 +204,8 @@ Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
 
 ## Próxima sesión
 
-- Campos profesionales opcionales: descripción, foto/logo, servicios, horario y localización.
-- QR en SVG/PDF y composición imprimible.
+- Foto/logo y composición visual más rica.
+- QR en PDF y tarjeta imprimible; el SVG ya está disponible.
 - Tarjeta pública indexable solo con consentimiento explícito; por defecto sigue `noindex`.
 - Activar Stripe con claves y probar checkout, webhook y cancelación.
 - Panel de cuenta y límites por plan; hoy la edición es por enlace privado.

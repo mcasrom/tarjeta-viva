@@ -23,8 +23,10 @@ export default function EditCard() {
       .then(([card, list]) => {
         setTemplates(list);
         setForm({
-          name: card.name, company: card.company, role: card.role, phone: card.phone,
-          email: card.email, website: card.website, socials: { linkedin: '', x: '', instagram: '', github: '', facebook: '', tiktok: '', ...(card.socials || {}) },
+          name: card.name, company: card.company, role: card.role, specialty: card.specialty || '',
+          description: card.description || '', location: card.location || '', hours: card.hours || '',
+          services: card.services || '', phone: card.phone, email: card.email, website: card.website,
+          socials: { linkedin: '', x: '', instagram: '', github: '', facebook: '', tiktok: '', ...(card.socials || {}) },
           template: card.template, premium: card.is_premium,
         });
       })
@@ -96,6 +98,15 @@ export default function EditCard() {
               <div className="min-w-0"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="phone">Teléfono</label><input id="phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
             </div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="website">Web</label><input id="website" value={form.website} onChange={(e) => update('website', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
+            <details className="rounded-xl border border-ink/10 bg-paper/60 p-4" open>
+              <summary className="cursor-pointer text-xs font-semibold text-ink/70">Perfil profesional (opcional)</summary>
+              <div className="mt-4 space-y-3">
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="specialty">Especialidad</label><input id="specialty" value={form.specialty} onChange={(e) => update('specialty', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="description">Descripción</label><textarea id="description" rows={3} maxLength={600} value={form.description} onChange={(e) => update('description', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
+                <div className="grid gap-3 sm:grid-cols-2"><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="location">Localización</label><input id="location" value={form.location} onChange={(e) => update('location', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="hours">Horario</label><input id="hours" value={form.hours} onChange={(e) => update('hours', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div></div>
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="services">Servicios</label><textarea id="services" rows={3} maxLength={1000} value={form.services} onChange={(e) => update('services', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
+              </div>
+            </details>
             <div className="grid gap-3 sm:grid-cols-2">
               {SOCIALS.map((key) => <div key={key}><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor={`social-${key}`}>{key}</label><input id={`social-${key}`} value={form.socials[key] || ''} onChange={(e) => updateSocial(key, e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="usuario o enlace" /></div>)}
             </div>

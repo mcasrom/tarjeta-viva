@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { createCheckout, getCard, getConfig, qrUrl, publicUrl, trackClick, vcfUrl } from '../lib/api';
+import { createCheckout, getCard, getConfig, qrSvgUrl, qrUrl, publicUrl, trackClick, vcfUrl } from '../lib/api';
 import { whatsappDigits } from '../lib/phone';
 import { editPath, editToken, rememberEdit } from '../lib/edit';
 import Layout from '../components/Layout';
@@ -58,6 +58,7 @@ export default function Success() {
           <p className="mt-4 text-sm leading-7 text-ink/65">Guarda el QR o comparte directamente el enlace. La tarjeta es pública y está lista para abrirse en cualquier móvil; cada visita cuenta en tus estadísticas.</p>
           <div className="mt-7 flex flex-wrap gap-3">
             <a href={qrUrl(card)} download={`tarjeta-viva-${card.id}.png`} className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Descargar QR</a>
+            <a href={qrSvgUrl(card)} download={`tarjeta-viva-${card.id}.svg`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">QR SVG</a>
             <a href={publicUrl(card)} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Abrir tarjeta</a>
             <a href={vcfUrl(card)} onClick={() => trackClick(card.id, 'vcf')} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">Guardar contacto</a>
             {whatsapp && <a href={whatsapp} onClick={() => trackClick(card.id, 'whatsapp')} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold transition hover:border-clay hover:text-clay">WhatsApp</a>}

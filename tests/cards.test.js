@@ -43,6 +43,11 @@ test('crea una tarjeta, la devuelve y genera QR PNG', async () => {
   assert.equal(qr.status, 200);
   assert.equal(qr.headers['content-type'], 'image/png');
   assert.ok(qr.body.length > 1000);
+
+  const qrSvg = await request(a).get(`/api/cards/${card.id}/qr.svg`);
+  assert.equal(qrSvg.status, 200);
+  assert.match(qrSvg.headers['content-type'], /image\/svg\+xml/);
+  assert.match(qrSvg.text ?? qrSvg.body.toString('utf8'), /<svg/);
 });
 
 test('rechaza plantilla desconocida y falta de contacto', async () => {
@@ -186,4 +191,22 @@ test('normaliza usuarios sociales y teléfono internacional', async () => {
   assert.equal(created.body.data.phone, '+34687397899');
   assert.equal(created.body.data.socials.x, 'https://x.com/vijeintel2026');
   assert.equal(created.body.data.socials.linkedin, 'https://www.linkedin.com/in/ana-martin');
+});
+
+test('guarda y publica campos profesionales', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({
+    name: 'Profesional', email: 'pro@example.com', specialty: 'Electricidad',
+    description: 'Instalaciones y mantenimiento.', location: 'Murcia', hours: 'L–V · 8–18 h',
+    services: 'Cuadros eléctricos\nMantenimiento', phone: '+34 600 222 333',
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const card = created.body.data;
+  assert.equal(card.specialty, 'Electricidad');
+  assert.equal(card.location, 'Murcia');
+  assert.equal(card.services, 'Cuadros eléctricos\nMantenimiento');
+  const publicPage = await request(a).get(`/api/cards/${card.id}?count=0`);
+  assert.equal(publicPage.status, 200);
+  assert.equal(publicPage.body.data.specialty, 'Electricidad');
+  assert.match(publicPage.body.data.qr_svg_url, /qr\.svg$/);
 });

@@ -3,7 +3,7 @@ const rateLimit = require('express-rate-limit');
 const { createCardsService } = require('../services/cards');
 const { buildVcard } = require('../services/vcard');
 const { createCheckout } = require('../services/billing');
-const { generateQrPng } = require('../services/qr');
+const { generateQrPng, generateQrSvg } = require('../services/qr');
 const { renderOgSvg } = require('../services/og');
 
 const createLimiter = rateLimit({
@@ -112,6 +112,20 @@ function cardsRouter() {
     res.set('Content-Type', 'image/svg+xml; charset=utf-8');
     res.set('Cache-Control', 'public, max-age=3600');
     return res.send(renderOgSvg(card, template));
+  });
+
+  router.get('/:id/qr.svg', async (req, res, next) => {
+    try {
+      const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+      const card = service.get(req.params.id);
+      if (!card) return res.status(404).json({ error: 'Tarjeta no encontrada' });
+      const svg = await generateQrSvg(card.public_url);
+      res.set('Content-Type', 'image/svg+xml; charset=utf-8');
+      res.set('Cache-Control', 'public, max-age=3600');
+      return res.send(svg);
+    } catch (error) {
+      return next(error);
+    }
   });
 
   router.get('/:id/qr.png', async (req, res, next) => {

@@ -14,6 +14,11 @@ function publicCard(row, baseUrl) {
     name: row.name,
     company: row.company,
     role: row.role,
+    specialty: row.specialty,
+    description: row.description,
+    location: row.location,
+    hours: row.hours,
+    services: row.services,
     phone: row.phone,
     email: row.email,
     website: row.website,
@@ -22,6 +27,7 @@ function publicCard(row, baseUrl) {
     is_premium: Boolean(row.is_premium),
     public_url: `${baseUrl}/tarjeta/${row.id}`,
     qr_url: `${baseUrl}/api/cards/${row.id}/qr.png`,
+    qr_svg_url: `${baseUrl}/api/cards/${row.id}/qr.svg`,
     vcf_url: `${baseUrl}/api/cards/${row.id}/vcf`,
     published: Boolean(row.published),
     created_at: row.created_at,
@@ -45,8 +51,8 @@ function tokenMatches(row, token) {
 
 function createCardsService(db, baseUrl) {
   const insert = db.prepare(`
-    INSERT INTO cards (id, name, company, role, phone, email, website, socials, template_id, public_url, is_premium, edit_token_hash, published, created_at, updated_at)
-    VALUES (@id, @name, @company, @role, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, @edit_token_hash, 1, @created_at, @updated_at)
+    INSERT INTO cards (id, name, company, role, specialty, description, location, hours, services, phone, email, website, socials, template_id, public_url, is_premium, edit_token_hash, published, created_at, updated_at)
+    VALUES (@id, @name, @company, @role, @specialty, @description, @location, @hours, @services, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, @edit_token_hash, 1, @created_at, @updated_at)
   `);
   const byId = db.prepare('SELECT * FROM cards WHERE id = ? AND published = 1');
   const byIdAny = db.prepare('SELECT * FROM cards WHERE id = ?');
@@ -56,8 +62,10 @@ function createCardsService(db, baseUrl) {
   const clicksById = db.prepare('SELECT channel, COUNT(*) AS n FROM card_clicks WHERE card_id = ? GROUP BY channel');
   const insertClick = db.prepare('INSERT INTO card_clicks (card_id, channel, created_at) VALUES (?, ?, ?)');
   const update = db.prepare(`
-    UPDATE cards SET name = @name, company = @company, role = @role, phone = @phone,
-      email = @email, website = @website, socials = @socials, template_id = @template_id,
+    UPDATE cards SET name = @name, company = @company, role = @role,
+      specialty = @specialty, description = @description, location = @location,
+      hours = @hours, services = @services, phone = @phone, email = @email,
+      website = @website, socials = @socials, template_id = @template_id,
       updated_at = @updated_at
     WHERE id = @id AND published = 1
   `);
@@ -84,6 +92,11 @@ function createCardsService(db, baseUrl) {
         name: data.name,
         company: data.company,
         role: data.role,
+        specialty: data.specialty,
+        description: data.description,
+        location: data.location,
+        hours: data.hours,
+        services: data.services,
         phone: data.phone,
         email: data.email,
         website: data.website,
@@ -118,6 +131,11 @@ function createCardsService(db, baseUrl) {
         name: data.name,
         company: data.company,
         role: data.role,
+        specialty: data.specialty,
+        description: data.description,
+        location: data.location,
+        hours: data.hours,
+        services: data.services,
         phone: data.phone,
         email: data.email,
         website: data.website,
