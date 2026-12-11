@@ -21,6 +21,7 @@ function openDb(dbPath = process.env.DB_PATH || path.join(process.cwd(), 'data',
 function migrate(db) {
   const cardColumns = new Set(db.prepare('PRAGMA table_info(cards)').all().map((column) => column.name));
   if (!cardColumns.has('views')) db.exec('ALTER TABLE cards ADD COLUMN views INTEGER NOT NULL DEFAULT 0');
+  if (!cardColumns.has('qr_scans')) db.exec('ALTER TABLE cards ADD COLUMN qr_scans INTEGER NOT NULL DEFAULT 0');
   if (!cardColumns.has('is_premium')) db.exec('ALTER TABLE cards ADD COLUMN is_premium INTEGER NOT NULL DEFAULT 0');
   if (!cardColumns.has('specialty')) db.exec("ALTER TABLE cards ADD COLUMN specialty TEXT NOT NULL DEFAULT ''");
   if (!cardColumns.has('description')) db.exec("ALTER TABLE cards ADD COLUMN description TEXT NOT NULL DEFAULT ''");

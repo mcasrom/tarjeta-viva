@@ -64,8 +64,8 @@ function createCardsService(db, baseUrl) {
   const byId = db.prepare('SELECT * FROM cards WHERE id = ? AND published = 1');
   const byIdAny = db.prepare('SELECT * FROM cards WHERE id = ?');
   const templateById = db.prepare('SELECT id, is_premium FROM templates WHERE id = ? AND active = 1');
-  const incrementView = db.prepare('UPDATE cards SET views = views + 1 WHERE id = ? AND published = 1');
-  const statsById = db.prepare('SELECT views, created_at, template_id, is_premium, name FROM cards WHERE id = ? AND published = 1');
+  const incrementView = db.prepare('UPDATE cards SET views = views + 1, qr_scans = qr_scans + ? WHERE id = ? AND published = 1');
+  const statsById = db.prepare('SELECT views, qr_scans, created_at, template_id, is_premium, name FROM cards WHERE id = ? AND published = 1');
   const clicksById = db.prepare('SELECT channel, COUNT(*) AS n FROM card_clicks WHERE card_id = ? GROUP BY channel');
   const insertClick = db.prepare('INSERT INTO card_clicks (card_id, channel, created_at) VALUES (?, ?, ?)');
   const update = db.prepare(`
@@ -193,9 +193,9 @@ function createCardsService(db, baseUrl) {
       if (!row) return { ok: false, status: 401, error: 'Enlace de edición no válido' };
       return { ok: true, data: publicCard(row, baseUrl) };
     },
-    recordView(id) {
+    recordView(id, { qr = false } = {}) {
       setImmediate(() => {
-        try { incrementView.run(id); } catch (error) { console.error('recordView', error); }
+        try { incrementView.run(qr ? 1 : 0, id); } catch (error) { console.error('recordView', error); }
       });
     },
     recordClick(id, channel) {
@@ -209,7 +209,7 @@ function createCardsService(db, baseUrl) {
       if (!row || !row.published) return { ok: false, status: 401, error: 'Enlace de estadísticas no válido' };
       const base = statsById.get(id);
       const clicks = Object.fromEntries(clicksById.all(id).map((item) => [item.channel, item.n]));
-      return { ok: true, data: { views: base.views, created_at: base.created_at, template: base.template_id, is_premium: Boolean(base.is_premium), name: base.name, clicks } };
+      return { ok: true, data: { views: base.views, qr_scans: base.qr_scans, created_at: base.created_at, template: base.template_id, is_premium: Boolean(base.is_premium), name: base.name, clicks } };
     },
   };
 }

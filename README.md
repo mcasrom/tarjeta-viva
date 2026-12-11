@@ -34,7 +34,7 @@ En desarrollo:
 - Frontend: `http://127.0.0.1:5173`
 - API: `http://127.0.0.1:3040`
 - `PUBLIC_BASE_URL` debe ser la URL pública (`http://localhost:5173` en desarrollo) para que el QR apunte a la vista correcta.
-- Tests: `npm test` (16 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen, indexación, recuperación y Stripe desactivado).
+- Tests: `npm test` (17 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen, indexación, recuperación, QR y Stripe desactivado).
 
 ## Frontend
 
@@ -58,7 +58,7 @@ El cliente está en `frontend/src/lib/api.js`. Normaliza tanto la respuesta plan
 - `PATCH /api/cards/:id` · actualizar datos; requiere `X-Edit-Token`.
 - `DELETE /api/cards/:id` · borrar; requiere `X-Edit-Token`.
 - `GET /api/cards/:id/export` · JSON; requiere `X-Edit-Token`.
-- `GET /api/cards/:id/stats` · visitas y clics; requiere `X-Edit-Token`.
+- `GET /api/cards/:id/stats` · visitas, escaneos QR y clics; requiere `X-Edit-Token`.
 - `POST /api/cards/:id/click` · registra un clic agregado (`email`, `phone`, `whatsapp`, `website`, `vcf`, redes o `share`).
 - `POST /api/cards/:id/checkout` · crea Checkout de Stripe; requiere `X-Edit-Token`.
 - `GET /api/cards/:id/vcf` · descarga la tarjeta como contacto.

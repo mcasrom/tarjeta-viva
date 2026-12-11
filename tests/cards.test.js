@@ -274,3 +274,16 @@ test('el código de recuperación rota el enlace privado', async () => {
   const bad = await request(a).post(`/api/cards/${card.id}/recover`).send({ code: 'no' });
   assert.equal(bad.status, 401);
 });
+
+test('cuenta escaneos QR separados de visitas directas', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/cards').send({ name: 'QR Stats', email: 'qr@example.com' });
+  const card = created.body.data;
+  const token = new URL(card.edit_url).hash.slice(1);
+  await request(a).get(`/tarjeta/${card.id}?src=qr`);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  const stats = await request(a).get(`/api/cards/${card.id}/stats`).set('X-Edit-Token', token);
+  assert.equal(stats.status, 200);
+  assert.equal(stats.body.data.views, 1);
+  assert.equal(stats.body.data.qr_scans, 1);
+});

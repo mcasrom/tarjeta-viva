@@ -23,9 +23,10 @@ export default function Stats() {
       <section className="mx-auto max-w-3xl px-5 py-12 sm:px-8 lg:py-20">
         <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-moss">Rendimiento</p>
         <h1 className="font-display text-4xl leading-tight tracking-[-0.03em] sm:text-5xl">Tu tarjeta, en cifras.</h1>
-        <p className="mt-4 text-sm leading-7 text-ink/65">Vista agregada y simple: visitas al enlace público, fecha de creación y plantilla. Sin cookies ni analítica externa.</p>
+        <p className="mt-4 text-sm leading-7 text-ink/65">Vista agregada y simple: visitas, escaneos QR, fecha de creación y plantilla. Sin cookies ni analítica externa. Un escaneo se estima cuando la página se abre desde el QR.</p>
         <div className="mt-8 grid gap-3 sm:grid-cols-3">
           <div className="rounded-2xl border border-ink/10 bg-white/55 p-5"><span className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/45">Visitas</span><strong className="mt-3 block font-display text-5xl">{stats.views}</strong></div>
+          <div className="rounded-2xl border border-ink/10 bg-white/55 p-5"><span className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/45">Escaneos QR</span><strong className="mt-3 block font-display text-5xl">{stats.qr_scans || 0}</strong></div>
           <div className="rounded-2xl border border-ink/10 bg-white/55 p-5"><span className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/45">Plantilla</span><strong className="mt-3 block text-lg capitalize">{stats.template}</strong></div>
           <div className="rounded-2xl border border-ink/10 bg-white/55 p-5"><span className="text-[9px] font-bold uppercase tracking-[0.16em] text-ink/45">Creada</span><strong className="mt-3 block text-sm">{new Date(stats.created_at).toLocaleDateString('es-ES')}</strong></div>
         </div>

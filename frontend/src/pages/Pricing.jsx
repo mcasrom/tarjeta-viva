@@ -19,7 +19,7 @@ export default function Pricing() {
               <li>Email, teléfono, web y redes</li>
               <li>Guardar contacto (vCard)</li>
               <li>Edición mediante enlace privado</li>
-              <li>Visitas y clics agregados</li>
+              <li>Visitas, escaneos QR y clics agregados</li>
               <li>QR PNG y SVG · versión imprimible</li>
             </ul>
             <Link to="/" className="mt-8 block rounded-xl bg-ink px-5 py-3 text-center text-sm font-bold text-paper transition hover:bg-clay">Crear gratis</Link>

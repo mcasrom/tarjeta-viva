@@ -102,7 +102,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       const card = service.get(req.params.id);
       const html = fs.readFileSync(indexFile, 'utf8');
       if (!card) return res.status(404).send(html);
-      service.recordView(card.id);
+      service.recordView(card.id, { qr: req.query.src === 'qr' });
       const title = `${card.name} · Tarjeta Viva`;
       const description = [card.role, card.company].filter(Boolean).join(' · ') || 'Tarjeta digital con QR';
       const url = `${req.app.locals.baseUrl}/tarjeta/${encodeURIComponent(card.id)}`;

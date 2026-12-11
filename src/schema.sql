@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS cards (
   edit_token_hash TEXT,
   recovery_hash TEXT,
   views INTEGER NOT NULL DEFAULT 0,
+  qr_scans INTEGER NOT NULL DEFAULT 0,
   published INTEGER NOT NULL DEFAULT 1,
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL

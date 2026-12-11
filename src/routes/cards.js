@@ -153,7 +153,7 @@ function cardsRouter() {
       const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
       const card = service.get(req.params.id);
       if (!card) return res.status(404).json({ error: 'Tarjeta no encontrada' });
-      const svg = await generateQrSvg(card.public_url);
+      const svg = await generateQrSvg(`${card.public_url}?src=qr`);
       res.set('Content-Type', 'image/svg+xml; charset=utf-8');
       res.set('Cache-Control', 'public, max-age=3600');
       return res.send(svg);
@@ -167,7 +167,7 @@ function cardsRouter() {
       const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
       const card = service.get(req.params.id);
       if (!card) return res.status(404).json({ error: 'Tarjeta no encontrada' });
-      const png = await generateQrPng(card.public_url);
+      const png = await generateQrPng(`${card.public_url}?src=qr`);
       res.set('Content-Type', 'image/png');
       res.set('Cache-Control', 'public, max-age=3600');
       return res.send(png);
