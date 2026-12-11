@@ -41,8 +41,13 @@ export default function Pricing() {
           </article>
         </div>
 
-        <div className="mt-10 rounded-2xl border border-ink/10 bg-paper/60 p-5 text-xs leading-6 text-ink/55 sm:p-6">
-          <p><strong className="text-ink/75">Honestidad:</strong> el pago aún no está habilitado. No hay un dominio dedicado para Tarjeta Viva: usamos el subdominio de Prueba Pública, que sí es propio. Tampoco hay cuentas de equipo ni CRM en esta versión. La tarjeta sigue siendo pública por defecto y lleva <code>noindex</code> para no exponer datos de contacto en buscadores.</p>
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <div className="rounded-2xl border border-ink/10 bg-paper/60 p-5 text-xs leading-6 text-ink/65 sm:p-6"><h2 className="font-display text-2xl text-ink">Privacidad</h2><p className="mt-2">La tarjeta pública es pública por diseño: quien tenga el enlace o el QR puede ver los datos que hayas decidido publicar. Lleva <code>noindex</code> para no aparecer en buscadores salvo que actives la indexación. La edición va por un enlace privado con token.</p></div>
+          <div className="rounded-2xl border border-ink/10 bg-paper/60 p-5 text-xs leading-6 text-ink/65 sm:p-6"><h2 className="font-display text-2xl text-ink">Qué se mide</h2><p className="mt-2">Visitas, escaneos QR y clics de contacto, siempre agregados. No se usan cookies publicitarias ni se identifica a quien abre la tarjeta. Las cifras sirven para saber si el enlace se usa, no para crear perfiles.</p></div>
+        </div>
+
+        <div className="mt-4 rounded-2xl border border-ink/10 bg-paper/60 p-5 text-xs leading-6 text-ink/65 sm:p-6">
+          <p><strong className="text-ink">Honestidad:</strong> el pago aún no está habilitado. No hay un dominio dedicado para Tarjeta Viva: usamos el subdominio de Prueba Pública, que sí es propio. Tampoco hay cuentas de equipo ni CRM en esta versión.</p>
         </div>
       </section>
     </Layout>
