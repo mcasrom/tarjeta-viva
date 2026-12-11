@@ -126,6 +126,10 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         title: 'Precios · Tarjeta Viva',
         description: 'Tarjeta gratis y plan Pro de Tarjeta Viva. Precio de lanzamiento y estado real del pago.',
       },
+      '/ejemplo': {
+        title: 'Ejemplo · Tarjeta Viva',
+        description: 'Así se ve una tarjeta digital con QR, contacto, servicios y perfiles profesionales.',
+      },
     };
     for (const [route, meta] of Object.entries(legalPages)) {
       app.get(route, (req, res) => {

@@ -54,10 +54,17 @@ export default function CreateCard() {
           <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay"><span className="h-px w-8 bg-clay" />Tarjeta digital · QR</p>
           <h1 className="max-w-xl font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una tarjeta que sigue viva.</h1>
           <p className="mt-5 max-w-lg text-[15px] leading-7 text-ink/70">Rellena tus datos, elige una piel y comparte un enlace. El QR lleva a tu tarjeta pública; puedes descargarlo y llevarlo en el móvil, en la solapa o en la firma.</p>
-          <div className="mt-8 grid gap-3 text-sm text-ink/70 sm:grid-cols-3">
-            <span className="border-t border-ink/20 pt-3">Sin apps.</span>
-            <span className="border-t border-ink/20 pt-3">Sin cuenta.</span>
-            <span className="border-t border-ink/20 pt-3">Editable después.</span>
+          <div className="mt-8">
+            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/45">Cómo funciona</p>
+            <div className="grid gap-3 text-sm text-ink/70 sm:grid-cols-3">
+              <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay">01</span><strong className="mt-1 block text-ink">Crea</strong><span className="mt-1 block text-xs leading-5">Rellena y elige piel.</span></div>
+              <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay">02</span><strong className="mt-1 block text-ink">Comparte</strong><span className="mt-1 block text-xs leading-5">Enlace o QR.</span></div>
+              <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay">03</span><strong className="mt-1 block text-ink">Edita</strong><span className="mt-1 block text-xs leading-5">Sin cambiar el QR.</span></div>
+            </div>
+            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink/55">
+              <span>Sin apps. Sin cuenta para empezar.</span>
+              <Link to="/ejemplo" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay">Ver una tarjeta de ejemplo</Link>
+            </div>
           </div>
           <div className="mt-9 max-w-sm">
             <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/45">Vista previa en vivo</p>

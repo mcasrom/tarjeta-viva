@@ -142,6 +142,7 @@ El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook
 - `GET /api/cards/:id/vcf` descarga la tarjeta como contacto.
 - La vista pública y la pantalla de éxito ofrecen WhatsApp, guardar contacto (vCard), compartir y enlaces a email/teléfono/web.
 - `/precios` muestra Free y Pro con estado real del pago; el enlace privado se puede copiar o descargar como kit de recuperación.
+- La portada incluye un micro-funnel de 3 pasos y un enlace a `/ejemplo`, sin popups.
 - Cada tarjeta nueva devuelve un `recovery_code`; `/recuperar` permite generar un enlace de edición nuevo e invalida el anterior.
 - Recuperación por email con enlace de un solo uso (30 min): `POST /api/cards/recover/request` y `POST /api/cards/recover/confirm`; requiere `RESEND_API_KEY` y `RECOVERY_FROM`, con límite de 5 solicitudes cada 15 minutos.
 - Campos profesionales opcionales: especialidad, descripción, localización, horario, servicios, logo y foto. Las imágenes se pueden indicar por URL o subir en edición (PNG/JPG/WebP, máximo 2 MB).
