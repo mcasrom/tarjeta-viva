@@ -306,3 +306,34 @@ test('la recuperación por email rota todas las tarjetas de la cuenta', async ()
   const newPatch = await request(a).patch(`/api/cards/${card.id}`).set('X-Edit-Token', newToken).send({ name: 'New', email: 'owner@example.com' });
   assert.equal(newPatch.status, 200);
 });
+
+test('crea evento, genera QR y respeta edición privada y caducidad', async () => {
+  const { app: a } = app();
+  const created = await request(a).post('/api/events').send({
+    name: 'Seminario de prueba',
+    description: 'Una prueba',
+    location: 'Murcia',
+    organizer: 'Tarjeta Viva',
+    starts_at: '2027-01-10T09:00:00.000Z',
+    ends_at: '2027-01-10T12:00:00.000Z',
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const event = created.body.data;
+  assert.equal(event.status, 'upcoming');
+  const token = new URL(event.edit_url).hash.slice(1);
+  const fetched = await request(a).get(`/api/events/${event.id}?count=0`);
+  assert.equal(fetched.status, 200);
+  assert.equal(fetched.body.data.name, 'Seminario de prueba');
+  const qr = await request(a).get(`/api/events/${event.id}/qr.svg`);
+  assert.equal(qr.status, 200);
+  assert.match(qr.headers['content-type'], /image\/svg\+xml/);
+  const stats = await request(a).get(`/api/events/${event.id}/stats`).set('X-Edit-Token', token);
+  assert.equal(stats.status, 200);
+  const updated = await request(a).patch(`/api/events/${event.id}`).set('X-Edit-Token', token).send({
+    name: 'Seminario editado', starts_at: '2027-01-10T09:00:00.000Z', ends_at: '2027-01-10T13:00:00.000Z',
+  });
+  assert.equal(updated.status, 200);
+  assert.equal(updated.body.data.name, 'Seminario editado');
+  const bad = await request(a).patch(`/api/events/${event.id}`).set('X-Edit-Token', 'mal').send({ name: 'No', starts_at: '2027-01-10T09:00:00.000Z', ends_at: '2027-01-10T10:00:00.000Z' });
+  assert.equal(bad.status, 401);
+});

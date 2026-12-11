@@ -7,6 +7,12 @@
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://tarjetas.pruebapublica.com/eventos</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://tarjetas.pruebapublica.com/ejemplo</loc>
     <lastmod>2026-12-11</lastmod>
     <changefreq>monthly</changefreq>

@@ -4,6 +4,8 @@ const express = require('express');
 const helmet = require('helmet');
 const { cardsRouter } = require('./routes/cards');
 const { templatesRouter } = require('./routes/templates');
+const { eventsRouter } = require('./routes/events');
+const { createEventsService } = require('./services/events');
 const { createCardsService } = require('./services/cards');
 const { injectMeta } = require('./lib/seo');
 const { billingConfigured, verifySignature, applyPro, applyFree } = require('./services/billing');
@@ -92,6 +94,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   });
 
   app.use('/api/templates', templatesRouter());
+  app.use('/api/events', eventsRouter());
   app.use('/api/cards', cardsRouter());
 
   // Fase 4: OG dinámico para la vista pública.
@@ -130,6 +133,10 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         title: 'Ejemplo · Tarjeta Viva',
         description: 'Así se ve una tarjeta digital con QR, contacto, servicios y perfiles profesionales.',
       },
+      '/eventos': {
+        title: 'Eventos · Tarjeta Viva',
+        description: 'Crea un QR para un seminario, conferencia o evento con fecha de caducidad.',
+      },
     };
     for (const [route, meta] of Object.entries(legalPages)) {
       app.get(route, (req, res) => {
@@ -145,6 +152,25 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         }));
       });
     }
+  }
+
+  if (fs.existsSync(indexFile)) {
+    app.get('/e/:id', (req, res) => {
+      const svc = createEventsService(req.app.locals.db, req.app.locals.baseUrl);
+      const event = svc.get(req.params.id);
+      if (!event) return res.status(404).type('html').send(fs.readFileSync(indexFile, 'utf8'));
+      svc.recordView(event.id, { qr: req.query.src === 'qr' });
+      const html = fs.readFileSync(indexFile, 'utf8');
+      const url = `${req.app.locals.baseUrl}/e/${encodeURIComponent(event.id)}`;
+      return res.type('html').send(injectMeta(html, {
+        title: `${event.name} · Tarjeta Viva`,
+        description: event.description || 'Evento con Tarjeta Viva',
+        url,
+        image: `${req.app.locals.baseUrl}/og-image.png`,
+        robots: 'noindex,follow',
+        ogType: 'website',
+      }));
+    });
   }
 
   // Fase 2: frontend compilado en producción. En desarrollo se usa Vite.

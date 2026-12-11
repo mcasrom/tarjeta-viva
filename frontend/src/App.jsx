@@ -11,6 +11,10 @@ import Pricing from './pages/Pricing';
 import Recover from './pages/Recover';
 import ConfirmRecovery from './pages/ConfirmRecovery';
 import ExampleCard from './pages/ExampleCard';
+import CreateEvent from './pages/CreateEvent';
+import EventSuccess from './pages/EventSuccess';
+import PublicEvent from './pages/PublicEvent';
+import EditEvent from './pages/EditEvent';
 
 export function AppRoutes() {
   return (
@@ -23,6 +27,10 @@ export function AppRoutes() {
         <Route path="/mis-estadisticas/:id" element={<Stats />} />
         <Route path="/precios" element={<Pricing />} />
         <Route path="/ejemplo" element={<ExampleCard />} />
+        <Route path="/eventos" element={<CreateEvent />} />
+        <Route path="/evento-exito/:id" element={<EventSuccess />} />
+        <Route path="/e/:id" element={<PublicEvent />} />
+        <Route path="/editar-evento/:id" element={<EditEvent />} />
         <Route path="/recuperar" element={<Recover />} />
         <Route path="/recuperar/confirmar" element={<ConfirmRecovery />} />
         <Route path="/privacidad" element={<Privacy />} />

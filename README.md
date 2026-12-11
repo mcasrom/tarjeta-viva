@@ -36,7 +36,7 @@ En desarrollo:
 - `PUBLIC_BASE_URL` debe ser la URL pública (`http://localhost:5173` en desarrollo) para que el QR apunte a la vista correcta.
 - Lighthouse móvil: **100 rendimiento · 100 accesibilidad · 100 buenas prácticas · 100 SEO**.
 
-Tests: `npm test` (18 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen, indexación, recuperación por código/email, QR y Stripe desactivado).
+Tests: `npm test` (19 pruebas, incluye edición, vCard, clics, borrado, normalización, campos profesionales, imagen, indexación, recuperación por código/email, QR y Stripe desactivado).
 
 ## Frontend
 
@@ -67,6 +67,10 @@ El cliente está en `frontend/src/lib/api.js`. Normaliza tanto la respuesta plan
 - `GET /api/cards/:id/qr.png`
 - `GET /api/cards/:id/og.svg`
 - `POST /api/cards/:id/image` · sube logo/foto (PNG/JPG/WebP, 2 MB); requiere `X-Edit-Token`.
+- `POST /api/events` · crear evento con fechas; devuelve `edit_url`.
+- `GET /api/events/:id` · evento público y estado (`upcoming`/`active`/`ended`).
+- `PATCH/DELETE /api/events/:id` · edición privada; `GET /api/events/:id/stats`.
+- `GET /api/events/:id/qr.png|qr.svg` · QR del evento.
 - `POST /api/stripe/webhook` · webhook firmado de Stripe.
 
 Ejemplo:
@@ -210,6 +214,13 @@ APP_DIR=<app-dir> DOMAIN=tarjetas.pruebapublica.com EMAIL=info@pruebapublica.com
 ```
 
 Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
+
+## Eventos
+
+- `/eventos` crea una página de evento con inicio, fin, lugar, organizador y logo.
+- `/e/<id>` muestra el evento y cambia a **finalizado** al pasar `ends_at`.
+- QR PNG/SVG y atribución de escaneos; edición privada en `/editar-evento/<id>#<token>`.
+- Los eventos son `noindex`; no sustituyen un control de acceso por asistente.
 
 ## Próxima sesión
 

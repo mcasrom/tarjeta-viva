@@ -68,3 +68,22 @@ CREATE TABLE IF NOT EXISTS recovery_requests (
 );
 
 CREATE INDEX IF NOT EXISTS idx_recovery_requests_expiry ON recovery_requests(expires_at);
+
+CREATE TABLE IF NOT EXISTS events (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  description TEXT NOT NULL DEFAULT '',
+  location TEXT NOT NULL DEFAULT '',
+  organizer TEXT NOT NULL DEFAULT '',
+  logo_url TEXT NOT NULL DEFAULT '',
+  starts_at TEXT NOT NULL,
+  ends_at TEXT NOT NULL,
+  edit_token_hash TEXT NOT NULL,
+  views INTEGER NOT NULL DEFAULT 0,
+  qr_scans INTEGER NOT NULL DEFAULT 0,
+  published INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_events_dates ON events(starts_at, ends_at);

@@ -66,6 +66,40 @@ export async function getCard(id, { countView = true } = {}) {
   return normalizeCard(payload);
 }
 
+export async function createEvent(form) {
+  const payload = await request('/api/events', { method: 'POST', body: JSON.stringify(form) });
+  return { ...payload.data, edit_url: payload.data?.edit_url };
+}
+
+export async function getEvent(id, { countView = true } = {}) {
+  const payload = await request(`/api/events/${encodeURIComponent(id)}${countView ? '' : '?count=0'}`);
+  return payload.data;
+}
+
+export async function updateEvent(id, token, form) {
+  const payload = await request(`/api/events/${encodeURIComponent(id)}`, {
+    method: 'PATCH', headers: { 'X-Edit-Token': token }, body: JSON.stringify(form),
+  });
+  return payload.data;
+}
+
+export async function deleteEvent(id, token) {
+  await request(`/api/events/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'X-Edit-Token': token } });
+}
+
+export async function getEventStats(id, token) {
+  const payload = await request(`/api/events/${encodeURIComponent(id)}/stats`, { headers: { 'X-Edit-Token': token } });
+  return payload.data;
+}
+
+export function eventQrUrl(event) {
+  return url(`/api/events/${encodeURIComponent(event?.id || '')}/qr.png`);
+}
+
+export function eventQrSvgUrl(event) {
+  return url(`/api/events/${encodeURIComponent(event?.id || '')}/qr.svg`);
+}
+
 export async function getConfig() {
   const payload = await request('/api/config');
   return payload.data;

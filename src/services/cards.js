@@ -242,4 +242,4 @@ function createCardsService(db, baseUrl) {
   };
 }
 
-module.exports = { createCardsService, publicCard, tokenHash, newEditToken, CLICK_CHANNELS };
+module.exports = { createCardsService, publicCard, tokenHash, newEditToken, tokenMatches, CLICK_CHANNELS };
