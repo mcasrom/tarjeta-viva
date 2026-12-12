@@ -31,8 +31,7 @@ export default function Success() {
   async function copyEditLink() {
     const tokenValue = editToken(card);
     if (!tokenValue) return;
-    await navigator.clipboard.writeText(`${window.location.origin}${editPath(card)}`);
-    setEditCopied(true);
+    try { await navigator.clipboard.writeText(`${window.location.origin}${editPath(card)}`); setEditCopied(true); } catch { /* sin portapapeles */ }
   }
 
   async function copyRecoveryCode() {

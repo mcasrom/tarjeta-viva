@@ -22,7 +22,9 @@ export function editPath(card) {
 
 export function recoveryCode(card) {
   if (card?.recovery_code) return card.recovery_code;
-  if (card?.id) return localStorage.getItem(`tarjeta-viva-recovery-${card.id}`) || '';
+  if (card?.id) {
+    try { return localStorage.getItem(`tarjeta-viva-recovery-${card.id}`) || ''; } catch { return ''; }
+  }
   return '';
 }
 
