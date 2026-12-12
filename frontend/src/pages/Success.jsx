@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { createCheckout, getCard, getConfig, qrSvgUrl, qrUrl, publicUrl, trackClick, vcfUrl } from '../lib/api';
 import { whatsappDigits } from '../lib/phone';
-import { editPath, editToken, rememberEdit } from '../lib/edit';
+import { editPath, editToken, recoveryCode, rememberEdit, rememberRecovery } from '../lib/edit';
 import Layout from '../components/Layout';
 
 export default function Success() {
@@ -14,15 +14,17 @@ export default function Success() {
   const [paying, setPaying] = useState(false);
   const [shared, setShared] = useState(false);
   const [editCopied, setEditCopied] = useState(false);
+  const [recoveryCopied, setRecoveryCopied] = useState(false);
 
   useEffect(() => {
     if (card) return;
     getCard(id, { countView: false }).then((value) => { setCard(value); rememberEdit(value); }).catch((err) => setError(err.message));
   }, [card, id]);
 
-  useEffect(() => { rememberEdit(card); }, [card]);
+  useEffect(() => { rememberEdit(card); rememberRecovery(card); }, [card]);
   useEffect(() => { getConfig().then((config) => setBilling(Boolean(config.billing))).catch(() => {}); }, []);
 
+  const recovery = card ? recoveryCode(card) : '';
   const phoneDigits = whatsappDigits(card?.phone);
   const whatsapp = phoneDigits ? `https://wa.me/${phoneDigits}` : '';
 
@@ -33,10 +35,16 @@ export default function Success() {
     setEditCopied(true);
   }
 
+  async function copyRecoveryCode() {
+    if (!recovery) return;
+    try { await navigator.clipboard.writeText(recovery); setRecoveryCopied(true); } catch { /* sin portapapeles */ }
+  }
+
   function downloadEditKit() {
     const tokenValue = editToken(card);
-    if (!tokenValue) return;
-    const text = `Tarjeta Viva · kit de recuperación\n\nEnlace privado de edición:\n${window.location.origin}${editPath(card)}\n\nCódigo de recuperación:\n${card.recovery_code || 'no disponible'}\n\nGuarda ambos. El código permite generar un enlace nuevo si pierdes el anterior.\n`;
+    const codeValue = recoveryCode(card);
+    if (!tokenValue || !codeValue) return;
+    const text = `Tarjeta Viva · kit de recuperación\n\nEnlace privado de edición:\n${window.location.origin}${editPath(card)}\n\nCódigo de recuperación:\n${codeValue}\n\nGuarda ambos. El código permite generar un enlace nuevo si pierdes el anterior.\n`;
     const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
@@ -90,12 +98,30 @@ export default function Success() {
             {card.phone && <a className="underline underline-offset-4 hover:text-clay" href={`tel:${card.phone}`} onClick={() => trackClick(card.id, 'phone')}>Llamar</a>}
             {card.website && <a className="underline underline-offset-4 hover:text-clay" href={card.website} target="_blank" rel="noreferrer" onClick={() => trackClick(card.id, 'website')}>Web</a>}
           </div>
-          <div className="mt-5 rounded-xl bg-moss/10 px-4 py-3 text-xs leading-5 text-ink/65">
-            <p>Guarda el enlace privado de edición: es la única forma de cambiar tus datos sin cambiar el QR.</p>
-            <div className="mt-3 flex flex-wrap gap-4">
-              <button type="button" onClick={copyEditLink} className="font-semibold underline underline-offset-4">{editCopied ? 'Enlace copiado' : 'Copiar enlace privado'}</button>
-              <button type="button" onClick={downloadEditKit} className="underline underline-offset-4">Descargar kit de recuperación</button>
-            </div>
+          <div className="mt-5 rounded-xl border border-clay/30 bg-amber-50/70 px-4 py-4 text-xs leading-5 text-ink/70">
+            <p className="font-semibold text-ink">Kit de recuperación</p>
+            <p className="mt-1">Guarda el enlace privado y el código. Sin ellos, necesitarás recuperar el acceso por email.</p>
+            {recovery ? (
+              <>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-ink/55">Código</span>
+                  <code className="break-all rounded-md bg-white/80 px-2 py-1 font-mono text-[11px] text-ink">{recovery}</code>
+                  <button type="button" onClick={copyRecoveryCode} className="font-semibold underline underline-offset-4">{recoveryCopied ? 'Código copiado' : 'Copiar código'}</button>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-4">
+                  <button type="button" onClick={copyEditLink} className="font-semibold underline underline-offset-4">{editCopied ? 'Enlace copiado' : 'Copiar enlace privado'}</button>
+                  <button type="button" onClick={downloadEditKit} className="underline underline-offset-4">Descargar kit completo</button>
+                </div>
+              </>
+            ) : (
+              <div className="mt-3">
+                <p>El código no está guardado en este navegador. Puedes recuperar el acceso con el email de la tarjeta.</p>
+                <div className="mt-2 flex flex-wrap gap-4">
+                  <Link to="/recuperar" className="font-semibold underline underline-offset-4">Recuperar por email</Link>
+                  <button type="button" onClick={copyEditLink} className="underline underline-offset-4">{editCopied ? 'Enlace copiado' : 'Copiar enlace privado'}</button>
+                </div>
+              </div>
+            )}
           </div>
           {card.is_premium ? <p className="mt-4 rounded-xl bg-moss/10 px-4 py-3 text-xs font-semibold text-ink/70">Pro activo: plantilla premium y sin marca.</p> : billing && (
             <button type="button" onClick={activatePro} disabled={paying} className="mt-4 w-full rounded-xl bg-clay px-5 py-3 text-sm font-bold text-white transition hover:bg-ink disabled:opacity-60">

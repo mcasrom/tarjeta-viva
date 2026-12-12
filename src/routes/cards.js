@@ -114,10 +114,12 @@ function cardsRouter() {
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
     const result = service.requestRecovery(req.body?.email);
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
-    try {
-      await sendRecoveryEmail(result.email, `${req.app.locals.baseUrl}/recuperar/confirmar#${result.token}`);
-    } catch (error) {
-      console.error('recovery email', error.message);
+    if (result.token) {
+      try {
+        await sendRecoveryEmail(result.email, `${req.app.locals.baseUrl}/recuperar/confirmar#${result.token}`);
+      } catch (error) {
+        console.error('recovery email', error.message);
+      }
     }
     return res.status(202).json({ ok: true, message: 'Si el email existe, recibirás un enlace de recuperación.' });
   });

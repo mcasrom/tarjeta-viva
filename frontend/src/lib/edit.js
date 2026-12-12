@@ -19,3 +19,14 @@ export function editPath(card) {
   const token = editToken(card);
   return `/editar/${encodeURIComponent(card.id)}${token ? `#${token}` : ''}`;
 }
+
+export function recoveryCode(card) {
+  if (card?.recovery_code) return card.recovery_code;
+  if (card?.id) return localStorage.getItem(`tarjeta-viva-recovery-${card.id}`) || '';
+  return '';
+}
+
+export function rememberRecovery(card) {
+  if (!card?.id || !card?.recovery_code) return;
+  try { localStorage.setItem(`tarjeta-viva-recovery-${card.id}`, card.recovery_code); } catch { /* almacenamiento no disponible */ }
+}

@@ -307,6 +307,14 @@ test('la recuperación por email rota todas las tarjetas de la cuenta', async ()
   assert.equal(newPatch.status, 200);
 });
 
+test('no genera recuperación para un email sin tarjetas', () => {
+  const { db } = app();
+  const service = require('../src/services/cards').createCardsService(db, 'https://tarjetas.example.test');
+  const result = service.requestRecovery('nadie@example.com');
+  assert.equal(result.ok, true);
+  assert.equal(result.token, null);
+});
+
 test('crea evento, genera QR y respeta edición privada y caducidad', async () => {
   const { app: a } = app();
   const created = await request(a).post('/api/events').send({

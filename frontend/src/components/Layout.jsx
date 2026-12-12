@@ -18,6 +18,7 @@ export default function Layout({ children, compact = false }) {
           </Link>
           <div className="flex items-center gap-4">
             <a href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=header&amp;utm_campaign=catalogo-2026q4" className="hidden text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay sm:inline">Soluciones</a>
+            <Link to="/recuperar" className="text-xs font-semibold text-ink underline decoration-clay/40 underline-offset-4 hover:text-clay">Recuperar</Link>
             <Link to="/precios" className="text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay">Precios</Link>
             <Link to="/" className="rounded-full border border-ink/20 px-4 py-2 text-xs font-semibold transition hover:border-clay hover:text-clay">
               Crear tarjeta

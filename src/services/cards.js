@@ -153,6 +153,7 @@ function createCardsService(db, baseUrl) {
     requestRecovery(email) {
       const normalized = String(email || '').trim().toLowerCase();
       if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return { ok: false, status: 400, error: 'Email no válido' };
+      if (!cardsByEmail.all(normalized).length) return { ok: true, token: null, email: normalized };
       const token = crypto.randomBytes(32).toString('base64url');
       const now = new Date();
       const expires = new Date(now.getTime() + 30 * 60 * 1000);
