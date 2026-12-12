@@ -177,6 +177,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   if (process.env.NODE_ENV === 'production' && fs.existsSync(frontendDist)) {
     app.use(express.static(frontendDist, {
       index: false,
+      extensions: ['html'],
       setHeaders(res, filePath) {
         if (/[\\/](sw\.js|manifest\.webmanifest|index\.html|sitemap\.xml|robots\.txt)$/.test(filePath)) {
           res.setHeader('Cache-Control', 'no-cache');
