@@ -78,10 +78,11 @@ function createCardsService(db, baseUrl) {
     WHERE id = @id AND published = 1
   `);
   const remove = db.prepare('DELETE FROM cards WHERE id = ? AND published = 1');
-  const insertRecoveryRequest = db.prepare('INSERT INTO recovery_requests (email, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?)');
-  const findRecoveryRequest = db.prepare('SELECT * FROM recovery_requests WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?');
+  const insertRecoveryRequest = db.prepare('INSERT INTO recovery_requests (email, token_hash, expires_at, purpose, created_at) VALUES (?, ?, ?, ?, ?)');
+  const findRecoveryRequest = db.prepare("SELECT * FROM recovery_requests WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? AND purpose = 'recover'");
+  const findListRequest = db.prepare("SELECT * FROM recovery_requests WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? AND purpose = 'list'");
   const useRecoveryRequest = db.prepare('UPDATE recovery_requests SET used_at = ? WHERE id = ? AND used_at IS NULL');
-  const cardsByEmail = db.prepare('SELECT id, name FROM cards WHERE published = 1 AND lower(email) = lower(?) ORDER BY created_at DESC');
+  const cardsByEmail = db.prepare('SELECT id, name, public_url, created_at FROM cards WHERE published = 1 AND lower(email) = lower(?) ORDER BY created_at DESC');
   const setPhoto = db.prepare("UPDATE cards SET photo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
   const setLogo = db.prepare("UPDATE cards SET logo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
 
@@ -158,8 +159,34 @@ function createCardsService(db, baseUrl) {
       const now = new Date();
       const expires = new Date(now.getTime() + 30 * 60 * 1000);
       db.prepare('DELETE FROM recovery_requests WHERE expires_at < ?').run(now.toISOString());
-      insertRecoveryRequest.run(normalized, tokenHash(token), expires.toISOString(), now.toISOString());
+      insertRecoveryRequest.run(normalized, tokenHash(token), expires.toISOString(), 'recover', now.toISOString());
       return { ok: true, token, email: normalized };
+    },
+    requestList(email) {
+      const normalized = String(email || '').trim().toLowerCase();
+      if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return { ok: false, status: 400, error: 'Email no válido' };
+      if (!cardsByEmail.all(normalized).length) return { ok: true, token: null, email: normalized };
+      const token = crypto.randomBytes(32).toString('base64url');
+      const now = new Date();
+      const expires = new Date(now.getTime() + 30 * 60 * 1000);
+      db.prepare('DELETE FROM recovery_requests WHERE expires_at < ?').run(now.toISOString());
+      insertRecoveryRequest.run(normalized, tokenHash(token), expires.toISOString(), 'list', now.toISOString());
+      return { ok: true, token, email: normalized };
+    },
+    confirmList(token) {
+      const now = new Date().toISOString();
+      const request = findListRequest.get(tokenHash(token), now);
+      if (!request) return { ok: false, status: 401, error: 'Enlace de tarjetas no válido o caducado' };
+      useRecoveryRequest.run(now, request.id);
+      const cards = cardsByEmail.all(request.email).map((card) => ({
+        id: card.id,
+        name: card.name,
+        public_url: card.public_url,
+        qr_url: `${baseUrl}/api/cards/${card.id}/qr.png`,
+        qr_svg_url: `${baseUrl}/api/cards/${card.id}/qr.svg`,
+        created_at: card.created_at,
+      }));
+      return { ok: true, cards };
     },
     confirmRecovery(token) {
       const now = new Date().toISOString();

@@ -65,7 +65,7 @@ export default function Recover() {
           {result && <div className="rounded-lg bg-moss/10 p-3 text-xs leading-5 text-ink/70"><p className="font-semibold text-ink">Recuperada. Guarda el nuevo kit.</p><a className="mt-2 block break-all underline underline-offset-4" href={result.edit_url}>Abrir enlace de edición</a><p className="mt-2">Nuevo código: <code className="break-all">{result.recovery_code}</code></p></div>}
           <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay disabled:opacity-60">{loading ? 'Comprobando…' : 'Recuperar acceso'}</button>
         </form>
-        <p className="mt-5 text-xs text-ink/45">{emailRecovery ? 'Si no guardaste el código, usa el enlace por email de arriba. ' : 'La recuperación por email no está configurada en este momento. '}<Link className="underline underline-offset-4" to="/">Volver</Link></p>
+        <p className="mt-5 text-xs text-ink/45">{emailRecovery ? 'Si no guardaste el código, usa el enlace por email de arriba. ' : 'La recuperación por email no está configurada en este momento. '} ¿Solo quieres ver tus tarjetas? <Link className="underline underline-offset-4" to="/mis-tarjetas">Mis tarjetas</Link> · <Link className="underline underline-offset-4" to="/">Volver</Link></p>
       </section>
     </Layout>
   );

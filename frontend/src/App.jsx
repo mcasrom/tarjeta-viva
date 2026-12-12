@@ -10,6 +10,8 @@ import PrintCard from './pages/PrintCard';
 import Pricing from './pages/Pricing';
 import QRProjects from './pages/QRProjects';
 import Recover from './pages/Recover';
+import MyCards from './pages/MyCards';
+import MyCardsConfirm from './pages/MyCardsConfirm';
 import ConfirmRecovery from './pages/ConfirmRecovery';
 import ExampleCard from './pages/ExampleCard';
 import CreateEvent from './pages/CreateEvent';
@@ -33,6 +35,8 @@ export function AppRoutes() {
         <Route path="/evento-exito/:id" element={<EventSuccess />} />
         <Route path="/e/:id" element={<PublicEvent />} />
         <Route path="/editar-evento/:id" element={<EditEvent />} />
+        <Route path="/mis-tarjetas" element={<MyCards />} />
+        <Route path="/mis-tarjetas/confirmar" element={<MyCardsConfirm />} />
         <Route path="/recuperar" element={<Recover />} />
         <Route path="/recuperar/confirmar" element={<ConfirmRecovery />} />
         <Route path="/privacidad" element={<Privacy />} />

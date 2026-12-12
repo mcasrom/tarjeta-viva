@@ -64,6 +64,7 @@ CREATE TABLE IF NOT EXISTS recovery_requests (
   token_hash TEXT NOT NULL UNIQUE,
   expires_at TEXT NOT NULL,
   used_at TEXT,
+  purpose TEXT NOT NULL DEFAULT 'recover',
   created_at TEXT NOT NULL
 );
 

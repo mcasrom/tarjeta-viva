@@ -208,3 +208,19 @@ export function vcfUrl(card) {
 export function publicUrl(card) {
   return `${window.location.origin}/tarjeta/${encodeURIComponent(card?.id || '')}`;
 }
+
+export async function requestCardList(email) {
+  const payload = await request('/api/cards/mine/request', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+  return payload;
+}
+
+export async function confirmCardList(token) {
+  const payload = await request('/api/cards/mine/confirm', {
+    method: 'POST',
+    body: JSON.stringify({ token }),
+  });
+  return payload.data;
+}

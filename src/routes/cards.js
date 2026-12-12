@@ -4,7 +4,7 @@ const { createCardsService } = require('../services/cards');
 const { buildVcard } = require('../services/vcard');
 const { upload, saveImage, deleteLocalUpload } = require('../services/uploads');
 const { createCheckout } = require('../services/billing');
-const { emailConfigured, sendRecoveryEmail } = require('../services/email');
+const { emailConfigured, sendRecoveryEmail, sendCardListEmail } = require('../services/email');
 const { generateQrPng, generateQrSvg } = require('../services/qr');
 const { renderOgSvg } = require('../services/og');
 
@@ -108,6 +108,28 @@ function cardsRouter() {
       return next(error);
     }
   }));
+
+  router.post('/mine/request', recoveryLimiter, async (req, res) => {
+    if (!emailConfigured()) return res.status(503).json({ error: 'La recuperación por email no está configurada' });
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const result = service.requestList(req.body?.email);
+    if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    if (result.token) {
+      try {
+        await sendCardListEmail(result.email, `${req.app.locals.baseUrl}/mis-tarjetas/confirmar#${result.token}`);
+      } catch (error) {
+        console.error('card list email', error.message);
+      }
+    }
+    return res.status(202).json({ ok: true, message: 'Si el email existe, recibirás un enlace con tus tarjetas.' });
+  });
+
+  router.post('/mine/confirm', recoveryLimiter, (req, res) => {
+    const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
+    const result = service.confirmList(String(req.body?.token || ''));
+    if (!result.ok) return res.status(result.status || 401).json({ error: result.error });
+    return res.json({ data: { cards: result.cards } });
+  });
 
   router.post('/recover/request', recoveryLimiter, async (req, res) => {
     if (!emailConfigured()) return res.status(503).json({ error: 'La recuperación por email no está configurada' });

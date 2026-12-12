@@ -18,6 +18,7 @@ export default function Layout({ children, compact = false }) {
           </Link>
           <div className="flex items-center gap-4">
             <a href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=header&amp;utm_campaign=catalogo-2026q4" className="hidden text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay sm:inline">Soluciones</a>
+            <Link to="/mis-tarjetas" className="hidden text-xs font-semibold text-ink underline decoration-clay/40 underline-offset-4 hover:text-clay sm:inline">Mis tarjetas</Link>
             <Link to="/recuperar" className="text-xs font-semibold text-ink underline decoration-clay/40 underline-offset-4 hover:text-clay">Recuperar</Link>
             <Link to="/precios" className="text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay">Precios</Link>
             <Link to="/" className="rounded-full border border-ink/20 px-4 py-2 text-xs font-semibold transition hover:border-clay hover:text-clay">
@@ -36,6 +37,7 @@ export default function Layout({ children, compact = false }) {
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/precios">Precios</Link>
           <a className="underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer&amp;utm_campaign=catalogo-2026q4">Soluciones</a>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/mis-tarjetas">Mis tarjetas</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
           <span>v{APP_VERSION} · {formatBuildDate()} · AGPL-3.0 · Comercializa: MJ Martinez · Desarrollo: soluciones propias</span>
@@ -48,6 +50,7 @@ export default function Layout({ children, compact = false }) {
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/precios">Precios</Link>
           <a className="underline decoration-clay/30 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer&amp;utm_campaign=catalogo-2026q4">Soluciones</a>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
+          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/mis-tarjetas">Mis tarjetas</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
           <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
           <span>v{APP_VERSION} · {formatBuildDate()} · AGPL-3.0 · Comercializa: MJ Martinez · Desarrollo: soluciones propias</span>

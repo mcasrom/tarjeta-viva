@@ -307,6 +307,24 @@ test('la recuperación por email rota todas las tarjetas de la cuenta', async ()
   assert.equal(newPatch.status, 200);
 });
 
+test('lista las tarjetas por email sin rotar el acceso', async () => {
+  const { db, app: a } = app();
+  const one = await request(a).post('/api/cards').send({ name: 'Lista Uno', email: 'lista@example.com' });
+  const two = await request(a).post('/api/cards').send({ name: 'Lista Dos', email: 'lista@example.com' });
+  const token = new URL(one.body.data.edit_url).hash.slice(1);
+  const service = require('../src/services/cards').createCardsService(db, 'https://tarjetas.example.test');
+  const listRequest = service.requestList('lista@example.com');
+  assert.equal(listRequest.ok, true);
+  assert.ok(listRequest.token);
+  const confirmed = service.confirmList(listRequest.token);
+  assert.equal(confirmed.ok, true);
+  assert.equal(confirmed.cards.length, 2);
+  assert.equal(confirmed.cards[0].name, 'Lista Dos');
+  assert.ok(confirmed.cards[0].qr_url.includes(two.body.data.id));
+  const stillWorks = await request(a).patch(`/api/cards/${one.body.data.id}`).set('X-Edit-Token', token).send({ name: 'Lista Uno editada', email: 'lista@example.com' });
+  assert.equal(stillWorks.status, 200);
+});
+
 test('no genera recuperación para un email sin tarjetas', () => {
   const { db } = app();
   const service = require('../src/services/cards').createCardsService(db, 'https://tarjetas.example.test');
