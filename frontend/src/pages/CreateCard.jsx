@@ -64,6 +64,7 @@ export default function CreateCard() {
             <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-ink/70">
               <span>Sin apps. Sin cuenta para empezar.</span>
               <Link to="/ejemplo" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay-dark">Ver una tarjeta de ejemplo</Link>
+              <Link to="/qr" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay-dark">¿Solo necesitas el QR? Ver QR para proyectos</Link>
               <Link to="/recuperar" className="font-semibold text-clay-dark underline decoration-clay/40 underline-offset-4 hover:text-clay">¿Ya tienes tarjeta? Recuperar acceso</Link>
             </div>
           </div>

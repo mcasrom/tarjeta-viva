@@ -9,6 +9,7 @@ const routes = [
   ['/privacidad', 'privacidad.html'],
   ['/terminos', 'terminos.html'],
   ['/precios', 'precios.html'],
+  ['/qr', 'qr.html'],
   ['/ejemplo', 'ejemplo.html'],
   ['/eventos', 'eventos.html'],
 ];

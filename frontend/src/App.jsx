@@ -8,6 +8,7 @@ import Terms from './pages/Terms';
 import EditCard from './pages/EditCard';
 import PrintCard from './pages/PrintCard';
 import Pricing from './pages/Pricing';
+import QRProjects from './pages/QRProjects';
 import Recover from './pages/Recover';
 import ConfirmRecovery from './pages/ConfirmRecovery';
 import ExampleCard from './pages/ExampleCard';
@@ -26,6 +27,7 @@ export function AppRoutes() {
         <Route path="/editar/:id" element={<EditCard />} />
         <Route path="/mis-estadisticas/:id" element={<Stats />} />
         <Route path="/precios" element={<Pricing />} />
+        <Route path="/qr" element={<QRProjects />} />
         <Route path="/ejemplo" element={<ExampleCard />} />
         <Route path="/eventos" element={<CreateEvent />} />
         <Route path="/evento-exito/:id" element={<EventSuccess />} />
