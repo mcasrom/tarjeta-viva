@@ -10,7 +10,7 @@ export default function MyCards() {
   const [loading, setLoading] = useState(false);
   const [emailRecovery, setEmailRecovery] = useState(true);
 
-  useEffect(() => { getConfig().then((config) => setEmailRecovery(Boolean(config.emailRecovery))).catch(() => {}); }, []);
+  useEffect(() => { document.title = 'Mis tarjetas · Tarjeta Viva'; getConfig().then((config) => setEmailRecovery(Boolean(config.emailRecovery))).catch(() => {}); }, []);
 
   async function submit(event) {
     event.preventDefault();

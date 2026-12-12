@@ -9,6 +9,7 @@ export default function MyCardsConfirm() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    document.title = 'Tus tarjetas · Tarjeta Viva';
     const token = tokenFromHash();
     if (!token) { setError('Falta el enlace de acceso.'); return; }
     confirmCardList(token)
