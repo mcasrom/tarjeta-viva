@@ -108,6 +108,8 @@ export default function VuelveQR() {
           )}
         </div>
 
+        <p className="mt-6 text-xs leading-5 text-ink/45">¿Ya tienes un VuelveQR y perdiste el enlace? <Link className="underline underline-offset-4" to="/vuelveqr/recuperar">Recuperar la gestión por email</Link>. Los enlaces nuevos invalidan los anteriores.</p>
+
         <section id="como-funciona" className="mt-16 scroll-mt-24 border-t border-ink/10 pt-10">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Cómo funciona</p>
           <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Tres pasos. Sin aplicaciones.</h2>

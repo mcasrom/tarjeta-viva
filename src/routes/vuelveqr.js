@@ -2,12 +2,13 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { createVuelveQRService } = require('../services/vuelveqr');
 const { generateQrPng, generateQrSvg } = require('../services/qr');
-const { emailConfigured, sendVuelveQRActivation, sendVuelveQRMessage } = require('../services/email');
+const { emailConfigured, sendVuelveQRActivation, sendVuelveQRMessage, sendVuelveQRManageEmail } = require('../services/email');
 
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiados identificadores; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 40, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
 const messageLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiados avisos; prueba más tarde.' } });
 const waitlistLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas solicitudes; prueba más tarde.' } });
+const manageLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 3, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas solicitudes; prueba más tarde.' } });
 
 function vuelveqrRouter() {
   const router = express.Router();
@@ -36,6 +37,23 @@ function vuelveqrRouter() {
     const result = service(req).addWaitlist({ email: req.body?.email, interest: req.body?.interest, source: req.body?.source || 'vuelveqr' });
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
     return res.status(202).json({ ok: true, message: 'Te avisaré cuando abra Plus.' });
+  });
+
+  router.post('/manage/request', manageLimiter, async (req, res) => {
+    if (!emailConfigured()) return res.status(503).json({ error: 'El acceso por email no está configurado' });
+    const result = service(req).requestManage(req.body?.email);
+    if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    if (result.items.length) {
+      try { await sendVuelveQRManageEmail(result.email, result.items); }
+      catch (error) { console.error('vuelveqr manage email', error.message); }
+    }
+    return res.status(202).json({ ok: true, message: 'Si existe alguna cuenta con ese email, recibirás los enlaces.' });
+  });
+
+  router.post('/:id/rotate', writeLimiter, (req, res) => {
+    const result = service(req).rotate(req.params.id, token(req));
+    if (!result.ok) return res.status(result.status || 401).json({ error: result.error });
+    return res.json({ data: result.data, old_id: result.old_id });
   });
 
   router.post('/activate', writeLimiter, (req, res) => {

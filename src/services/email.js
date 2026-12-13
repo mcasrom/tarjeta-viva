@@ -109,4 +109,32 @@ async function sendVuelveQRMessage(email, label, message, finderName, finderCont
   return true;
 }
 
-module.exports = { emailConfigured, sendRecoveryEmail, sendCardListEmail, sendVuelveQRActivation, sendVuelveQRMessage };
+
+async function sendVuelveQRManageEmail(email, items) {
+  if (!emailConfigured()) return false;
+  const list = items.map((item) => `· ${item.label}${item.active ? '' : ' (desactivado)'}\n  ${item.edit_url}`).join('\n\n');
+  const html = items.map((item) => `<p><strong>${escapeHtml(item.label)}</strong>${item.active ? '' : ' (desactivado)'}<br><a href="${item.edit_url}">Gestionar VuelveQR</a></p>`).join('');
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'tarjeta-viva/0.1',
+    },
+    body: JSON.stringify({
+      from: process.env.VUELVEQR_FROM || process.env.RECOVERY_FROM,
+      to: [email],
+      subject: 'Tus enlaces de gestión de VuelveQR',
+      text: `Has solicitado los enlaces para gestionar tus VuelveQR.\n\n${list}\n\nNo compartas estos enlaces: permiten editar o desactivar el identificador.`,
+      html: `<p>Has solicitado los enlaces para gestionar tus <strong>VuelveQR</strong>.</p>${html}<p>No compartas estos enlaces: permiten editar o desactivar el identificador.</p>`,
+    }),
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Resend ${response.status}: ${body.slice(0, 200)}`);
+  }
+  console.info('vuelveqr manage email accepted by provider');
+  return true;
+}
+
+module.exports = { emailConfigured, sendRecoveryEmail, sendCardListEmail, sendVuelveQRActivation, sendVuelveQRMessage, sendVuelveQRManageEmail };

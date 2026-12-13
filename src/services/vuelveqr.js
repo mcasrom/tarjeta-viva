@@ -74,6 +74,10 @@ function createVuelveQRService(db, baseUrl) {
   const insertMessage = db.prepare(`INSERT INTO vuelveqr_messages (item_id, message, finder_name, finder_contact, created_at)
     VALUES (?, ?, ?, ?, ?)`);
   const messagesByItem = db.prepare('SELECT * FROM vuelveqr_messages WHERE item_id = ? ORDER BY created_at DESC, id DESC');
+  const itemsByEmail = db.prepare('SELECT * FROM vuelveqr_items WHERE lower(owner_email) = lower(?) ORDER BY created_at DESC');
+  const updateToken = db.prepare('UPDATE vuelveqr_items SET access_token_hash = ?, updated_at = ? WHERE id = ?');
+  const copyMessages = db.prepare(`INSERT INTO vuelveqr_messages (item_id, message, finder_name, finder_contact, created_at)
+    SELECT ?, message, finder_name, finder_contact, created_at FROM vuelveqr_messages WHERE item_id = ?`);
   const insertWaitlist = db.prepare(`INSERT INTO vuelveqr_plus_waitlist (email, interest, source, consent_version, created_at)
     VALUES (@email, @interest, @source, @consent_version, @created_at)
     ON CONFLICT(email) DO UPDATE SET interest = excluded.interest, source = excluded.source, consent_version = excluded.consent_version, created_at = excluded.created_at`);
@@ -146,6 +150,42 @@ function createVuelveQRService(db, baseUrl) {
       if (!current.ok) return current;
       remove.run(id);
       return { ok: true };
+    },
+    rotate(id, token) {
+      const current = owner(id, token);
+      if (!current.ok) return current;
+      const row = byId.get(id);
+      const newId = nanoid(10);
+      const now = new Date().toISOString();
+      const transaction = db.transaction(() => {
+        insert.run({
+          id: newId, label: row.label, kind: row.kind, owner_name: row.owner_name,
+          owner_email: row.owner_email, note: row.note || '', access_token_hash: tokenHash(token),
+          created_at: now, updated_at: now,
+        });
+        copyMessages.run(newId, id);
+        if (row.active) activate.run(now, row.activated_at || now, newId);
+        remove.run(id);
+      });
+      transaction();
+      const fresh = byId.get(newId);
+      return {
+        ok: true,
+        old_id: id,
+        data: { ...ownerItem(fresh, messagesByItem.all(newId), baseUrl), edit_url: `${baseUrl}/vuelveqr/${newId}#${token}` },
+      };
+    },
+    requestManage(email) {
+      const normalized = String(email || '').trim().toLowerCase();
+      if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return { ok: false, status: 400, error: 'Email no válido' };
+      const rows = itemsByEmail.all(normalized);
+      const now = new Date().toISOString();
+      const items = rows.map((row) => {
+        const token = newEditToken();
+        updateToken.run(tokenHash(token), now, row.id);
+        return { id: row.id, label: row.label, active: Boolean(row.active), edit_url: `${baseUrl}/vuelveqr/${row.id}#${token}` };
+      });
+      return { ok: true, email: normalized, items };
     },
     addWaitlist(input) {
       const parsed = waitlistSchema.safeParse(input);

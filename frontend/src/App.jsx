@@ -11,6 +11,7 @@ import Pricing from './pages/Pricing';
 import QRProjects from './pages/QRProjects';
 import VuelveQR from './pages/VuelveQR';
 import VuelveQRActivate from './pages/VuelveQRActivate';
+import VuelveQRRecover from './pages/VuelveQRRecover';
 import VuelveQRManage from './pages/VuelveQRManage';
 import VuelveQRPublic from './pages/VuelveQRPublic';
 import VuelveQRPrint from './pages/VuelveQRPrint';
@@ -37,6 +38,7 @@ export function AppRoutes() {
         <Route path="/qr" element={<QRProjects />} />
         <Route path="/vuelveqr" element={<VuelveQR />} />
         <Route path="/vuelveqr/activar" element={<VuelveQRActivate />} />
+        <Route path="/vuelveqr/recuperar" element={<VuelveQRRecover />} />
         <Route path="/vuelveqr/:id/imprimir" element={<VuelveQRPrint />} />
         <Route path="/vuelveqr/:id" element={<VuelveQRManage />} />
         <Route path="/v/:id" element={<VuelveQRPublic />} />

@@ -226,6 +226,21 @@ export async function confirmCardList(token) {
   return payload.data;
 }
 
+export async function requestVuelveQRManage(email) {
+  return request('/api/vuelveqr/manage/request', {
+    method: 'POST',
+    body: JSON.stringify({ email }),
+  });
+}
+
+export async function rotateVuelveQR(id, token) {
+  const payload = await request(`/api/vuelveqr/${encodeURIComponent(id)}/rotate`, {
+    method: 'POST',
+    headers: { 'X-Edit-Token': token },
+  });
+  return payload.data;
+}
+
 export async function joinVuelveQRPlus({ email, interest }) {
   return request('/api/vuelveqr/plus-waitlist', {
     method: 'POST',

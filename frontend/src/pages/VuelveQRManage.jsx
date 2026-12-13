@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { deleteVuelveQR, getVuelveQROwner, updateVuelveQR } from '../lib/api';
+import { deleteVuelveQR, getVuelveQROwner, rotateVuelveQR, updateVuelveQR } from '../lib/api';
 import { tokenFromHash } from '../lib/edit';
 import Layout from '../components/Layout';
 
@@ -11,6 +11,7 @@ export default function VuelveQRManage() {
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({ label: '', kind: '', note: '' });
+  const [notice, setNotice] = useState('');
 
   useEffect(() => {
     const hashToken = tokenFromHash();
@@ -24,20 +25,34 @@ export default function VuelveQRManage() {
 
   async function save(payload) {
     setSaving(true); setError('');
-    try { const data = await updateVuelveQR(id, token, payload); setItem(data); setForm({ label: data.label, kind: data.kind, note: data.note || '' }); }
+    try { const data = await updateVuelveQR(item?.id || id, token, payload); setItem(data); setForm({ label: data.label, kind: data.kind, note: data.note || '' }); }
     catch (err) { setError(err.message); }
+    finally { setSaving(false); }
+  }
+
+  async function rotate() {
+    if (!window.confirm('¿Renovar el QR? Las etiquetas y pegatinas ya impresas dejarán de funcionar.')) return;
+    setSaving(true); setError(''); setNotice('');
+    try {
+      const data = await rotateVuelveQR(item?.id || id, token);
+      setItem(data);
+      setForm({ label: data.label, kind: data.kind, note: data.note || '' });
+      try { localStorage.setItem(`vuelveqr-token-${data.id}`, token); } catch { /* sin almacenamiento */ }
+      window.history.replaceState(null, '', `/vuelveqr/${data.id}#${token}`);
+      setNotice('QR renovado. Las etiquetas anteriores ya no funcionan; imprime las nuevas.');
+    } catch (err) { setError(err.message); }
     finally { setSaving(false); }
   }
 
   async function remove() {
     if (!window.confirm('¿Eliminar este identificador y sus avisos?')) return;
     try {
-      await deleteVuelveQR(id, token);
+      await deleteVuelveQR(item?.id || id, token);
       setItem({ ...item, active: false, deleted: true });
     } catch (err) { setError(err.message); }
   }
 
-  if (error && !item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
+  if (error && !item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><Link className="underline" to="/vuelveqr/recuperar">Recuperar enlace</Link><Link className="underline" to="/">Volver</Link></div></div></Layout>;
   if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
   if (item.deleted) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/65">Identificador eliminado.</p><Link className="mt-5 inline-block text-sm underline" to="/vuelveqr">Crear otro</Link></div></Layout>;
 
@@ -48,6 +63,7 @@ export default function VuelveQRManage() {
           <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">VuelveQR · Gestión</p>
           <h1 className="font-display text-4xl leading-tight tracking-[-0.03em]">{item.label}</h1>
           <p className="mt-2 text-sm text-ink/60">{item.kind} · {item.active ? 'Activo' : 'Desactivado'}</p>
+          {notice && <p className="mt-3 rounded-lg bg-moss/10 px-3 py-2 text-xs text-ink/70">{notice}</p>}
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to={`/vuelveqr/${item.id}/imprimir`} className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-clay">Descargar / imprimir</Link>
             <a href={item.public_url} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay">Abrir página pública</a>
@@ -66,6 +82,7 @@ export default function VuelveQRManage() {
           </div>
           <div className="mt-5 flex flex-wrap gap-4 text-xs">
             <button type="button" onClick={() => save({ label: item.label, kind: item.kind, owner_name: item.owner_name, note: item.note || '', active: !item.active })} disabled={saving} className="font-semibold underline underline-offset-4">{item.active ? 'Desactivar' : 'Reactivar'}</button>
+            <button type="button" onClick={rotate} disabled={saving} className="font-semibold underline underline-offset-4">Renovar QR</button>
             <button type="button" onClick={remove} className="text-red-700 underline underline-offset-4">Eliminar</button>
           </div>
         </div>
@@ -75,6 +92,7 @@ export default function VuelveQRManage() {
             {item.messages.length === 0 ? <p className="mt-3 text-sm text-ink/60">Todavía no hay avisos.</p> : <div className="mt-3 space-y-4">{item.messages.map((message) => <article key={message.id} className="border-t border-ink/10 pt-3 text-sm"><p className="whitespace-pre-line text-ink/75">{message.message}</p><p className="mt-2 text-xs text-ink/50">{message.finder_name || 'Anónimo'} · {message.finder_contact || 'sin contacto'} · {new Date(message.created_at).toLocaleString('es-ES')}</p></article>)}</div>}
           </div>
           <p className="mt-4 text-xs leading-5 text-ink/45">La página pública no muestra tu email. Los avisos llegan a {item.owner_email}. La copia se guarda para que puedas consultarla aquí.</p>
+          <p className="mt-2 text-xs leading-5 text-ink/45">¿Perdiste el enlace? <Link className="underline underline-offset-4" to="/vuelveqr/recuperar">Recuperar gestión por email</Link>.</p>
         </div>
       </section>
     </Layout>

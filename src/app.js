@@ -59,7 +59,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   app.get('/health', (req, res) => {
     let db = 'ok';
     try { req.app.locals.db.prepare('SELECT 1').get(); } catch { db = 'error'; }
-    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.2.2', db, uptime_s: Math.round(process.uptime()) });
+    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.2.3', db, uptime_s: Math.round(process.uptime()) });
   });
 
   app.get('/metrics', (req, res) => {
@@ -73,7 +73,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     res.json({
       ok: db === 'ok',
       service: 'tarjeta-viva',
-      version: '0.2.2',
+      version: '0.2.3',
       db,
       cards,
       uptime_s: Math.round(process.uptime()),
@@ -140,6 +140,11 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         title: 'Eventos · Tarjeta Viva',
         description: 'Crea un QR para un seminario, conferencia o evento con fecha de caducidad.',
       },
+      '/vuelveqr/recuperar': {
+        title: 'Recuperar gestión de VuelveQR · Tarjeta Viva',
+        description: 'Solicita por email un enlace nuevo para gestionar tus identificadores VuelveQR.',
+        robots: 'noindex,follow',
+      },
       '/vuelveqr': {
         title: 'VuelveQR: identifica maletas y objetos con un QR privado',
         description: 'Identifica maletas, mochilas, bolsos y llaves con VuelveQR. Descarga tu etiqueta QR y recibe avisos de quien encuentre tus pertenencias sin publicar tus datos personales.',
@@ -169,7 +174,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
           ...meta,
           url,
           image: `${req.app.locals.baseUrl}${meta.image || '/og-image.png'}`,
-          robots: 'index,follow',
+          robots: meta.robots || 'index,follow',
           ogType: 'website',
         }));
       });

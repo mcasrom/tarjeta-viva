@@ -53,3 +53,31 @@ test('VuelveQR: lista de espera Plus sin cobro', () => {
   const bad = svc.addWaitlist({ email: 'no-email', interest: 'plus' });
   assert.equal(bad.ok, false);
 });
+
+test('VuelveQR: renovar QR invalida etiquetas antiguas y conserva avisos', () => {
+  const { svc } = service();
+  const created = svc.create({ label: 'Maleta vieja', kind: 'Maleta', owner_email: 'owner@example.com' });
+  svc.activate(created.token);
+  svc.addMessage(created.data.id, { message: 'La he encontrado en la estación.' });
+  const oldId = created.data.id;
+  const rotated = svc.rotate(oldId, created.token);
+  assert.equal(rotated.ok, true);
+  assert.notEqual(rotated.data.id, oldId);
+  assert.equal(svc.public(oldId).ok, false);
+  assert.equal(svc.public(rotated.data.id).ok, true);
+  assert.equal(svc.owner(rotated.data.id, created.token).data.messages.length, 1);
+  assert.equal(svc.owner(oldId, created.token).ok, false);
+});
+
+test('VuelveQR: recuperar enlaces rota los tokens de gestión', () => {
+  const { svc } = service();
+  const created = svc.create({ label: 'Mochila', kind: 'Mochila', owner_email: 'owner@example.com' });
+  svc.activate(created.token);
+  const result = svc.requestManage('OWNER@example.com');
+  assert.equal(result.ok, true);
+  assert.equal(result.items.length, 1);
+  const newToken = result.items[0].edit_url.split('#')[1];
+  assert.notEqual(newToken, created.token);
+  assert.equal(svc.owner(created.data.id, created.token).ok, false);
+  assert.equal(svc.owner(created.data.id, newToken).ok, true);
+});
