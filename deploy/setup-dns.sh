@@ -24,7 +24,7 @@ set -euo pipefail
 
 DOMAIN="${DOMAIN:-pruebapublica.com}"
 SUBDOMAIN="${SUBDOMAIN:-tarjetas}"
-TARGET_IP="${TARGET_IP:-<server-ip>}"
+TARGET_IP="${TARGET_IP:-}"
 TTL="${TTL:-120}"
 PROXIED="${PROXIED:-false}"
 RECORD_NAME="${SUBDOMAIN}.${DOMAIN}"
@@ -37,6 +37,10 @@ for cmd in curl jq; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Falta '$cmd'. Instálalo antes de continuar."
 done
 command -v dig >/dev/null 2>&1 || command -v nslookup >/dev/null 2>&1 || fail "Falta dig o nslookup para verificar la propagación."
+
+if [ -z "${TARGET_IP:-}" ]; then
+  fail "Define TARGET_IP con la IP pública del servidor"
+fi
 
 if [ -z "${CF_API_TOKEN:-}" ]; then
   read -r -s -p "CF_API_TOKEN: " CF_API_TOKEN

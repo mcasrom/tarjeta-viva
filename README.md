@@ -106,7 +106,7 @@ curl -X POST http://127.0.0.1:3040/api/cards \
 ## DNS de tarjetas.pruebapublica.com
 
 ```bash
-export CF_API_TOKEN='...'
+export CF_API_TOKEN='<token>'
 # opcional: export CF_ZONE_ID='...'
 bash deploy/setup-dns.sh
 ```
@@ -118,7 +118,7 @@ Estado actual: **naranja (proxied)** con TLS Client Auth de Cloudflare y certifi
 ## Estado actual
 
 - Producción: `https://tarjetas.pruebapublica.com`.
-- Docker + SQLite persistente en `<app-dir>/data/cards.db`.
+- Docker + SQLite persistente en `/srv/tarjeta-viva/data/cards.db`.
 - Backup diario a las 03:00, 7 copias.
 - Cloudflare proxied, TLS strict, mTLS de origen y Bot Fight Mode desactivado.
 - Stripe preparado, pendiente de claves y precio reales.
@@ -136,7 +136,7 @@ PORT=3040
 # Opcionales: activan el pago Pro
 STRIPE_SECRET_KEY=sk_live_...
 STRIPE_PRICE_PRO=price_...
-STRIPE_WEBHOOK_SECRET=whsec_...
+STRIPE_WEBHOOK_SECRET=<webhook-secret>
 ```
 
 El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook`. Sin las tres variables, `/api/config` devuelve `billing:false` y la interfaz oculta el botón Pro.
@@ -193,7 +193,7 @@ El webhook debe apuntar a `https://tarjetas.pruebapublica.com/api/stripe/webhook
 Cron diario:
 
 ```cron
-0 3 * * * cd <app-dir> && ./deploy/backup.sh >> <app-dir>/backups/backup.log 2>&1
+0 3 * * * cd /srv/tarjeta-viva && ./deploy/backup.sh >> /srv/tarjeta-viva/backups/backup.log 2>&1
 ```
 
 ## Fase 3 · contenedores y despliegue
@@ -210,7 +210,7 @@ La app escucha en `127.0.0.1:3040`, así que usa `network_mode: host`; el Nginx 
 En este servidor ya hay Nginx del sistema: `deploy.sh` detecta el puerto 80 y usa `deploy/nginx-host.conf`, sin levantar el contenedor Nginx. En un servidor limpio usa `--profile edge`.
 
 ```bash
-APP_DIR=<app-dir> DOMAIN=tarjetas.pruebapublica.com EMAIL=info@pruebapublica.com bash deploy.sh
+APP_DIR=/srv/tarjeta-viva DOMAIN=tarjetas.pruebapublica.com EMAIL=info@pruebapublica.com bash deploy.sh
 ```
 
 Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
@@ -234,4 +234,4 @@ Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
 
 Código bajo **GNU Affero General Public License v3.0 (AGPL-3.0)**. Puedes usar, estudiar, modificar y redistribuir el código, y si lo ofreces como servicio en red debes poner a disposición el código de la versión modificada. Los datos personales de las tarjetas y los documentos de terceros no forman parte de esta licencia.
 
-Copyright (C) 2026 Miguel Castillo.
+Copyright (C) 2026 Miguel Castillo. Ver [`NOTICE`](NOTICE) y [`TRADEMARK.md`](TRADEMARK.md): la marca y los recursos visuales no se ceden con la licencia del código.
