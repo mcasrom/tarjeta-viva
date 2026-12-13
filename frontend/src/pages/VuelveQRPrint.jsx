@@ -3,10 +3,22 @@ import { Link, useParams } from 'react-router-dom';
 import { getVuelveQRPublic } from '../lib/api';
 import Layout from '../components/Layout';
 
+const FORMATS = {
+  etiqueta: { label: 'Etiqueta de equipaje', count: 6, note: 'Pensada para colgar en una maleta o guardarla en una funda. Incluye una marca para pasar la cinta.' },
+  sticker: { label: 'Sticker', count: 12, note: 'Para pegar en una superficie lisa, una carpeta o el interior de una funda.' },
+  tarjeta: { label: 'Tarjeta interior', count: 4, note: 'Para llevar dentro de una maleta, mochila o bolso.' },
+};
+
 const printStyles = `
 @page { size: A4; margin: 9mm; }
-.vq-print-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
-.vq-label { height: 82mm; border: 1px dashed #b7b0a4; border-radius: 3mm; padding: 5mm; display: flex; flex-direction: column; align-items: center; text-align: center; background: #fffdf8; }
+.vq-print-grid { display: grid; gap: 7mm; }
+.vq-format-etiqueta .vq-print-grid { grid-template-columns: 1fr 1fr; }
+.vq-format-sticker .vq-print-grid { grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.vq-format-tarjeta .vq-print-grid { grid-template-columns: 1fr 1fr; gap: 6mm; }
+.vq-label { position: relative; border: 1px dashed #b7b0a4; border-radius: 3mm; padding: 5mm; display: flex; flex-direction: column; align-items: center; text-align: center; background: #fffdf8; break-inside: avoid; }
+.vq-format-etiqueta .vq-label { height: 82mm; }
+.vq-format-sticker .vq-label { height: 55mm; padding: 3mm; }
+.vq-format-tarjeta .vq-label { height: 112mm; justify-content: center; padding: 6mm; }
 .vq-label .vq-top { font: 800 8px Arial, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #9a4e2f; }
 .vq-label .vq-name { margin-top: 2mm; font-family: Georgia, serif; font-size: 19px; line-height: 1; color: #102a2f; }
 .vq-label .vq-kind { margin-top: 1mm; font: 9px Arial, sans-serif; color: #52605e; }
@@ -14,13 +26,25 @@ const printStyles = `
 .vq-label .vq-scan { font: 800 8px Arial, sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #9a4e2f; }
 .vq-label .vq-privacy { margin-top: 1mm; font: 8px/1.35 Arial, sans-serif; color: #52605e; }
 .vq-label .vq-domain { margin-top: auto; font: 8px Arial, sans-serif; color: #52605e; }
-@media print { .no-print { display: none !important; } body { background: #fff !important; } .site-header, .site-footer { display: none !important; } .vq-print-grid { gap: 6mm; } }
+.vq-slot { position: absolute; top: 4mm; left: 50%; width: 26mm; height: 5mm; transform: translateX(-50%); border: 1px dashed #b7b0a4; border-radius: 999px; display: grid; place-items: center; }
+.vq-slot span { font: 700 5px Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #9a9388; }
+.vq-format-sticker .vq-label .vq-privacy,
+.vq-format-sticker .vq-label .vq-domain { display: none; }
+.vq-format-sticker .vq-label .vq-name { margin-top: 1mm; font-size: 14px; }
+.vq-format-sticker .vq-label .vq-kind { font-size: 7px; }
+.vq-format-sticker .vq-label img { width: 25mm; height: 25mm; margin: 1mm auto; }
+.vq-format-sticker .vq-label .vq-scan { font-size: 6px; letter-spacing: .08em; }
+.vq-format-tarjeta .vq-label .vq-name { font-size: 24px; }
+.vq-format-tarjeta .vq-label img { width: 50mm; height: 50mm; margin: 4mm auto; }
+.vq-format-tarjeta .vq-label .vq-privacy { max-width: 70mm; }
+@media print { .no-print { display: none !important; } body { background: #fff !important; } .site-header, .site-footer { display: none !important; } .vq-print-grid { gap: 6mm; } .vq-format-sticker .vq-print-grid { gap: 4mm; } }
 `;
 
 export default function VuelveQRPrint() {
   const { id } = useParams();
   const [item, setItem] = useState(null);
   const [error, setError] = useState('');
+  const [format, setFormat] = useState('etiqueta');
 
   useEffect(() => {
     getVuelveQRPublic(id).then(setItem).catch((err) => setError(err.message));
@@ -28,6 +52,8 @@ export default function VuelveQRPrint() {
 
   if (error) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
   if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
+
+  const selected = FORMATS[format];
 
   return (
     <Layout compact>
@@ -37,20 +63,33 @@ export default function VuelveQRPrint() {
           <div><p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">VuelveQR · Imprimible</p><h1 className="font-display text-3xl">{item.label}</h1></div>
           <button type="button" onClick={() => window.print()} className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-clay">Imprimir / Guardar PDF</button>
         </div>
-        <div className="vq-print-grid">
-          {Array.from({ length: 6 }).map((_, index) => (
-            <article className="vq-label" key={index}>
-              <span className="vq-top">VuelveQR · Objeto identificado</span>
-              <strong className="vq-name">{item.label}</strong>
-              <span className="vq-kind">{item.kind}</span>
-              <img src={item.qr_url} alt={`QR de ${item.label}`} />
-              <span className="vq-scan">Si me encuentras, escanea este código</span>
-              <span className="vq-privacy">No necesitas conocer mis datos personales para avisarme.</span>
-              <span className="vq-domain">tarjetas.pruebapublica.com/v/{item.id}</span>
-            </article>
+
+        <div className="no-print mb-5 flex flex-wrap gap-2" role="group" aria-label="Formato de impresión">
+          {Object.entries(FORMATS).map(([key, option]) => (
+            <button key={key} type="button" onClick={() => setFormat(key)} className={`rounded-xl border px-4 py-2 text-xs font-bold transition ${format === key ? 'border-ink bg-ink text-paper' : 'border-ink/15 bg-white/55 text-ink hover:border-clay'}`}>
+              {option.label}
+            </button>
           ))}
         </div>
-        <p className="no-print mt-5 text-xs text-ink/45">Imprime en A4. Recorta por la línea discontinua. Usa una funda o plastifica el identificador si va en el exterior.</p>
+        <p className="no-print mb-5 text-xs leading-5 text-ink/55">{selected.note} Se imprimen {selected.count} unidades con el mismo QR.</p>
+
+        <div className={`vq-format-${format}`}>
+          <div className="vq-print-grid">
+            {Array.from({ length: selected.count }).map((_, index) => (
+              <article className="vq-label" key={index}>
+                {format === 'etiqueta' && <span className="vq-slot" aria-hidden="true"><span>pasa la cinta</span></span>}
+                <span className="vq-top">VuelveQR · Objeto identificado</span>
+                <strong className="vq-name">{item.label}</strong>
+                <span className="vq-kind">{item.kind}</span>
+                <img src={item.qr_url} alt={`QR de ${item.label}`} />
+                <span className="vq-scan">Si me encuentras, escanea este código</span>
+                <span className="vq-privacy">No necesitas conocer mis datos personales para avisarme.</span>
+                <span className="vq-domain">tarjetas.pruebapublica.com/v/{item.id}</span>
+              </article>
+            ))}
+          </div>
+        </div>
+        <p className="no-print mt-5 text-xs text-ink/45">Imprime en A4. Recorta por la línea discontinua. Para uso exterior, plastifica o usa una funda.</p>
       </section>
     </Layout>
   );
