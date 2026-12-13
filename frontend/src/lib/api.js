@@ -226,6 +226,13 @@ export async function confirmCardList(token) {
   return payload.data;
 }
 
+export async function joinVuelveQRPlus({ email, interest }) {
+  return request('/api/vuelveqr/plus-waitlist', {
+    method: 'POST',
+    body: JSON.stringify({ email, interest, consent: true, source: 'vuelveqr' }),
+  });
+}
+
 export async function createVuelveQR(form) {
   const payload = await request('/api/vuelveqr', { method: 'POST', body: JSON.stringify(form) });
   return payload;

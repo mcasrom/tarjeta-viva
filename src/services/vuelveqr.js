@@ -11,6 +11,12 @@ const itemSchema = z.object({
   note: z.string().trim().max(160).optional().default(''),
 });
 
+const waitlistSchema = z.object({
+  email: z.string().trim().email('Email no válido').max(160),
+  interest: z.enum(['plus', 'pack', 'both']).default('plus'),
+  source: z.string().trim().max(80).optional().default('vuelveqr'),
+});
+
 const messageSchema = z.object({
   message: z.string().trim().min(5, 'El mensaje es demasiado corto').max(1000),
   finder_name: z.string().trim().max(120).optional().default(''),
@@ -68,6 +74,9 @@ function createVuelveQRService(db, baseUrl) {
   const insertMessage = db.prepare(`INSERT INTO vuelveqr_messages (item_id, message, finder_name, finder_contact, created_at)
     VALUES (?, ?, ?, ?, ?)`);
   const messagesByItem = db.prepare('SELECT * FROM vuelveqr_messages WHERE item_id = ? ORDER BY created_at DESC, id DESC');
+  const insertWaitlist = db.prepare(`INSERT INTO vuelveqr_plus_waitlist (email, interest, source, consent_version, created_at)
+    VALUES (@email, @interest, @source, @consent_version, @created_at)
+    ON CONFLICT(email) DO UPDATE SET interest = excluded.interest, source = excluded.source, consent_version = excluded.consent_version, created_at = excluded.created_at`);
 
   function parseItem(input) {
     const parsed = itemSchema.safeParse(input);
@@ -136,6 +145,18 @@ function createVuelveQRService(db, baseUrl) {
       const current = owner(id, token);
       if (!current.ok) return current;
       remove.run(id);
+      return { ok: true };
+    },
+    addWaitlist(input) {
+      const parsed = waitlistSchema.safeParse(input);
+      if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
+      insertWaitlist.run({
+        email: parsed.data.email.toLowerCase(),
+        interest: parsed.data.interest,
+        source: parsed.data.source,
+        consent_version: '2026-12-13-v1',
+        created_at: new Date().toISOString(),
+      });
       return { ok: true };
     },
     addMessage(id, input) {

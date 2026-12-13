@@ -7,6 +7,7 @@ const { emailConfigured, sendVuelveQRActivation, sendVuelveQRMessage } = require
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiados identificadores; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 40, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
 const messageLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiados avisos; prueba más tarde.' } });
+const waitlistLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas solicitudes; prueba más tarde.' } });
 
 function vuelveqrRouter() {
   const router = express.Router();
@@ -28,6 +29,13 @@ function vuelveqrRouter() {
       data: { id: result.data.id, label: result.data.label, public_url: result.data.public_url },
       message: 'Revisa tu correo para activar el identificador.',
     });
+  });
+
+  router.post('/plus-waitlist', waitlistLimiter, (req, res) => {
+    if (req.body?.consent !== true) return res.status(400).json({ error: 'Falta el consentimiento para avisarte' });
+    const result = service(req).addWaitlist({ email: req.body?.email, interest: req.body?.interest, source: req.body?.source || 'vuelveqr' });
+    if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    return res.status(202).json({ ok: true, message: 'Te avisaré cuando abra Plus.' });
   });
 
   router.post('/activate', writeLimiter, (req, res) => {

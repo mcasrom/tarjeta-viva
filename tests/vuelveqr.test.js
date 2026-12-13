@@ -42,3 +42,14 @@ test('VuelveQR: token incorrecto no da acceso', () => {
   assert.equal(svc.owner(created.data.id, 'mal').ok, false);
   assert.equal(svc.activate('mal').ok, false);
 });
+
+
+test('VuelveQR: lista de espera Plus sin cobro', () => {
+  const { svc } = service();
+  const result = svc.addWaitlist({ email: 'plus@example.com', interest: 'both', source: 'test' });
+  assert.equal(result.ok, true);
+  const duplicate = svc.addWaitlist({ email: 'PLUS@example.com', interest: 'plus', source: 'test' });
+  assert.equal(duplicate.ok, true);
+  const bad = svc.addWaitlist({ email: 'no-email', interest: 'plus' });
+  assert.equal(bad.ok, false);
+});

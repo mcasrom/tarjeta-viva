@@ -119,3 +119,14 @@ CREATE TABLE IF NOT EXISTS vuelveqr_messages (
 );
 
 CREATE INDEX IF NOT EXISTS idx_vuelveqr_messages_item ON vuelveqr_messages(item_id, created_at);
+
+
+CREATE TABLE IF NOT EXISTS vuelveqr_plus_waitlist (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE,
+  interest TEXT NOT NULL DEFAULT 'plus',
+  source TEXT NOT NULL DEFAULT '',
+  consent_version TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_vuelveqr_waitlist_interest ON vuelveqr_plus_waitlist(interest);

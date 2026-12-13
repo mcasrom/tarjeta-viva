@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { createVuelveQR } from '../lib/api';
+import { createVuelveQR, joinVuelveQRPlus } from '../lib/api';
 import Layout from '../components/Layout';
 
 const kinds = ['Maleta', 'Mochila', 'Bolso', 'Cartera', 'Llaves', 'Equipo', 'Otro'];
@@ -31,9 +31,26 @@ export default function VuelveQR() {
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [plus, setPlus] = useState({ email: '', interest: 'plus', consent: false });
+  const [plusStatus, setPlusStatus] = useState('');
+  const [plusError, setPlusError] = useState('');
+  const [plusLoading, setPlusLoading] = useState(false);
 
   function update(field, value) {
     setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function joinPlus(event) {
+    event.preventDefault();
+    setPlusError(''); setPlusStatus('');
+    if (!plus.consent) { setPlusError('Confirma que aceptas que te avise.'); return; }
+    setPlusLoading(true);
+    try {
+      await joinVuelveQRPlus({ email: plus.email, interest: plus.interest });
+      setPlusStatus('Te avisaré cuando abra Plus. No se ha activado ningún cobro.');
+      setPlus((current) => ({ ...current, email: '', consent: false }));
+    } catch (err) { setPlusError(err.message); }
+    finally { setPlusLoading(false); }
   }
 
   async function submit(event) {
@@ -130,6 +147,53 @@ export default function VuelveQR() {
             <p><strong className="text-ink">No hay GPS.</strong> El QR no transmite la ubicación del objeto.</p>
             <p><strong className="text-ink">Tu email no se publica.</strong> Solo lo usas para recibir los avisos.</p>
             <p><strong className="text-ink">Tú decides.</strong> Puedes desactivar o eliminar el identificador cuando quieras.</p>
+          </div>
+        </section>
+
+        <section id="plus" className="mt-16 scroll-mt-24 border-t border-ink/10 pt-10">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Plus · en preparación</p>
+          <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Más objetos, PDF directo y estadísticas.</h2>
+          <div className="mt-6 grid gap-4 md:grid-cols-3">
+            <article className="rounded-2xl border border-moss/25 bg-moss/10 p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-moss">Gratis ahora</p>
+              <p className="mt-3 font-display text-2xl leading-none">Lo esencial.</p>
+              <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
+                <li>Crear identificadores y activarlos por email.</li>
+                <li>Avisos privados y gestión.</li>
+                <li>Etiqueta, sticker y tarjeta interior.</li>
+              </ul>
+            </article>
+            <article className="rounded-2xl border border-clay/30 bg-amber-50/60 p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-clay-dark">Plus · 9 €/año previsto</p>
+              <p className="mt-3 font-display text-2xl leading-none">Más control.</p>
+              <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
+                <li>Más identificadores activos.</li>
+                <li>PDF directo y formatos personalizados.</li>
+                <li>Estadísticas de escaneos y avisos.</li>
+              </ul>
+            </article>
+            <article className="rounded-2xl border border-ink/10 bg-white/55 p-5">
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/55">Pack físico · 12–19 € previsto</p>
+              <p className="mt-3 font-display text-2xl leading-none">Ya impreso.</p>
+              <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
+                <li>Etiquetas, stickers y tarjetas interiores.</li>
+                <li>Pago único, sin suscripción.</li>
+                <li>Pensado para quien no quiere imprimir.</li>
+              </ul>
+            </article>
+          </div>
+          <div className="mt-6 rounded-2xl border border-clay/25 bg-white/55 p-5 sm:p-6">
+            <p className="text-sm font-semibold text-ink">Avísame cuando abra Plus</p>
+            <p className="mt-1 text-xs leading-5 text-ink/55">Todavía no hay cobros. Déjame tu email y el formato que te interesa; te aviso cuando esté listo.</p>
+            {plusStatus ? <p className="mt-4 rounded-lg bg-moss/10 px-3 py-2 text-xs text-ink/70">{plusStatus}</p> : (
+              <form onSubmit={joinPlus} className="mt-4 grid gap-3 sm:grid-cols-[1.3fr_.8fr_auto] sm:items-end">
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="plus-email">Email</label><input id="plus-email" type="email" required maxLength={160} value={plus.email} onChange={(e) => setPlus((current) => ({ ...current, email: e.target.value }))} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="tu@email.com" /></div>
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="plus-interest">Me interesa</label><select id="plus-interest" value={plus.interest} onChange={(e) => setPlus((current) => ({ ...current, interest: e.target.value }))} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay"><option value="plus">Plus digital</option><option value="pack">Pack físico</option><option value="both">Ambos</option></select></div>
+                <button disabled={plusLoading} className="rounded-lg bg-ink px-4 py-2.5 text-xs font-bold text-paper hover:bg-clay disabled:opacity-60">{plusLoading ? 'Enviando…' : 'Avísame'}</button>
+                <label className="flex items-start gap-2 text-[10px] leading-4 text-ink/55 sm:col-span-3"><input type="checkbox" checked={plus.consent} onChange={(e) => setPlus((current) => ({ ...current, consent: e.target.checked }))} className="mt-0.5 accent-[#c96f4a]" /><span>Acepto que me avises sobre Plus y el pack físico. <Link className="underline underline-offset-4" to="/privacidad">Privacidad</Link>.</span></label>
+                {plusError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 sm:col-span-3">{plusError}</p>}
+              </form>
+            )}
           </div>
         </section>
 
