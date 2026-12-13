@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS cards (
   public_url TEXT NOT NULL,
   is_premium INTEGER NOT NULL DEFAULT 0,
   indexable INTEGER NOT NULL DEFAULT 0,
+  note TEXT NOT NULL DEFAULT '',
   plan TEXT NOT NULL DEFAULT 'free',
   premium_until TEXT,
   stripe_customer_id TEXT,

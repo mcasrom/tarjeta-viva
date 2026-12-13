@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { deleteCard, exportCard, getCard, getTemplates, publicUrl, updateCard, uploadCardImage } from '../lib/api';
+import { deleteCard, exportCard, getTemplates, publicUrl, updateCard, uploadCardImage } from '../lib/api';
 import { editToken as readEditToken, tokenFromHash } from '../lib/edit';
 import CardPreview from '../components/CardPreview';
 import Layout from '../components/Layout';
@@ -20,13 +20,13 @@ export default function EditCard() {
 
   useEffect(() => {
     if (!token) { setError('Falta el enlace privado de edición.'); return; }
-    Promise.all([getCard(id, { countView: false }), getTemplates()])
+    Promise.all([exportCard(id, token), getTemplates()])
       .then(([card, list]) => {
         setTemplates(list);
         setForm({
           name: card.name, company: card.company, role: card.role, specialty: card.specialty || '',
           description: card.description || '', location: card.location || '', hours: card.hours || '',
-          services: card.services || '', photo_url: card.photo_url || '', logo_url: card.logo_url || '', phone: card.phone, email: card.email, website: card.website,
+          services: card.services || '', photo_url: card.photo_url || '', logo_url: card.logo_url || '', phone: card.phone, email: card.email, website: card.website, note: card.note || '',
           socials: { linkedin: '', x: '', instagram: '', github: '', facebook: '', tiktok: '', ...(card.socials || {}) },
           template: card.template, premium: card.is_premium, indexable: Boolean(card.indexable),
         });
@@ -110,6 +110,7 @@ export default function EditCard() {
               <div className="min-w-0"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="phone">Teléfono</label><input id="phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
             </div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="website">Web</label><input id="website" value={form.website} onChange={(e) => update('website', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="note">Nota privada</label><input id="note" maxLength={160} value={form.note} onChange={(e) => update('note', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Ej. QR para mi esposa" /><p className="mt-1 text-[10px] leading-4 text-ink/50">No se publica. Solo aparece en Mis tarjetas.</p></div>
             <details className="rounded-xl border border-ink/10 bg-paper/60 p-4" open>
               <summary className="cursor-pointer text-xs font-semibold text-ink/70">Perfil profesional (opcional)</summary>
               <div className="mt-4 space-y-3">

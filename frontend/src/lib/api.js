@@ -42,6 +42,7 @@ export function normalizeCard(payload) {
     phone: data.phone ?? raw.phone ?? '',
     email: data.email ?? raw.email ?? '',
     website: data.website ?? raw.website ?? '',
+    note: data.note ?? raw.note ?? '',
     socials: data.socials ?? raw.socials ?? {},
     created_at: raw.created_at ?? data.created_at,
   };

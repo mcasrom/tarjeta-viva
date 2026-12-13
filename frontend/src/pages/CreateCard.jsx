@@ -5,7 +5,7 @@ import Layout from '../components/Layout';
 import CardPreview from '../components/CardPreview';
 
 const emptyForm = {
-  name: '', company: '', role: '', specialty: '', description: '', location: '', hours: '', services: '', photo_url: '', logo_url: '', phone: '', email: '', website: '',
+  name: '', company: '', role: '', specialty: '', description: '', location: '', hours: '', services: '', photo_url: '', logo_url: '', phone: '', email: '', website: '', note: '',
   socials: { linkedin: '', x: '', instagram: '', github: '', facebook: '', tiktok: '' },
   template: 'minimal',
   premium: false,
@@ -89,6 +89,7 @@ export default function CreateCard() {
               <div className="min-w-0"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="phone">Teléfono</label><input id="phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="+34 600 000 000" /></div>
             </div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="website">Web</label><input id="website" value={form.website} onChange={(e) => update('website', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="tudominio.com" /></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="note">Nota privada</label><input id="note" maxLength={160} value={form.note} onChange={(e) => update('note', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Ej. QR para mi esposa" /><p className="mt-1 text-[10px] leading-4 text-ink/50">No se publica. Solo aparece en Mis tarjetas.</p></div>
 
             <details className="rounded-xl border border-ink/10 bg-paper/60 p-4">
               <summary className="cursor-pointer text-xs font-semibold text-ink/70">Perfil profesional (opcional)</summary>

@@ -37,6 +37,10 @@ function publicCard(row, baseUrl) {
   };
 }
 
+function ownerCard(row, baseUrl) {
+  return { ...publicCard(row, baseUrl), note: row.note || '' };
+}
+
 function newEditToken() {
   return crypto.randomBytes(32).toString('base64url');
 }
@@ -58,8 +62,8 @@ function tokenMatches(row, token) {
 
 function createCardsService(db, baseUrl) {
   const insert = db.prepare(`
-    INSERT INTO cards (id, name, company, role, specialty, description, location, hours, services, photo_url, logo_url, phone, email, website, socials, template_id, public_url, is_premium, indexable, edit_token_hash, recovery_hash, published, created_at, updated_at)
-    VALUES (@id, @name, @company, @role, @specialty, @description, @location, @hours, @services, @photo_url, @logo_url, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, @indexable, @edit_token_hash, @recovery_hash, 1, @created_at, @updated_at)
+    INSERT INTO cards (id, name, company, role, specialty, description, location, hours, services, photo_url, logo_url, phone, email, website, socials, template_id, public_url, is_premium, indexable, note, edit_token_hash, recovery_hash, published, created_at, updated_at)
+    VALUES (@id, @name, @company, @role, @specialty, @description, @location, @hours, @services, @photo_url, @logo_url, @phone, @email, @website, @socials, @template_id, @public_url, @is_premium, @indexable, @note, @edit_token_hash, @recovery_hash, 1, @created_at, @updated_at)
   `);
   const byId = db.prepare('SELECT * FROM cards WHERE id = ? AND published = 1');
   const byIdAny = db.prepare('SELECT * FROM cards WHERE id = ?');
@@ -72,7 +76,7 @@ function createCardsService(db, baseUrl) {
     UPDATE cards SET name = @name, company = @company, role = @role,
       specialty = @specialty, description = @description, location = @location,
       hours = @hours, services = @services, photo_url = @photo_url,
-      logo_url = @logo_url, indexable = @indexable, phone = @phone, email = @email,
+      logo_url = @logo_url, indexable = @indexable, note = @note, phone = @phone, email = @email,
       website = @website, socials = @socials, template_id = @template_id,
       updated_at = @updated_at
     WHERE id = @id AND published = 1
@@ -82,7 +86,7 @@ function createCardsService(db, baseUrl) {
   const findRecoveryRequest = db.prepare("SELECT * FROM recovery_requests WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? AND purpose = 'recover'");
   const findListRequest = db.prepare("SELECT * FROM recovery_requests WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? AND purpose = 'list'");
   const useRecoveryRequest = db.prepare('UPDATE recovery_requests SET used_at = ? WHERE id = ? AND used_at IS NULL');
-  const cardsByEmail = db.prepare('SELECT id, name, public_url, created_at FROM cards WHERE published = 1 AND lower(email) = lower(?) ORDER BY created_at DESC');
+  const cardsByEmail = db.prepare('SELECT id, name, public_url, note, created_at FROM cards WHERE published = 1 AND lower(email) = lower(?) ORDER BY created_at DESC');
   const setPhoto = db.prepare("UPDATE cards SET photo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
   const setLogo = db.prepare("UPDATE cards SET logo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
 
@@ -123,6 +127,7 @@ function createCardsService(db, baseUrl) {
         public_url: `${baseUrl}/tarjeta/${id}`,
         is_premium: template.is_premium ? 1 : 0,
         indexable: data.indexable ? 1 : 0,
+        note: data.note || '',
         edit_token_hash: tokenHash(editToken),
         recovery_hash: tokenHash(recoveryCode),
         created_at: now,
@@ -182,6 +187,7 @@ function createCardsService(db, baseUrl) {
         id: card.id,
         name: card.name,
         public_url: card.public_url,
+        note: card.note || '',
         qr_url: `${baseUrl}/api/cards/${card.id}/qr.png`,
         qr_svg_url: `${baseUrl}/api/cards/${card.id}/qr.svg`,
         created_at: card.created_at,
@@ -224,6 +230,7 @@ function createCardsService(db, baseUrl) {
         photo_url: data.photo_url,
         logo_url: data.logo_url,
         indexable: data.indexable ? 1 : 0,
+        note: data.note || '',
         phone: data.phone,
         email: data.email,
         website: data.website,
@@ -247,7 +254,7 @@ function createCardsService(db, baseUrl) {
     export(id, token) {
       const row = authorized(id, token);
       if (!row) return { ok: false, status: 401, error: 'Enlace de edición no válido' };
-      return { ok: true, data: publicCard(row, baseUrl) };
+      return { ok: true, data: ownerCard(row, baseUrl) };
     },
     recordView(id, { qr = false } = {}) {
       setImmediate(() => {

@@ -307,6 +307,24 @@ test('la recuperación por email rota todas las tarjetas de la cuenta', async ()
   assert.equal(newPatch.status, 200);
 });
 
+test('la nota privada no se publica y aparece en la lista', async () => {
+  const { db, app: a } = app();
+  const created = await request(a).post('/api/cards').send({ name: 'Nota Privada', email: 'nota@example.com', note: 'QR para mi esposa' });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const card = created.body.data;
+  const token = new URL(card.edit_url).hash.slice(1);
+  const publicGet = await request(a).get(`/api/cards/${card.id}`);
+  assert.equal(publicGet.status, 200);
+  assert.equal(publicGet.body.data.note, undefined);
+  const exported = await request(a).get(`/api/cards/${card.id}/export`).set('X-Edit-Token', token);
+  assert.equal(exported.status, 200);
+  assert.equal(exported.body.data.note, 'QR para mi esposa');
+  const service = require('../src/services/cards').createCardsService(db, 'https://tarjetas.example.test');
+  const listRequest = service.requestList('nota@example.com');
+  const confirmed = service.confirmList(listRequest.token);
+  assert.equal(confirmed.cards[0].note, 'QR para mi esposa');
+});
+
 test('lista las tarjetas por email sin rotar el acceso', async () => {
   const { db, app: a } = app();
   const one = await request(a).post('/api/cards').send({ name: 'Lista Uno', email: 'lista@example.com' });

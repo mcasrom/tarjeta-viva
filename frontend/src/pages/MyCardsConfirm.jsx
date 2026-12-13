@@ -32,6 +32,7 @@ export default function MyCardsConfirm() {
                 <img src={card.qr_url} alt={`Código QR de ${card.name}`} className="h-32 w-32 rounded-lg bg-paper p-2 ring-1 ring-ink/10" />
                 <div className="min-w-0">
                   <h2 className="font-display text-2xl leading-tight tracking-[-0.03em]">{card.name}</h2>
+                  {card.note && <p className="mt-1 text-xs leading-5 text-ink/60"><span className="font-semibold text-ink">Nota privada:</span> {card.note}</p>}
                   <a className="mt-1 block break-all text-xs text-ink/60 underline underline-offset-4" href={card.public_url}>{card.public_url}</a>
                   <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs">
                     <a className="font-semibold underline underline-offset-4" href={card.qr_url} download={`tarjeta-viva-${card.id}.png`}>Descargar QR PNG</a>
