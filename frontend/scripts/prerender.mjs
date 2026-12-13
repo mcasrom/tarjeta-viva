@@ -13,6 +13,7 @@ const routes = [
   { path: '/qr', file: 'qr.html', title: 'QR para proyectos personales · Tarjeta Viva', description: 'Un QR estable con una página mínima para tu proyecto personal: portfolio, evento, producto o idea. Sin negocio ni cuenta.', canonical: `${site}/qr` },
   { path: '/ejemplo', file: 'ejemplo.html', title: 'Ejemplo de tarjeta · Tarjeta Viva', description: 'Mira cómo se ve una Tarjeta Viva con identidad, servicios y botones de contacto.', canonical: `${site}/ejemplo` },
   { path: '/eventos', file: 'eventos.html', title: 'Eventos y QR · Tarjeta Viva', description: 'Crea una página de evento con QR y fecha de caducidad. Sin entradas ni control de acceso.', canonical: `${site}/eventos` },
+  { path: '/vuelveqr', file: 'vuelveqr.html', title: 'VuelveQR: identifica maletas y objetos con un QR privado', description: 'Identifica maletas, mochilas, bolsos y llaves con VuelveQR. Descarga tu etiqueta QR y recibe avisos sin publicar tus datos personales.', canonical: `${site}/vuelveqr` },
 ];
 
 function withMeta(html, route) {
