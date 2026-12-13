@@ -23,20 +23,26 @@ const printStyles = `
 .vq-label .vq-name { margin-top: 2mm; font-family: Georgia, serif; font-size: 19px; line-height: 1; color: #102a2f; }
 .vq-label .vq-kind { margin-top: 1mm; font: 9px Arial, sans-serif; color: #52605e; }
 .vq-label img { width: 38mm; height: 38mm; margin: 2mm auto 1mm; display: block; }
-.vq-label .vq-scan { font: 800 8px Arial, sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #9a4e2f; }
-.vq-label .vq-privacy { margin-top: 1mm; font: 8px/1.35 Arial, sans-serif; color: #52605e; }
+.vq-label .vq-scan-en { font: 800 8px Arial, sans-serif; letter-spacing: .13em; text-transform: uppercase; color: #9a4e2f; }
+.vq-label .vq-scan-es { margin-top: .5mm; font: 7px/1.25 Arial, sans-serif; color: #52605e; }
+.vq-label .vq-privacy-en { margin-top: 1.5mm; font: 8px/1.35 Arial, sans-serif; color: #52605e; }
+.vq-label .vq-privacy-es { margin-top: .5mm; font: 7px/1.3 Arial, sans-serif; color: #52605e; }
 .vq-label .vq-domain { margin-top: auto; font: 8px Arial, sans-serif; color: #52605e; }
 .vq-slot { position: absolute; top: 4mm; left: 50%; width: 26mm; height: 5mm; transform: translateX(-50%); border: 1px dashed #b7b0a4; border-radius: 999px; display: grid; place-items: center; }
 .vq-slot span { font: 700 5px Arial, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #9a9388; }
-.vq-format-sticker .vq-label .vq-privacy,
+.vq-format-sticker .vq-label .vq-privacy-en,
+.vq-format-sticker .vq-label .vq-privacy-es,
 .vq-format-sticker .vq-label .vq-domain { display: none; }
+.vq-format-sticker .vq-label .vq-scan-en { font-size: 6px; letter-spacing: .08em; }
+.vq-format-sticker .vq-label .vq-scan-es { display: none; }
 .vq-format-sticker .vq-label .vq-name { margin-top: 1mm; font-size: 14px; }
 .vq-format-sticker .vq-label .vq-kind { font-size: 7px; }
 .vq-format-sticker .vq-label img { width: 25mm; height: 25mm; margin: 1mm auto; }
-.vq-format-sticker .vq-label .vq-scan { font-size: 6px; letter-spacing: .08em; }
+
 .vq-format-tarjeta .vq-label .vq-name { font-size: 24px; }
 .vq-format-tarjeta .vq-label img { width: 50mm; height: 50mm; margin: 4mm auto; }
-.vq-format-tarjeta .vq-label .vq-privacy { max-width: 70mm; }
+.vq-format-tarjeta .vq-label .vq-privacy-en,
+.vq-format-tarjeta .vq-label .vq-privacy-es { max-width: 70mm; }
 @media print { .no-print { display: none !important; } body { background: #fff !important; } .site-header, .site-footer { display: none !important; } .vq-print-grid { gap: 6mm; } .vq-format-sticker .vq-print-grid { gap: 4mm; } }
 `;
 
@@ -78,12 +84,14 @@ export default function VuelveQRPrint() {
             {Array.from({ length: selected.count }).map((_, index) => (
               <article className="vq-label" key={index}>
                 {format === 'etiqueta' && <span className="vq-slot" aria-hidden="true"><span>pasa la cinta</span></span>}
-                <span className="vq-top">VuelveQR · Objeto identificado</span>
+                <span className="vq-top">VuelveQR · Found item</span>
                 <strong className="vq-name">{item.label}</strong>
                 <span className="vq-kind">{item.kind}</span>
                 <img src={item.qr_url} alt={`QR de ${item.label}`} />
-                <span className="vq-scan">Si me encuentras, escanea este código</span>
-                <span className="vq-privacy">No necesitas conocer mis datos personales para avisarme.</span>
+                <span className="vq-scan-en">If found, please scan this code</span>
+                <span className="vq-scan-es">Si me encuentras, escanea este código</span>
+                <span className="vq-privacy-en">No personal details are needed to notify the owner.</span>
+                <span className="vq-privacy-es">No necesitas conocer mis datos personales para avisarme.</span>
                 <span className="vq-domain">tarjetas.pruebapublica.com/v/{item.id}</span>
               </article>
             ))}

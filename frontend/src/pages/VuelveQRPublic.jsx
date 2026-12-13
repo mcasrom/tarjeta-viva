@@ -3,60 +3,128 @@ import { Link, useParams } from 'react-router-dom';
 import { getVuelveQRPublic, sendVuelveQRMessage } from '../lib/api';
 import Layout from '../components/Layout';
 
+const TEXT = {
+  es: {
+    eyebrow: 'VuelveQR · Objeto encontrado',
+    intro: 'Si has encontrado este objeto, puedes avisar a su propietario con este formulario. No verás su email ni su teléfono; el aviso se envía de forma privada.',
+    returnInfo: 'Guarda el objeto en un lugar seguro y acuerda la devolución directamente con el propietario. También puedes entregarlo en la oficina de objetos perdidos o al personal de transporte más cercano.',
+    message: 'Mensaje para el propietario *',
+    messagePlaceholder: 'He encontrado este objeto en…',
+    name: 'Tu nombre (opcional)',
+    contact: 'Tu contacto (opcional)',
+    contactPlaceholder: 'Email o teléfono si quieres que te respondan',
+    consent: 'Confirmo que he encontrado este objeto y acepto enviar el aviso al propietario. Mi mensaje no se publica.',
+    privacy: 'Privacidad',
+    send: 'Enviar aviso al propietario',
+    sending: 'Enviando…',
+    sentTitle: 'Aviso enviado. Gracias.',
+    sentText: 'El propietario recibirá tu mensaje. Si has dejado un contacto, podrá responderte para acordar la devolución.',
+    loading: 'Cargando identificador…',
+    footer: 'VuelveQR no es un GPS ni un localizador. Solo facilita el contacto con quien ha encontrado el objeto.',
+    noConsent: 'Confirma que aceptas enviar el aviso.',
+    home: 'Ir a Tarjeta Viva',
+    language: 'Idioma',
+  },
+  en: {
+    eyebrow: 'VuelveQR · Found item',
+    intro: 'If you have found this item, you can send a private message to its owner. You will not see their email or phone number.',
+    returnInfo: 'Keep the item safe and arrange the return directly with the owner. You can also hand it in at the nearest lost-property desk or to transport staff.',
+    message: 'Message to the owner *',
+    messagePlaceholder: 'I found this item in…',
+    name: 'Your name (optional)',
+    contact: 'Your contact (optional)',
+    contactPlaceholder: 'Email or phone if you would like a reply',
+    consent: 'I confirm I found this item and agree to send the notice to its owner. My message is not published.',
+    privacy: 'Privacy',
+    send: 'Send private message',
+    sending: 'Sending…',
+    sentTitle: 'Message sent. Thank you.',
+    sentText: 'The owner will receive your message. If you left a contact, they can reply to arrange the return.',
+    loading: 'Loading identifier…',
+    footer: 'VuelveQR is not a GPS tracker. It only makes it possible to contact the person who found the item.',
+    noConsent: 'Please confirm that you agree to send the notice.',
+    home: 'Go to Tarjeta Viva',
+    language: 'Language',
+  },
+};
+
+function localizeError(message, lang) {
+  if (lang !== 'en') return message;
+  if (/demasiado corto/i.test(message)) return 'The message is too short.';
+  if (/no encontrado|desactivado/i.test(message)) return 'This identifier is not active or does not exist.';
+  if (/demasiados avisos/i.test(message)) return 'Too many messages. Please try again later.';
+  if (/consentimiento/i.test(message)) return 'Please confirm that you agree to send the notice.';
+  if (/mensaje no válido/i.test(message)) return 'Please check the message.';
+  return 'The message could not be sent. Please try again.';
+}
+
 export default function VuelveQRPublic() {
   const { id } = useParams();
   const [item, setItem] = useState(null);
   const [error, setError] = useState('');
+  const [lang, setLang] = useState(() => (typeof navigator !== 'undefined' && navigator.language?.toLowerCase().startsWith('en') ? 'en' : 'es'));
   const [form, setForm] = useState({ message: '', finder_name: '', finder_contact: '', consent: false, website: '' });
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
+  const t = TEXT[lang];
 
   useEffect(() => {
-    getVuelveQRPublic(id).then(setItem).catch((err) => setError(err.message));
+    getVuelveQRPublic(id).then(setItem).catch((err) => setError(localizeError(err.message, lang)));
   }, [id]);
+
+  useEffect(() => {
+    if (item) document.title = `${item.label} · VuelveQR`;
+  }, [item, lang]);
 
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
 
   async function submit(event) {
     event.preventDefault();
     setError('');
-    if (!form.consent) { setError('Confirma que aceptas enviar el aviso.'); return; }
+    if (!form.consent) { setError(t.noConsent); return; }
     setLoading(true);
     try {
       await sendVuelveQRMessage(id, { message: form.message, finder_name: form.finder_name, finder_contact: form.finder_contact, consent: true, website: form.website });
       setSent(true);
-    } catch (err) { setError(err.message); }
+    } catch (err) { setError(localizeError(err.message, lang)); }
     finally { setLoading(false); }
   }
 
-  if (error) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Ir a Tarjeta Viva</Link></div></Layout>;
-  if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
+  if (error && !item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">{t.home}</Link></div></Layout>;
+  if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">{t.loading}</div></Layout>;
 
   return (
     <Layout compact>
       <section className="mx-auto max-w-xl px-5 py-14 sm:px-8 lg:py-20">
-        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">VuelveQR · Objeto encontrado</p>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">{t.eyebrow}</p>
+          <div className="flex items-center gap-1 rounded-full border border-ink/10 bg-white/55 p-1" role="group" aria-label={t.language}>
+            <button type="button" onClick={() => setLang('es')} aria-pressed={lang === 'es'} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${lang === 'es' ? 'bg-ink text-paper' : 'text-ink/55'}`}>ES</button>
+            <button type="button" onClick={() => setLang('en')} aria-pressed={lang === 'en'} className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${lang === 'en' ? 'bg-ink text-paper' : 'text-ink/55'}`}>EN</button>
+          </div>
+        </div>
         <h1 className="font-display text-4xl leading-tight tracking-[-0.03em]">{item.label}</h1>
         <p className="mt-2 text-sm text-ink/60">{item.kind}</p>
-        <p className="mt-5 text-sm leading-7 text-ink/65">Si has encontrado este objeto, puedes avisar a su propietario con este formulario. No verás su email ni su teléfono; el aviso se envía de forma privada.</p>
+        <p className="mt-5 text-sm leading-7 text-ink/65">{t.intro}</p>
+        <p className="mt-3 rounded-xl border border-clay/20 bg-amber-50/60 p-4 text-xs leading-6 text-ink/65">{t.returnInfo}</p>
 
         {sent ? (
           <div className="mt-6 rounded-2xl border border-moss/30 bg-moss/10 p-5 text-sm leading-7 text-ink/70">
-            <p className="font-semibold text-ink">Aviso enviado. Gracias.</p>
-            <p>El propietario recibirá tu mensaje. Si has dejado un contacto, podrá responderte.</p>
+            <p className="font-semibold text-ink">{t.sentTitle}</p>
+            <p>{t.sentText}</p>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-4 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10">
-            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-message">Mensaje para el propietario *</label><textarea id="vq-message" required minLength={5} maxLength={1000} rows={4} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="He encontrado este objeto en…"></textarea></div>
-            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-finder-name">Tu nombre (opcional)</label><input id="vq-finder-name" maxLength={120} value={form.finder_name} onChange={(e) => update('finder_name', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
-            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-finder-contact">Tu contacto (opcional)</label><input id="vq-finder-contact" maxLength={160} value={form.finder_contact} onChange={(e) => update('finder_contact', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Email o teléfono si quieres que te respondan" /></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-message">{t.message}</label><textarea id="vq-message" required minLength={5} maxLength={1000} rows={4} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder={t.messagePlaceholder}></textarea></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-finder-name">{t.name}</label><input id="vq-finder-name" maxLength={120} value={form.finder_name} onChange={(e) => update('finder_name', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-finder-contact">{t.contact}</label><input id="vq-finder-contact" maxLength={160} value={form.finder_contact} onChange={(e) => update('finder_contact', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder={t.contactPlaceholder} /></div>
             <div className="hidden" aria-hidden="true"><label>No rellenar<input tabIndex={-1} value={form.website} onChange={(e) => update('website', e.target.value)} /></label></div>
-            <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Confirmo que he encontrado este objeto y acepto enviar el aviso al propietario. Mi mensaje no se publica. <Link className="underline underline-offset-4" to="/privacidad">Privacidad</Link>.</span></label>
+            <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>{t.consent} <Link className="underline underline-offset-4" to="/privacidad">{t.privacy}</Link>.</span></label>
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
-            <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:opacity-60">{loading ? 'Enviando…' : 'Enviar aviso al propietario'}</button>
+            <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:opacity-60">{loading ? t.sending : t.send}</button>
           </form>
         )}
-        <p className="mt-6 text-xs leading-5 text-ink/45">VuelveQR no es un GPS ni un localizador. Solo facilita el contacto con quien ha encontrado el objeto.</p>
+        <p className="mt-6 text-xs leading-5 text-ink/45">{t.footer}</p>
       </section>
     </Layout>
   );

@@ -59,7 +59,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   app.get('/health', (req, res) => {
     let db = 'ok';
     try { req.app.locals.db.prepare('SELECT 1').get(); } catch { db = 'error'; }
-    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.2.0', db, uptime_s: Math.round(process.uptime()) });
+    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.2.1', db, uptime_s: Math.round(process.uptime()) });
   });
 
   app.get('/metrics', (req, res) => {
@@ -73,7 +73,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     res.json({
       ok: db === 'ok',
       service: 'tarjeta-viva',
-      version: '0.2.0',
+      version: '0.2.1',
       db,
       cards,
       uptime_s: Math.round(process.uptime()),
