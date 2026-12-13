@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { getVuelveQRPublic, sendVuelveQRMessage } from '../lib/api';
 import Layout from '../components/Layout';
 
+const KIND_EN = { Maleta: 'Suitcase', Mochila: 'Backpack', Bolso: 'Bag', Cartera: 'Wallet', Llaves: 'Keys', Equipo: 'Equipment', Otro: 'Other' };
+
 const TEXT = {
   es: {
     eyebrow: 'VuelveQR · Objeto encontrado',
@@ -67,6 +69,7 @@ export default function VuelveQRPublic() {
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
   const t = TEXT[lang];
+  const kindLabel = lang === 'en' ? (KIND_EN[item?.kind] || item?.kind) : item?.kind;
 
   useEffect(() => {
     getVuelveQRPublic(id).then(setItem).catch((err) => setError(localizeError(err.message, lang)));
@@ -104,7 +107,7 @@ export default function VuelveQRPublic() {
           </div>
         </div>
         <h1 className="font-display text-4xl leading-tight tracking-[-0.03em]">{item.label}</h1>
-        <p className="mt-2 text-sm text-ink/60">{item.kind}</p>
+        <p className="mt-2 text-sm text-ink/60">{kindLabel}</p>
         <p className="mt-5 text-sm leading-7 text-ink/65">{t.intro}</p>
         <p className="mt-3 rounded-xl border border-clay/20 bg-amber-50/60 p-4 text-xs leading-6 text-ink/65">{t.returnInfo}</p>
 

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { getVuelveQRPublic } from '../lib/api';
 import Layout from '../components/Layout';
 
+const KIND_EN = { Maleta: 'Suitcase', Mochila: 'Backpack', Bolso: 'Bag', Cartera: 'Wallet', Llaves: 'Keys', Equipo: 'Equipment', Otro: 'Other' };
+
 const FORMATS = {
   etiqueta: { label: 'Etiqueta de equipaje', count: 6, note: 'Pensada para colgar en una maleta o guardarla en una funda. Incluye una marca para pasar la cinta.' },
   sticker: { label: 'Sticker', count: 12, note: 'Para pegar en una superficie lisa, una carpeta o el interior de una funda.' },
@@ -60,6 +62,7 @@ export default function VuelveQRPrint() {
   if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
 
   const selected = FORMATS[format];
+  const kindLabel = KIND_EN[item.kind] ? `${item.kind} · ${KIND_EN[item.kind]}` : item.kind;
 
   return (
     <Layout compact>
@@ -86,7 +89,7 @@ export default function VuelveQRPrint() {
                 {format === 'etiqueta' && <span className="vq-slot" aria-hidden="true"><span>pasa la cinta</span></span>}
                 <span className="vq-top">VuelveQR · Found item</span>
                 <strong className="vq-name">{item.label}</strong>
-                <span className="vq-kind">{item.kind}</span>
+                <span className="vq-kind">{kindLabel}</span>
                 <img src={item.qr_url} alt={`QR de ${item.label}`} />
                 <span className="vq-scan-en">If found, please scan this code</span>
                 <span className="vq-scan-es">Si me encuentras, escanea este código</span>
