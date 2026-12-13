@@ -21,7 +21,7 @@ const steps = [
 const faqs = [
   ['¿Es un localizador GPS?', 'No. VuelveQR no tiene GPS ni transmite la ubicación del objeto. Sirve para que quien lo encuentre pueda avisarte.'],
   ['¿Qué ve quien encuentra el objeto?', 'Solo el nombre del objeto, su tipo y un formulario para enviarte un aviso. No ve tu email ni tu teléfono.'],
-  ['¿Qué recibo cuando alguien lo encuentra?', 'Un correo con el mensaje y, si la persona quiere, un nombre o un medio de contacto. El aviso también queda en tu enlace de gestión.'],
+  ['¿Qué recibo cuando alguien lo encuentra?', 'Un correo con el mensaje y, si la persona quiere, un nombre o un medio de contacto. El aviso también queda en tu enlace de gestión. Puedes responder usando el contacto que haya dejado la persona.'],
   ['¿Puedo imprimir más de una etiqueta?', 'Sí. El imprimible incluye seis etiquetas con el mismo QR para que puedas usar varias en el mismo objeto.'],
   ['¿Cómo controlo el identificador?', 'Desde el enlace privado de gestión puedes editar el nombre y la nota, desactivarlo, reactivarlo o eliminarlo. Si lo desactivas, el QR deja de mostrar la página pública.'],
   ['¿Puedo anular una etiqueta concreta?', 'No por separado: todas las etiquetas de un VuelveQR comparten el mismo QR. Para invalidarlas todas, renueva el QR y reimprime las nuevas.'],
@@ -83,7 +83,7 @@ export default function VuelveQR() {
             {benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-clay" />{benefit}</li>)}
           </ul>
           <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href="#crear" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Crear mi VuelveQR</a>
+            <a href="#crear" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Rellenar el formulario</a>
             <a href="#como-funciona" className="text-sm font-semibold underline decoration-clay/40 underline-offset-4 hover:text-clay">Ver cómo funciona</a>
           </div>
         </div>

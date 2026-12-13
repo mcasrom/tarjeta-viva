@@ -8,7 +8,7 @@ const KIND_EN = { Maleta: 'Suitcase', Mochila: 'Backpack', Bolso: 'Bag', Cartera
 const TEXT = {
   es: {
     eyebrow: 'VuelveQR · Objeto encontrado',
-    intro: 'Si has encontrado este objeto, puedes avisar a su propietario con este formulario. No verás su email ni su teléfono; el aviso se envía de forma privada.',
+    intro: 'Si has encontrado este objeto, puedes avisar a su propietario con este formulario. Recibirá tu mensaje por email y una copia en su gestión privada. Si dejas un contacto, podrá responderte; la web no muestra tu email ni tu teléfono.',
     returnInfo: 'Guarda el objeto en un lugar seguro y acuerda la devolución directamente con el propietario. También puedes entregarlo en la oficina de objetos perdidos o al personal de transporte más cercano.',
     message: 'Mensaje para el propietario *',
     messagePlaceholder: 'He encontrado este objeto en…',
@@ -29,7 +29,7 @@ const TEXT = {
   },
   en: {
     eyebrow: 'VuelveQR · Found item',
-    intro: 'If you have found this item, you can send a private message to its owner. You will not see their email or phone number.',
+    intro: 'If you have found this item, you can send a private message to its owner. The owner receives it by email and a copy in their private management page. If you leave a contact, they can reply; the site does not show your email or phone number.',
     returnInfo: 'Keep the item safe and arrange the return directly with the owner. You can also hand it in at the nearest lost-property desk or to transport staff.',
     message: 'Message to the owner *',
     messagePlaceholder: 'I found this item in…',
