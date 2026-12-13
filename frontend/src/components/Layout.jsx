@@ -1,62 +1,77 @@
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import InstallPWA from './InstallPWA';
 import { APP_VERSION, formatBuildDate } from '../lib/build';
 
+const ES = {
+  subtitle: 'Tu identidad, en un gesto',
+  solutions: 'Soluciones', myCards: 'Mis tarjetas', recover: 'Recuperar', pricing: 'Precios', create: 'Crear tarjeta',
+  footer: 'Tarjeta Viva · tarjetas digitales con QR', createYours: 'Crear la tuya', privacy: 'Privacidad', qr: 'QR proyectos', vuelveqr: 'VuelveQR', events: 'Eventos', terms: 'Términos',
+  legal: 'Comercializa: MJ Martinez · Desarrollo: soluciones propias',
+};
+const EN = {
+  subtitle: 'Your identity, in one gesture',
+  solutions: 'Solutions', myCards: 'My cards', recover: 'Recover', pricing: 'Pricing', create: 'Create card',
+  footer: 'Tarjeta Viva · digital cards with QR', createYours: 'Create yours', privacy: 'Privacy', qr: 'QR projects', vuelveqr: 'VuelveQR', events: 'Events', terms: 'Terms',
+  legal: 'Commercialised by MJ Martinez · Built by the author',
+};
+
 export default function Layout({ children, compact = false }) {
+  const { pathname } = useLocation();
+  const en = pathname === '/en' || pathname.startsWith('/en/');
+  const t = en ? EN : ES;
+  const locale = en ? 'en-GB' : 'es-ES';
+  const vq = en ? '/en/vuelveqr' : '/vuelveqr';
+  const privacy = en ? '/en/privacidad' : '/privacidad';
   return (
     <div className="min-h-screen bg-paper text-ink">
       <header className="border-b border-ink/10">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:px-8">
           <Link to="/" className="group flex items-center gap-3">
-            <span className="grid size-9 place-items-center rounded-full border border-ink/30 text-sm font-semibold tracking-tight transition group-hover:border-clay sm:size-10 sm:text-base">
-              TV
-            </span>
+            <span className="grid size-9 place-items-center rounded-full border border-ink/30 text-sm font-semibold tracking-tight transition group-hover:border-clay sm:size-10 sm:text-base">TV</span>
             <span>
               <span className="block font-display text-xl leading-none tracking-tight sm:text-2xl">Tarjeta Viva</span>
-              <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-ink/70 sm:text-[11px]">Tu identidad, en un gesto</span>
+              <span className="mt-1 block text-[10px] uppercase tracking-[0.2em] text-ink/70 sm:text-[11px]">{t.subtitle}</span>
             </span>
           </Link>
           <div className="flex items-center gap-4">
-            <a href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=header&amp;utm_campaign=catalogo-2026q4" className="hidden text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay sm:inline">Soluciones</a>
-            <Link to="/mis-tarjetas" className="hidden text-xs font-semibold text-ink underline decoration-clay/40 underline-offset-4 hover:text-clay sm:inline">Mis tarjetas</Link>
-            <Link to="/recuperar" className="text-xs font-semibold text-ink underline decoration-clay/40 underline-offset-4 hover:text-clay">Recuperar</Link>
-            <Link to="/precios" className="text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay">Precios</Link>
-            <Link to="/" className="rounded-full border border-ink/20 px-4 py-2 text-xs font-semibold transition hover:border-clay hover:text-clay">
-              Crear tarjeta
-            </Link>
+            <a href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=header&amp;utm_campaign=catalogo-2026q4" className="hidden text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay sm:inline">{t.solutions}</a>
+            <Link to="/mis-tarjetas" className="hidden text-xs font-semibold text-ink underline decoration-clay/40 underline-offset-4 hover:text-clay sm:inline">{t.myCards}</Link>
+            <Link to="/recuperar" className="text-xs font-semibold text-ink underline decoration-clay/40 underline-offset-4 hover:text-clay">{t.recover}</Link>
+            <Link to="/precios" className="text-xs text-ink/70 underline decoration-clay/25 underline-offset-4 hover:text-clay">{t.pricing}</Link>
+            <Link to="/" className="rounded-full border border-ink/20 px-4 py-2 text-xs font-semibold transition hover:border-clay hover:text-clay">{t.create}</Link>
           </div>
         </div>
       </header>
       <main>{children}</main>
       {!compact ? (
         <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-10 text-sm text-ink/75 sm:px-8">
-          <span>Tarjeta Viva · tarjetas digitales con QR</span>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/">Crear la tuya</Link>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/privacidad">Privacidad</Link>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/qr">QR proyectos</Link>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/vuelveqr">VuelveQR</Link>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/precios">Precios</Link>
-          <a className="underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer&amp;utm_campaign=catalogo-2026q4">Soluciones</a>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/mis-tarjetas">Mis tarjetas</Link>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
-          <span>v{APP_VERSION} · {formatBuildDate()} · AGPL-3.0 · Comercializa: MJ Martinez · Desarrollo: soluciones propias</span>
-          <InstallPWA />
+          <span>{t.footer}</span>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/">{t.createYours}</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to={privacy}>{t.privacy}</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/qr">{t.qr}</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to={vq}>{t.vuelveqr}</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/precios">{t.pricing}</Link>
+          <a className="underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer&amp;utm_campaign=catalogo-2026q4">{t.solutions}</a>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/eventos">{t.events}</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/mis-tarjetas">{t.myCards}</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/recuperar">{t.recover}</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/terminos">{t.terms}</Link>
+          <span>v{APP_VERSION} · {formatBuildDate(locale)} · AGPL-3.0 · {t.legal}</span>
+          <InstallPWA lang={en ? 'en' : 'es'} />
         </footer>
       ) : (
         <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-7 text-[13px] text-ink/75 sm:px-8">
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/privacidad">Privacidad</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/qr">QR proyectos</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/vuelveqr">VuelveQR</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/precios">Precios</Link>
-          <a className="underline decoration-clay/30 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer&amp;utm_campaign=catalogo-2026q4">Soluciones</a>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/eventos">Eventos</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/mis-tarjetas">Mis tarjetas</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/recuperar">Recuperar</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/terminos">Términos</Link>
-          <span>v{APP_VERSION} · {formatBuildDate()} · AGPL-3.0 · Comercializa: MJ Martinez · Desarrollo: soluciones propias</span>
-          <InstallPWA />
+          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to={privacy}>{t.privacy}</Link>
+          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/qr">{t.qr}</Link>
+          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to={vq}>{t.vuelveqr}</Link>
+          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/precios">{t.pricing}</Link>
+          <a className="underline decoration-clay/30 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer&amp;utm_campaign=catalogo-2026q4">{t.solutions}</a>
+          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/eventos">{t.events}</Link>
+          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/mis-tarjetas">{t.myCards}</Link>
+          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/recuperar">{t.recover}</Link>
+          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/terminos">{t.terms}</Link>
+          <span>v{APP_VERSION} · {formatBuildDate(locale)} · AGPL-3.0 · {t.legal}</span>
+          <InstallPWA lang={en ? 'en' : 'es'} />
         </footer>
       )}
     </div>

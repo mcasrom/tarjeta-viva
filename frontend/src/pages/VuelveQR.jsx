@@ -6,7 +6,7 @@ import Layout from '../components/Layout';
 const kinds = ['Maleta', 'Mochila', 'Bolso', 'Cartera', 'Llaves', 'Equipo', 'Otro'];
 
 const benefits = [
-  'Sin instalar aplicaciones',
+  'App opcional',
   'Sin publicar tus datos personales',
   'Identificadores descargables e imprimibles',
   'Avisos privados por correo electrónico',
@@ -15,7 +15,7 @@ const benefits = [
 const steps = [
   { number: '01', title: 'Identifica', text: 'Crea el identificador, ponle nombre y asócialo a tu correo.' },
   { number: '02', title: 'Coloca', text: 'Activa el enlace y descarga el A4 con seis etiquetas para imprimir.' },
-  { number: '03', title: 'Recibe avisos', text: 'Si alguien encuentra el objeto, puede avisarte sin ver tus datos.' },
+  { number: '03', title: 'Recibe avisos', text: 'Recibirás un email con el mensaje y una copia en tu gestión. Si deja un contacto, podrás responderle.' },
 ];
 
 const faqs = [
@@ -89,6 +89,7 @@ export default function VuelveQR() {
             <a href="#crear" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Rellenar el formulario</a>
             <a href="#como-funciona" className="text-sm font-semibold underline decoration-clay/40 underline-offset-4 hover:text-clay">Ver cómo funciona</a>
           </div>
+          <p className="mt-3 text-xs font-semibold text-ink/55">Gratis ahora · Plus 9 €/año previsto</p>
         </div>
 
         <div id="crear" className="mt-12 grid scroll-mt-24 gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
@@ -119,6 +120,7 @@ export default function VuelveQR() {
               {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
               <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:opacity-60">{loading ? 'Creando…' : 'Crear mi VuelveQR'}</button>
               <p className="text-center text-[10px] leading-4 text-ink/60">El QR no contiene tu email ni tu teléfono. No hay GPS ni seguimiento.</p>
+              <p className="text-center text-[10px] leading-4 text-ink/55">Cuando alguien envíe un aviso, recibirás un email y una copia en tu gestión. Si deja un contacto, podrás responderle.</p>
             </form>
           )}
           </div>
@@ -128,7 +130,7 @@ export default function VuelveQR() {
 
         <section id="como-funciona" className="mt-16 scroll-mt-24 border-t border-ink/10 pt-10">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Cómo funciona</p>
-          <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Tres pasos. Sin aplicaciones.</h2>
+          <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Tres pasos. Sin app obligatoria.</h2>
           <div className="mt-6 grid gap-4 sm:grid-cols-3">
             {steps.map((step) => (
               <article key={step.number} className="rounded-2xl border border-ink/10 bg-white/45 p-5">

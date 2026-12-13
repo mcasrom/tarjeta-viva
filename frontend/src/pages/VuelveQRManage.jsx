@@ -80,7 +80,11 @@ export default function VuelveQRManage() {
             <img src={item.qr_url} alt={`QR de ${item.label}`} className="mx-auto w-56 rounded-xl bg-paper p-3" />
             <p className="mt-3 text-center text-[10px] uppercase tracking-[0.14em] text-ink/45">QR del identificador</p>
           </div>
-          <div className="mt-5 flex flex-wrap gap-4 text-xs">
+          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-4 text-xs leading-5 text-red-800">
+            <p className="font-semibold">Renovar QR invalida todas las etiquetas impresas.</p>
+            <p className="mt-1">Las etiquetas y pegatinas anteriores dejarán de abrir la página. Tendrás que imprimir las nuevas.</p>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-4 text-xs">
             <button type="button" onClick={() => save({ label: item.label, kind: item.kind, owner_name: item.owner_name, note: item.note || '', active: !item.active })} disabled={saving} className="font-semibold underline underline-offset-4">{item.active ? 'Desactivar' : 'Reactivar'}</button>
             <button type="button" onClick={rotate} disabled={saving} className="font-semibold underline underline-offset-4">Renovar QR</button>
             <button type="button" onClick={remove} className="text-red-700 underline underline-offset-4">Eliminar</button>
