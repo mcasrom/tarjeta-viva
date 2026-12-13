@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { deleteVuelveQR, getVuelveQROwner, updateVuelveQR } from '../lib/api';
+import { tokenFromHash } from '../lib/edit';
+import Layout from '../components/Layout';
+
+export default function VuelveQRManage() {
+  const { id } = useParams();
+  const [token, setToken] = useState('');
+  const [item, setItem] = useState(null);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const hashToken = tokenFromHash();
+    const stored = localStorage.getItem(`vuelveqr-token-${id}`) || '';
+    const value = hashToken || stored;
+    if (!value) { setError('Falta el enlace de gestión. Ábrelo desde el correo de activación.'); return; }
+    setToken(value);
+    if (hashToken) { try { localStorage.setItem(`vuelveqr-token-${id}`, hashToken); } catch { /* sin almacenamiento */ } }
+    getVuelveQROwner(id, value).then(setItem).catch((err) => setError(err.message));
+  }, [id]);
+
+  async function save(form) {
+    setSaving(true); setError('');
+    try { setItem(await updateVuelveQR(id, token, form)); }
+    catch (err) { setError(err.message); }
+    finally { setSaving(false); }
+  }
+
+  async function remove() {
+    if (!window.confirm('¿Eliminar este identificador y sus avisos?')) return;
+    try {
+      await deleteVuelveQR(id, token);
+      setItem({ ...item, active: false, deleted: true });
+    } catch (err) { setError(err.message); }
+  }
+
+  if (error) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
+  if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
+  if (item.deleted) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/65">Identificador eliminado.</p><Link className="mt-5 inline-block text-sm underline" to="/vuelveqr">Crear otro</Link></div></Layout>;
+
+  return (
+    <Layout>
+      <section className="mx-auto grid max-w-4xl gap-8 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_1fr] lg:items-start lg:py-20">
+        <div>
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">VuelveQR · Gestión</p>
+          <h1 className="font-display text-4xl leading-tight tracking-[-0.03em]">{item.label}</h1>
+          <p className="mt-2 text-sm text-ink/60">{item.kind} · {item.active ? 'Activo' : 'Desactivado'}</p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <Link to={`/vuelveqr/${item.id}/imprimir`} className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-clay">Descargar / imprimir</Link>
+            <a href={item.public_url} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay">Abrir página pública</a>
+          </div>
+          <div className="mt-6 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10">
+            <img src={item.qr_url} alt={`QR de ${item.label}`} className="mx-auto w-56 rounded-xl bg-paper p-3" />
+            <p className="mt-3 text-center text-[10px] uppercase tracking-[0.14em] text-ink/45">QR del identificador</p>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-4 text-xs">
+            <button type="button" onClick={() => save({ label: item.label, kind: item.kind, owner_name: item.owner_name, active: !item.active })} disabled={saving} className="font-semibold underline underline-offset-4">{item.active ? 'Desactivar' : 'Reactivar'}</button>
+            <button type="button" onClick={remove} className="text-red-700 underline underline-offset-4">Eliminar</button>
+          </div>
+        </div>
+        <div>
+          <div className="rounded-2xl border border-ink/10 bg-white/55 p-5">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/55">Avisos recibidos</p>
+            {item.messages.length === 0 ? <p className="mt-3 text-sm text-ink/60">Todavía no hay avisos.</p> : <div className="mt-3 space-y-4">{item.messages.map((message) => <article key={message.id} className="border-t border-ink/10 pt-3 text-sm"><p className="whitespace-pre-line text-ink/75">{message.message}</p><p className="mt-2 text-xs text-ink/50">{message.finder_name || 'Anónimo'} · {message.finder_contact || 'sin contacto'} · {new Date(message.created_at).toLocaleString('es-ES')}</p></article>)}</div>}
+          </div>
+          <p className="mt-4 text-xs leading-5 text-ink/45">La página pública no muestra tu email. Los avisos llegan a {item.owner_email}. La copia se guarda para que puedas consultarla aquí.</p>
+        </div>
+      </section>
+    </Layout>
+  );
+}

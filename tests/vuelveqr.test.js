@@ -1,0 +1,39 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { openDb } = require('../src/db');
+const { createVuelveQRService } = require('../src/services/vuelveqr');
+
+function service() {
+  const db = openDb(':memory:');
+  return { db, svc: createVuelveQRService(db, 'https://tarjetas.example.test') };
+}
+
+test('VuelveQR: crear, activar, avisar y desactivar', () => {
+  const { svc } = service();
+  const created = svc.create({ label: 'Maleta negra', kind: 'Maleta', owner_email: 'owner@example.com' });
+  assert.equal(created.ok, true);
+  assert.ok(created.token);
+  assert.equal(created.data.active, false);
+  assert.equal(svc.public(created.data.id).ok, false);
+  const activated = svc.activate(created.token);
+  assert.equal(activated.ok, true);
+  assert.equal(svc.public(created.data.id).ok, true);
+  const message = svc.addMessage(created.data.id, { message: 'La he encontrado en la estación.', finder_name: 'Ana', finder_contact: 'ana@example.com' });
+  assert.equal(message.ok, true);
+  assert.equal(message.owner_email, 'owner@example.com');
+  const owner = svc.owner(created.data.id, created.token);
+  assert.equal(owner.ok, true);
+  assert.equal(owner.data.messages.length, 1);
+  assert.equal(owner.data.messages[0].finder_name, 'Ana');
+  assert.equal(svc.update(created.data.id, created.token, { label: 'Maleta negra', kind: 'Maleta', owner_name: '', active: false }).ok, true);
+  assert.equal(svc.public(created.data.id).ok, false);
+  assert.equal(svc.remove(created.data.id, created.token).ok, true);
+  assert.equal(svc.public(created.data.id).ok, false);
+});
+
+test('VuelveQR: token incorrecto no da acceso', () => {
+  const { svc } = service();
+  const created = svc.create({ label: 'Llaves', kind: 'Llaves', owner_email: 'owner@example.com' });
+  assert.equal(svc.owner(created.data.id, 'mal').ok, false);
+  assert.equal(svc.activate('mal').ok, false);
+});

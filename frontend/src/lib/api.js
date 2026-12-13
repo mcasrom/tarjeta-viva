@@ -224,3 +224,39 @@ export async function confirmCardList(token) {
   });
   return payload.data;
 }
+
+export async function createVuelveQR(form) {
+  const payload = await request('/api/vuelveqr', { method: 'POST', body: JSON.stringify(form) });
+  return payload;
+}
+
+export async function activateVuelveQR(token) {
+  const payload = await request('/api/vuelveqr/activate', { method: 'POST', body: JSON.stringify({ token }) });
+  return payload.data;
+}
+
+export async function getVuelveQRPublic(id) {
+  const payload = await request(`/api/vuelveqr/${encodeURIComponent(id)}/public`);
+  return payload.data;
+}
+
+export async function getVuelveQROwner(id, token) {
+  const payload = await request(`/api/vuelveqr/${encodeURIComponent(id)}`, { headers: { 'X-Edit-Token': token } });
+  return payload.data;
+}
+
+export async function updateVuelveQR(id, token, form) {
+  const payload = await request(`/api/vuelveqr/${encodeURIComponent(id)}`, {
+    method: 'PATCH', headers: { 'X-Edit-Token': token }, body: JSON.stringify(form),
+  });
+  return payload.data;
+}
+
+export async function deleteVuelveQR(id, token) {
+  await request(`/api/vuelveqr/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'X-Edit-Token': token } });
+}
+
+export async function sendVuelveQRMessage(id, form) {
+  const payload = await request(`/api/vuelveqr/${encodeURIComponent(id)}/message`, { method: 'POST', body: JSON.stringify(form) });
+  return payload;
+}

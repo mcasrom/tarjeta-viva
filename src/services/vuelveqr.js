@@ -1,0 +1,150 @@
+const crypto = require('node:crypto');
+const { z } = require('zod');
+const { nanoid } = require('nanoid');
+const { tokenHash, newEditToken } = require('./cards');
+
+const itemSchema = z.object({
+  label: z.string().trim().min(2, 'Nombre del objeto demasiado corto').max(120),
+  kind: z.string().trim().min(2).max(80).default('objeto'),
+  owner_name: z.string().trim().max(120).optional().default(''),
+  owner_email: z.string().trim().email('Email no válido').max(160),
+});
+
+const messageSchema = z.object({
+  message: z.string().trim().min(5, 'El mensaje es demasiado corto').max(1000),
+  finder_name: z.string().trim().max(120).optional().default(''),
+  finder_contact: z.string().trim().max(160).optional().default(''),
+});
+
+function hashMatches(hash, token) {
+  if (!hash || !token) return false;
+  const actual = crypto.createHash('sha256').update(String(token)).digest();
+  const expected = Buffer.from(hash, 'hex');
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
+function publicItem(row, baseUrl) {
+  return {
+    id: row.id,
+    label: row.label,
+    kind: row.kind,
+    active: Boolean(row.active),
+    created_at: row.created_at,
+    public_url: `${baseUrl}/v/${row.id}`,
+    qr_url: `${baseUrl}/api/vuelveqr/${row.id}/qr.png`,
+    qr_svg_url: `${baseUrl}/api/vuelveqr/${row.id}/qr.svg`,
+  };
+}
+
+function ownerItem(row, messages, baseUrl) {
+  return {
+    ...publicItem(row, baseUrl),
+    owner_name: row.owner_name,
+    owner_email: row.owner_email,
+    activated_at: row.activated_at,
+    messages: messages.map((message) => ({
+      id: message.id,
+      message: message.message,
+      finder_name: message.finder_name,
+      finder_contact: message.finder_contact,
+      created_at: message.created_at,
+    })),
+  };
+}
+
+function createVuelveQRService(db, baseUrl) {
+  const insert = db.prepare(`INSERT INTO vuelveqr_items
+    (id, label, kind, owner_name, owner_email, access_token_hash, active, created_at, activated_at, updated_at)
+    VALUES (@id, @label, @kind, @owner_name, @owner_email, @access_token_hash, 0, @created_at, NULL, @updated_at)`);
+  const byId = db.prepare('SELECT * FROM vuelveqr_items WHERE id = ?');
+  const byIdActive = db.prepare('SELECT * FROM vuelveqr_items WHERE id = ? AND active = 1');
+  const byToken = db.prepare('SELECT * FROM vuelveqr_items WHERE access_token_hash = ?');
+  const update = db.prepare(`UPDATE vuelveqr_items SET label = @label, kind = @kind,
+    owner_name = @owner_name, active = @active, updated_at = @updated_at WHERE id = @id`);
+  const activate = db.prepare('UPDATE vuelveqr_items SET active = 1, activated_at = ?, updated_at = ? WHERE id = ?');
+  const remove = db.prepare('DELETE FROM vuelveqr_items WHERE id = ?');
+  const insertMessage = db.prepare(`INSERT INTO vuelveqr_messages (item_id, message, finder_name, finder_contact, created_at)
+    VALUES (?, ?, ?, ?, ?)`);
+  const messagesByItem = db.prepare('SELECT * FROM vuelveqr_messages WHERE item_id = ? ORDER BY created_at DESC, id DESC');
+
+  function parseItem(input) {
+    const parsed = itemSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
+    return { ok: true, data: parsed.data };
+  }
+
+  function owner(id, token) {
+    const row = byId.get(id);
+    if (!row || !hashMatches(row.access_token_hash, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
+    return { ok: true, data: ownerItem(row, messagesByItem.all(id), baseUrl) };
+  }
+
+  return {
+    create(input) {
+      const parsed = parseItem(input);
+      if (!parsed.ok) return parsed;
+      const data = parsed.data;
+      const id = nanoid(10);
+      const token = newEditToken();
+      const now = new Date().toISOString();
+      insert.run({
+        id, label: data.label, kind: data.kind, owner_name: data.owner_name,
+        owner_email: data.owner_email.toLowerCase(), access_token_hash: tokenHash(token),
+        created_at: now, updated_at: now,
+      });
+      return {
+        ok: true,
+        data: publicItem(byId.get(id), baseUrl),
+        token,
+        owner_email: data.owner_email,
+        label: data.label,
+        activation_url: `${baseUrl}/vuelveqr/activar#${token}`,
+        edit_url: `${baseUrl}/vuelveqr/${id}#${token}`,
+      };
+    },
+    activate(token) {
+      const row = byToken.get(tokenHash(token));
+      if (!row) return { ok: false, status: 401, error: 'Enlace de activación no válido' };
+      const now = new Date().toISOString();
+      if (!row.active) activate.run(now, now, row.id);
+      return { ok: true, data: { id: row.id, label: row.label, edit_url: `${baseUrl}/vuelveqr/${row.id}#${token}` } };
+    },
+    public(id) {
+      const row = byIdActive.get(id);
+      return row ? { ok: true, data: publicItem(row, baseUrl) } : { ok: false, status: 404, error: 'Identificador no encontrado o desactivado' };
+    },
+    owner,
+    update(id, token, input) {
+      const current = owner(id, token);
+      if (!current.ok) return current;
+      const data = { ...current.data, ...input };
+      const parsed = parseItem(data);
+      if (!parsed.ok) return parsed;
+      update.run({
+        id, label: parsed.data.label, kind: parsed.data.kind,
+        owner_name: parsed.data.owner_name,
+        active: input.active === false ? 0 : 1,
+        updated_at: new Date().toISOString(),
+      });
+      const row = byId.get(id);
+      return { ok: true, data: ownerItem(row, messagesByItem.all(id), baseUrl) };
+    },
+    remove(id, token) {
+      const current = owner(id, token);
+      if (!current.ok) return current;
+      remove.run(id);
+      return { ok: true };
+    },
+    addMessage(id, input) {
+      const row = byIdActive.get(id);
+      if (!row) return { ok: false, status: 404, error: 'Identificador no encontrado o desactivado' };
+      const parsed = messageSchema.safeParse(input);
+      if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Mensaje no válido' };
+      const now = new Date().toISOString();
+      insertMessage.run(id, parsed.data.message, parsed.data.finder_name, parsed.data.finder_contact, now);
+      return { ok: true, owner_email: row.owner_email, label: row.label, item_id: id };
+    },
+  };
+}
+
+module.exports = { createVuelveQRService, publicItem, ownerItem };

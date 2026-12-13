@@ -9,6 +9,11 @@ import EditCard from './pages/EditCard';
 import PrintCard from './pages/PrintCard';
 import Pricing from './pages/Pricing';
 import QRProjects from './pages/QRProjects';
+import VuelveQR from './pages/VuelveQR';
+import VuelveQRActivate from './pages/VuelveQRActivate';
+import VuelveQRManage from './pages/VuelveQRManage';
+import VuelveQRPublic from './pages/VuelveQRPublic';
+import VuelveQRPrint from './pages/VuelveQRPrint';
 import Recover from './pages/Recover';
 import MyCards from './pages/MyCards';
 import MyCardsConfirm from './pages/MyCardsConfirm';
@@ -30,6 +35,11 @@ export function AppRoutes() {
         <Route path="/mis-estadisticas/:id" element={<Stats />} />
         <Route path="/precios" element={<Pricing />} />
         <Route path="/qr" element={<QRProjects />} />
+        <Route path="/vuelveqr" element={<VuelveQR />} />
+        <Route path="/vuelveqr/activar" element={<VuelveQRActivate />} />
+        <Route path="/vuelveqr/:id/imprimir" element={<VuelveQRPrint />} />
+        <Route path="/vuelveqr/:id" element={<VuelveQRManage />} />
+        <Route path="/v/:id" element={<VuelveQRPublic />} />
         <Route path="/ejemplo" element={<ExampleCard />} />
         <Route path="/eventos" element={<CreateEvent />} />
         <Route path="/evento-exito/:id" element={<EventSuccess />} />

@@ -90,3 +90,30 @@ CREATE TABLE IF NOT EXISTS events (
 );
 
 CREATE INDEX IF NOT EXISTS idx_events_dates ON events(starts_at, ends_at);
+
+CREATE TABLE IF NOT EXISTS vuelveqr_items (
+  id TEXT PRIMARY KEY,
+  label TEXT NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'objeto',
+  owner_name TEXT NOT NULL DEFAULT '',
+  owner_email TEXT NOT NULL,
+  access_token_hash TEXT NOT NULL,
+  active INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL,
+  activated_at TEXT,
+  updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_vuelveqr_items_email ON vuelveqr_items(lower(owner_email));
+CREATE INDEX IF NOT EXISTS idx_vuelveqr_items_active ON vuelveqr_items(active);
+
+CREATE TABLE IF NOT EXISTS vuelveqr_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  item_id TEXT NOT NULL REFERENCES vuelveqr_items(id) ON DELETE CASCADE,
+  message TEXT NOT NULL,
+  finder_name TEXT NOT NULL DEFAULT '',
+  finder_contact TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_vuelveqr_messages_item ON vuelveqr_messages(item_id, created_at);

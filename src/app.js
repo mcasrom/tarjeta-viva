@@ -3,6 +3,8 @@ const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
 const { cardsRouter } = require('./routes/cards');
+const { vuelveqrRouter } = require('./routes/vuelveqr');
+const { createVuelveQRService } = require('./services/vuelveqr');
 const { templatesRouter } = require('./routes/templates');
 const { eventsRouter } = require('./routes/events');
 const { createEventsService } = require('./services/events');
@@ -82,7 +84,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     });
   });
   app.get('/sitemap.xml', (req, res) => {
-    const staticUrls = ['/', '/precios', '/qr', '/privacidad', '/terminos'];
+    const staticUrls = ['/', '/precios', '/qr', '/vuelveqr', '/privacidad', '/terminos'];
     const cards = req.app.locals.db.prepare("SELECT id, updated_at FROM cards WHERE published = 1 AND indexable = 1 ORDER BY updated_at DESC LIMIT 5000").all();
     const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const urls = [
@@ -96,6 +98,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   app.use('/api/templates', templatesRouter());
   app.use('/api/events', eventsRouter());
   app.use('/api/cards', cardsRouter());
+  app.use('/api/vuelveqr', vuelveqrRouter());
 
   // Fase 4: OG dinámico para la vista pública.
   const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
@@ -137,6 +140,10 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         title: 'Eventos · Tarjeta Viva',
         description: 'Crea un QR para un seminario, conferencia o evento con fecha de caducidad.',
       },
+      '/vuelveqr': {
+        title: 'VuelveQR · Identifica tus objetos con QR',
+        description: 'Identifica maletas, mochilas, bolsos y llaves con un QR privado. Quien lo encuentre puede avisarte sin ver tus datos.',
+      },
     };
     for (const [route, meta] of Object.entries(legalPages)) {
       app.get(route, (req, res) => {
@@ -152,6 +159,24 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         }));
       });
     }
+  }
+
+  if (fs.existsSync(indexFile)) {
+    app.get('/v/:id', (req, res) => {
+      const svc = createVuelveQRService(req.app.locals.db, req.app.locals.baseUrl);
+      const result = svc.public(req.params.id);
+      const html = fs.readFileSync(indexFile, 'utf8');
+      if (!result.ok) return res.status(404).type('html').send(html);
+      const url = `${req.app.locals.baseUrl}/v/${encodeURIComponent(result.data.id)}`;
+      return res.type('html').send(injectMeta(html, {
+        title: `${result.data.label} · VuelveQR`,
+        description: 'Objeto identificado con VuelveQR. Si lo has encontrado, puedes avisar al propietario sin ver sus datos personales.',
+        url,
+        image: `${req.app.locals.baseUrl}/og-image.png`,
+        robots: 'noindex,nofollow',
+        ogType: 'website',
+      }));
+    });
   }
 
   if (fs.existsSync(indexFile)) {

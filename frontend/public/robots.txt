@@ -6,5 +6,7 @@ Disallow: /mis-estadisticas/
 Disallow: /imprimir/
 Disallow: /recuperar
 Disallow: /mis-tarjetas
+Disallow: /v/
+Disallow: /vuelveqr/
 
 Sitemap: https://tarjetas.pruebapublica.com/sitemap.xml

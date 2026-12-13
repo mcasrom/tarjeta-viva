@@ -52,4 +52,61 @@ async function sendCardListEmail(email, link) {
   return true;
 }
 
-module.exports = { emailConfigured, sendRecoveryEmail, sendCardListEmail };
+function escapeHtml(value) {
+  return String(value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+}
+
+async function sendVuelveQRActivation(email, link, label) {
+  if (!emailConfigured()) return false;
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'tarjeta-viva/0.1',
+    },
+    body: JSON.stringify({
+      from: process.env.VUELVEQR_FROM || process.env.RECOVERY_FROM,
+      to: [email],
+      subject: 'Activa tu identificador VuelveQR',
+      text: `Has creado un identificador VuelveQR para "${label}".\n\nActívalo con este enlace (caduca cuando lo uses):\n${link}\n\nSi no lo has solicitado, ignora este correo.`,
+      html: `<p>Has creado un identificador <strong>VuelveQR</strong> para «${escapeHtml(label)}».</p><p><a href="${link}">Activar mi VuelveQR</a></p><p>Si no lo has solicitado, ignora este correo.</p>`,
+    }),
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Resend ${response.status}: ${body.slice(0, 200)}`);
+  }
+  console.info('vuelveqr activation email accepted by provider');
+  return true;
+}
+
+async function sendVuelveQRMessage(email, label, message, finderName, finderContact) {
+  if (!emailConfigured()) return false;
+  const text = `Alguien ha encontrado un objeto con tu identificador VuelveQR: "${label}".\n\nMensaje:\n${message}\n\nNombre de quien avisa: ${finderName || 'No indicado'}\nContacto: ${finderContact || 'No indicado'}\n\nResponde a este correo solo si quieres contactar con esa persona. No se ha compartido tu dirección con quien encontró el objeto.`;
+  const html = `<p>Alguien ha encontrado un objeto con tu identificador <strong>VuelveQR</strong>: «${escapeHtml(label)}».</p><p><strong>Mensaje:</strong><br>${escapeHtml(message).replaceAll('\n', '<br>')}</p><p><strong>Nombre de quien avisa:</strong> ${escapeHtml(finderName || 'No indicado')}<br><strong>Contacto:</strong> ${escapeHtml(finderContact || 'No indicado')}</p><p>No se ha compartido tu dirección con quien encontró el objeto.</p>`;
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json',
+      'User-Agent': 'tarjeta-viva/0.1',
+    },
+    body: JSON.stringify({
+      from: process.env.VUELVEQR_FROM || process.env.RECOVERY_FROM,
+      to: [email],
+      reply_to: process.env.VUELVEQR_REPLY_TO || undefined,
+      subject: `Aviso VuelveQR: ${label}`,
+      text,
+      html,
+    }),
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Resend ${response.status}: ${body.slice(0, 200)}`);
+  }
+  console.info('vuelveqr message email accepted by provider');
+  return true;
+}
+
+module.exports = { emailConfigured, sendRecoveryEmail, sendCardListEmail, sendVuelveQRActivation, sendVuelveQRMessage };
