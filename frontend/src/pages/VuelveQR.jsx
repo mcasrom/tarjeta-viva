@@ -33,8 +33,13 @@ export default function VuelveQR() {
   return (
     <Layout>
       <section className="mx-auto max-w-xl px-5 py-14 sm:px-8 lg:py-20">
-        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">VuelveQR · Identificación</p>
-        <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em]">Si alguien encuentra tus cosas, puede avisarte.</h1>
+        <div className="flex items-start justify-between gap-5">
+          <div>
+            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">VuelveQR · Identificación</p>
+            <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em]">Si alguien encuentra tus cosas, puede avisarte.</h1>
+          </div>
+          <img src="/vuelveqr-sticker.svg" alt="" aria-hidden="true" className="hidden h-24 w-24 shrink-0 rotate-6 sm:block" width="96" height="96" />
+        </div>
         <p className="mt-5 text-sm leading-7 text-ink/65">Identifica maletas, mochilas, bolsos o llaves con un QR único. Quien lo encuentre podrá avisarte sin ver tu email ni tu teléfono. Sin GPS, sin aplicación y sin cuenta.</p>
 
         {sent ? (

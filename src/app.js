@@ -143,6 +143,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       '/vuelveqr': {
         title: 'VuelveQR · Identifica tus objetos con QR',
         description: 'Identifica maletas, mochilas, bolsos y llaves con un QR privado. Quien lo encuentre puede avisarte sin ver tus datos.',
+        image: '/og-vuelveqr.png',
       },
     };
     for (const [route, meta] of Object.entries(legalPages)) {
@@ -153,7 +154,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         return res.type('html').send(injectMeta(html, {
           ...meta,
           url,
-          image: `${req.app.locals.baseUrl}/og-image.png`,
+          image: `${req.app.locals.baseUrl}${meta.image || '/og-image.png'}`,
           robots: 'index,follow',
           ogType: 'website',
         }));
