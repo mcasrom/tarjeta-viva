@@ -88,7 +88,16 @@ export default function VuelveQR() {
           </div>
         </div>
 
-        <div id="crear" className="mt-12 max-w-xl scroll-mt-24">
+        <div id="crear" className="mt-12 grid scroll-mt-24 gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
+          <figure className="hidden max-w-[420px] lg:block">
+            <picture>
+              <source type="image/avif" srcSet="/vuelveqr-tag-es-480.avif 480w, /vuelveqr-tag-es-720.avif 720w" sizes="(min-width: 1024px) 420px, 0px" />
+              <source type="image/webp" srcSet="/vuelveqr-tag-es-480.webp 480w, /vuelveqr-tag-es-720.webp 720w" sizes="(min-width: 1024px) 420px, 0px" />
+              <img src="/vuelveqr-tag-es-480.jpg" srcSet="/vuelveqr-tag-es-480.jpg 480w, /vuelveqr-tag-es-720.jpg 720w" sizes="(min-width: 1024px) 420px, 0px" alt="Etiqueta ilustrativa de VuelveQR para equipaje, con un QR de ejemplo" width="480" height="640" loading="lazy" decoding="async" className="w-full rounded-2xl border border-ink/10 shadow-[0_18px_45px_rgba(16,42,47,.12)]" />
+            </picture>
+            <figcaption className="mt-3 text-[10px] leading-4 text-ink/45">Ilustración de una etiqueta VuelveQR.</figcaption>
+          </figure>
+          <div className="max-w-xl">
           {sent ? (
             <div className="rounded-2xl border border-moss/30 bg-moss/10 p-5 text-sm leading-7 text-ink/70">
               <p className="font-semibold text-ink">Identificador creado.</p>
@@ -109,6 +118,7 @@ export default function VuelveQR() {
               <p className="text-center text-[10px] leading-4 text-ink/60">El QR no contiene tu email ni tu teléfono. No hay GPS ni seguimiento.</p>
             </form>
           )}
+          </div>
         </div>
 
         <p className="mt-6 text-xs leading-5 text-ink/45">¿Ya tienes un VuelveQR y perdiste el enlace? <Link className="underline underline-offset-4" to="/vuelveqr/recuperar">Recuperar la gestión por email</Link>. Los enlaces nuevos invalidan los anteriores.</p>
