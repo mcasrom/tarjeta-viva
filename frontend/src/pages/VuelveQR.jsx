@@ -5,6 +5,27 @@ import Layout from '../components/Layout';
 
 const kinds = ['Maleta', 'Mochila', 'Bolso', 'Cartera', 'Llaves', 'Equipo', 'Otro'];
 
+const benefits = [
+  'Sin instalar aplicaciones',
+  'Sin publicar tus datos personales',
+  'Identificadores descargables e imprimibles',
+  'Avisos privados por correo electrónico',
+];
+
+const steps = [
+  { number: '01', title: 'Identifica', text: 'Crea el identificador, ponle nombre y asócialo a tu correo.' },
+  { number: '02', title: 'Coloca', text: 'Activa el enlace y descarga el A4 con seis etiquetas para imprimir.' },
+  { number: '03', title: 'Recibe avisos', text: 'Si alguien encuentra el objeto, puede avisarte sin ver tus datos.' },
+];
+
+const faqs = [
+  ['¿Es un localizador GPS?', 'No. VuelveQR no tiene GPS ni transmite la ubicación del objeto. Sirve para que quien lo encuentre pueda avisarte.'],
+  ['¿Qué ve quien encuentra el objeto?', 'Solo el nombre del objeto, su tipo y un formulario para enviarte un aviso. No ve tu email ni tu teléfono.'],
+  ['¿Qué recibo cuando alguien lo encuentra?', 'Un correo con el mensaje y, si la persona quiere, un nombre o un medio de contacto. El aviso también queda en tu enlace de gestión.'],
+  ['¿Puedo imprimir más de una etiqueta?', 'Sí. El imprimible incluye seis etiquetas con el mismo QR para que puedas usar varias en el mismo objeto.'],
+  ['¿Cómo controlo el identificador?', 'Puedes desactivarlo o eliminarlo desde el enlace privado de gestión. Si lo desactivas, el QR deja de mostrar la página pública.'],
+];
+
 export default function VuelveQR() {
   const [form, setForm] = useState({ label: '', kind: 'Maleta', owner_name: '', owner_email: '', consent: false });
   const [error, setError] = useState('');
@@ -32,39 +53,100 @@ export default function VuelveQR() {
 
   return (
     <Layout>
-      <section className="mx-auto max-w-xl px-5 py-14 sm:px-8 lg:py-20">
-        <div className="flex items-start justify-between gap-5">
+      <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 sm:px-8 lg:pt-16">
+        <div className="max-w-3xl">
+          <img src="/vuelveqr-logo.png" alt="VuelveQR" width="900" height="450" className="mb-7 w-60 sm:w-72" />
+          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Dentro de Tarjeta Viva</p>
+          <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em]">Si alguien encuentra tus cosas, puede avisarte.</h1>
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-ink/65">Identifica maletas, mochilas, bolsos y llaves con un QR único. Quien encuentre tus pertenencias podrá enviarte un aviso sin conocer tu teléfono ni tu correo electrónico.</p>
+          <ul className="mt-5 grid gap-2 text-xs text-ink/70 sm:grid-cols-2">
+            {benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-clay" />{benefit}</li>)}
+          </ul>
+          <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3">
+            <a href="#crear" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Crear mi VuelveQR</a>
+            <a href="#como-funciona" className="text-sm font-semibold underline decoration-clay/40 underline-offset-4 hover:text-clay">Ver cómo funciona</a>
+          </div>
+        </div>
+
+        <div id="crear" className="mt-12 max-w-xl scroll-mt-24">
+          {sent ? (
+            <div className="rounded-2xl border border-moss/30 bg-moss/10 p-5 text-sm leading-7 text-ink/70">
+              <p className="font-semibold text-ink">Identificador creado.</p>
+              <p>Te he enviado un enlace para activarlo al email indicado. Hasta que lo actives, el QR no estará operativo.</p>
+              <p className="mt-2">Si no llega en unos minutos, revisa spam o vuelve a crear el identificador.</p>
+              <Link to="/" className="mt-4 inline-block text-xs font-semibold underline underline-offset-4">Volver a Tarjeta Viva</Link>
+            </div>
+          ) : (
+            <form onSubmit={submit} className="space-y-4 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10 sm:p-6">
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-label">Qué quieres identificar *</label><input id="vq-label" required minLength={2} maxLength={120} value={form.label} onChange={(e) => update('label', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Maleta negra de cabina" /></div>
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-kind">Tipo</label><select id="vq-kind" value={form.kind} onChange={(e) => update('kind', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay">{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></div>
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-name">Tu nombre (opcional)</label><input id="vq-name" maxLength={120} value={form.owner_name} onChange={(e) => update('owner_name', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="No se publica" /></div>
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-email">Email para recibir avisos *</label><input id="vq-email" type="email" required maxLength={160} value={form.owner_email} onChange={(e) => update('owner_email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="tu@email.com" /></div>
+              <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Acepto que se guarde este identificador y que los avisos se envíen a mi email. No se publica mi dirección. <Link className="underline underline-offset-4" to="/privacidad">Privacidad</Link>.</span></label>
+              {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
+              <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:opacity-60">{loading ? 'Creando…' : 'Crear mi VuelveQR'}</button>
+              <p className="text-center text-[10px] leading-4 text-ink/60">El QR no contiene tu email ni tu teléfono. No hay GPS ni seguimiento.</p>
+            </form>
+          )}
+        </div>
+
+        <section id="como-funciona" className="mt-16 scroll-mt-24 border-t border-ink/10 pt-10">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Cómo funciona</p>
+          <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Tres pasos. Sin aplicaciones.</h2>
+          <div className="mt-6 grid gap-4 sm:grid-cols-3">
+            {steps.map((step) => (
+              <article key={step.number} className="rounded-2xl border border-ink/10 bg-white/45 p-5">
+                <span className="text-[10px] font-bold tracking-[0.16em] text-clay">{step.number}</span>
+                <h3 className="mt-3 font-display text-2xl leading-none">{step.title}</h3>
+                <p className="mt-2 text-xs leading-6 text-ink/65">{step.text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="lo-que-ve" className="mt-16 grid scroll-mt-24 items-center gap-8 border-t border-ink/10 pt-10 lg:grid-cols-[1fr_320px]">
           <div>
-            <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">VuelveQR · Identificación</p>
-            <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em]">Si alguien encuentra tus cosas, puede avisarte.</h1>
+            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">La otra cara</p>
+            <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Qué ve quien lo encuentra.</h2>
+            <p className="mt-4 max-w-xl text-sm leading-7 text-ink/65">La persona que encuentra el objeto solo necesita escanear el QR. No ve tu identidad, tu email ni tu teléfono. Puede enviarte un aviso privado y, si quiere, dejar un medio de contacto.</p>
+            <p className="mt-4 max-w-xl text-xs leading-6 text-ink/55">La simulación muestra el aspecto del aviso. No es un localizador ni un sistema de seguimiento.</p>
           </div>
-          <img src="/vuelveqr-sticker.svg" alt="" aria-hidden="true" className="hidden h-24 w-24 shrink-0 rotate-6 sm:block" width="96" height="96" />
-        </div>
-        <p className="mt-5 text-sm leading-7 text-ink/65">Identifica maletas, mochilas, bolsos o llaves con un QR único. Quien lo encuentre podrá avisarte sin ver tu email ni tu teléfono. Sin GPS, sin aplicación y sin cuenta.</p>
-
-        {sent ? (
-          <div className="mt-8 rounded-2xl border border-moss/30 bg-moss/10 p-5 text-sm leading-7 text-ink/70">
-            <p className="font-semibold text-ink">Identificador creado.</p>
-            <p>Te he enviado un enlace para activarlo al email indicado. Hasta que lo actives, el QR no estará operativo.</p>
-            <p className="mt-2">Si no llega en unos minutos, revisa spam o vuelve a crear el identificador.</p>
-            <Link to="/" className="mt-4 inline-block text-xs font-semibold underline underline-offset-4">Volver a Tarjeta Viva</Link>
+          <div className="mx-auto w-full max-w-[280px] rounded-[2rem] bg-ink p-2 shadow-[0_20px_50px_rgba(16,42,47,.18)]">
+            <div className="rounded-[1.55rem] bg-paper p-5">
+              <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-clay">Objeto encontrado</p>
+              <h3 className="mt-4 font-display text-2xl leading-none tracking-[-0.02em]">¿Has encontrado este objeto?</h3>
+              <p className="mt-3 text-xs leading-6 text-ink/65">Este objeto tiene propietario. Puedes enviarle un aviso privado sin ver sus datos personales.</p>
+              <div className="mt-4 rounded-xl bg-ink px-3 py-3 text-center text-xs font-bold text-paper">Avisar al propietario</div>
+              <p className="mt-3 text-center text-[9px] leading-4 text-ink/45">No necesitas registrarte.</p>
+            </div>
           </div>
-        ) : (
-          <form onSubmit={submit} className="mt-8 space-y-4 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10 sm:p-6">
-            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-label">Qué quieres identificar *</label><input id="vq-label" required minLength={2} maxLength={120} value={form.label} onChange={(e) => update('label', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Maleta negra de cabina" /></div>
-            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-kind">Tipo</label><select id="vq-kind" value={form.kind} onChange={(e) => update('kind', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay">{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></div>
-            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-name">Tu nombre (opcional)</label><input id="vq-name" maxLength={120} value={form.owner_name} onChange={(e) => update('owner_name', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="No se publica" /></div>
-            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-email">Email para recibir avisos *</label><input id="vq-email" type="email" required maxLength={160} value={form.owner_email} onChange={(e) => update('owner_email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="tu@email.com" /></div>
-            <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Acepto que se guarde este identificador y que los avisos se envíen a mi email. No se publica mi dirección. <Link className="underline underline-offset-4" to="/privacidad">Privacidad</Link>.</span></label>
-            {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
-            <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:opacity-60">{loading ? 'Creando…' : 'Crear mi VuelveQR'}</button>
-            <p className="text-center text-[10px] leading-4 text-ink/60">El QR no contiene tu email ni tu teléfono. No hay GPS ni seguimiento.</p>
-          </form>
-        )}
+        </section>
 
-        <div className="mt-6 rounded-xl border border-ink/10 bg-white/55 p-4 text-xs leading-6 text-ink/65">
-          <p><strong className="text-ink">Cómo funciona:</strong> creas el identificador, activas el enlace por email, imprimes el QR y lo pones en tu objeto. Quien lo encuentre escanea y te envía un aviso privado.</p>
-        </div>
+        <section id="privacidad" className="mt-16 scroll-mt-24 rounded-2xl border border-moss/25 bg-moss/10 p-5 sm:p-6">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-moss">Privacidad</p>
+          <h2 className="mt-2 font-display text-2xl leading-none">Tu privacidad importa.</h2>
+          <div className="mt-4 grid gap-3 text-xs leading-6 text-ink/65 sm:grid-cols-3">
+            <p><strong className="text-ink">No hay GPS.</strong> El QR no transmite la ubicación del objeto.</p>
+            <p><strong className="text-ink">Tu email no se publica.</strong> Solo lo usas para recibir los avisos.</p>
+            <p><strong className="text-ink">Tú decides.</strong> Puedes desactivar o eliminar el identificador cuando quieras.</p>
+          </div>
+        </section>
+
+        <section id="preguntas" className="mt-16 scroll-mt-24 border-t border-ink/10 pt-10">
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Preguntas frecuentes</p>
+          <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Lo que conviene saber.</h2>
+          <div className="mt-6 max-w-3xl divide-y divide-ink/10 border-y border-ink/10">
+            {faqs.map(([question, answer]) => (
+              <details key={question} className="group py-4">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink marker:content-none">
+                  {question}
+                  <span className="text-clay transition group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 max-w-2xl text-xs leading-6 text-ink/65">{answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
       </section>
     </Layout>
   );

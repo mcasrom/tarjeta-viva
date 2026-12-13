@@ -26,11 +26,14 @@ function injectMeta(html, meta) {
     `<meta name="twitter:image" content="${escapeHtml(meta.image)}">`,
     `<link rel="canonical" href="${escapeHtml(meta.url)}">`,
   ].join('\n    ');
+  const jsonLd = meta.jsonLd
+    ? `<script type="application/ld+json">${JSON.stringify(meta.jsonLd).replaceAll('<', '\\u003c')}</script>`
+    : '';
   const clean = html
     .replace(/<meta\s+(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '')
     .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(meta.title)}</title>`);
-  return clean.replace('</head>', `    ${tags}\n  </head>`);
+  return clean.replace('</head>', `    ${tags}${jsonLd ? `\n    ${jsonLd}` : ''}\n  </head>`);
 }
 
 module.exports = { escapeHtml, injectMeta };

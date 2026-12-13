@@ -141,9 +141,23 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         description: 'Crea un QR para un seminario, conferencia o evento con fecha de caducidad.',
       },
       '/vuelveqr': {
-        title: 'VuelveQR · Identifica tus objetos con QR',
-        description: 'Identifica maletas, mochilas, bolsos y llaves con un QR privado. Quien lo encuentre puede avisarte sin ver tus datos.',
+        title: 'VuelveQR: identifica maletas y objetos con un QR privado',
+        description: 'Identifica maletas, mochilas, bolsos y llaves con VuelveQR. Descarga tu etiqueta QR y recibe avisos de quien encuentre tus pertenencias sin publicar tus datos personales.',
         image: '/og-vuelveqr.png',
+        jsonLd: {
+          '@context': 'https://schema.org',
+          '@type': 'WebApplication',
+          name: 'VuelveQR',
+          url: 'https://tarjetas.pruebapublica.com/vuelveqr',
+          description: 'Identificador QR privado para maletas, mochilas, bolsos y llaves. Quien encuentre el objeto puede avisar al propietario sin ver sus datos.',
+          applicationCategory: 'UtilitiesApplication',
+          operatingSystem: 'Web',
+          isPartOf: {
+            '@type': 'WebApplication',
+            name: 'Tarjeta Viva',
+            url: 'https://tarjetas.pruebapublica.com/',
+          },
+        },
       },
     };
     for (const [route, meta] of Object.entries(legalPages)) {
