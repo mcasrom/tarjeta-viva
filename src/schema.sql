@@ -98,6 +98,7 @@ CREATE TABLE IF NOT EXISTS vuelveqr_items (
   kind TEXT NOT NULL DEFAULT 'objeto',
   owner_name TEXT NOT NULL DEFAULT '',
   owner_email TEXT NOT NULL,
+  note TEXT NOT NULL DEFAULT '',
   access_token_hash TEXT NOT NULL,
   active INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL,

@@ -10,6 +10,7 @@ export default function VuelveQRManage() {
   const [item, setItem] = useState(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [form, setForm] = useState({ label: '', kind: '', note: '' });
 
   useEffect(() => {
     const hashToken = tokenFromHash();
@@ -18,12 +19,12 @@ export default function VuelveQRManage() {
     if (!value) { setError('Falta el enlace de gestión. Ábrelo desde el correo de activación.'); return; }
     setToken(value);
     if (hashToken) { try { localStorage.setItem(`vuelveqr-token-${id}`, hashToken); } catch { /* sin almacenamiento */ } }
-    getVuelveQROwner(id, value).then(setItem).catch((err) => setError(err.message));
+    getVuelveQROwner(id, value).then((data) => { setItem(data); setForm({ label: data.label, kind: data.kind, note: data.note || '' }); }).catch((err) => setError(err.message));
   }, [id]);
 
-  async function save(form) {
+  async function save(payload) {
     setSaving(true); setError('');
-    try { setItem(await updateVuelveQR(id, token, form)); }
+    try { const data = await updateVuelveQR(id, token, payload); setItem(data); setForm({ label: data.label, kind: data.kind, note: data.note || '' }); }
     catch (err) { setError(err.message); }
     finally { setSaving(false); }
   }
@@ -36,7 +37,7 @@ export default function VuelveQRManage() {
     } catch (err) { setError(err.message); }
   }
 
-  if (error) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
+  if (error && !item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
   if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
   if (item.deleted) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/65">Identificador eliminado.</p><Link className="mt-5 inline-block text-sm underline" to="/vuelveqr">Crear otro</Link></div></Layout>;
 
@@ -51,12 +52,20 @@ export default function VuelveQRManage() {
             <Link to={`/vuelveqr/${item.id}/imprimir`} className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-clay">Descargar / imprimir</Link>
             <a href={item.public_url} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay">Abrir página pública</a>
           </div>
-          <div className="mt-6 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10">
+          <form onSubmit={(event) => { event.preventDefault(); save({ ...form, owner_name: item.owner_name, active: item.active }); }} className="mt-6 space-y-3 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/55">Datos privados</p>
+            <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="vq-edit-label">Nombre del objeto</label><input id="vq-edit-label" required maxLength={120} value={form.label} onChange={(e) => setForm((current) => ({ ...current, label: e.target.value }))} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
+            <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="vq-edit-kind">Tipo</label><input id="vq-edit-kind" required maxLength={80} value={form.kind} onChange={(e) => setForm((current) => ({ ...current, kind: e.target.value }))} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
+            <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="vq-edit-note">Nota privada</label><input id="vq-edit-note" maxLength={160} value={form.note} onChange={(e) => setForm((current) => ({ ...current, note: e.target.value }))} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Ej. Maleta Australia" /><p className="mt-1 text-[10px] text-ink/45">Solo se ve aquí. No se publica.</p></div>
+            {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
+            <button disabled={saving} className="w-full rounded-lg bg-ink px-4 py-2.5 text-xs font-bold text-paper hover:bg-clay disabled:opacity-60">{saving ? 'Guardando…' : 'Guardar datos'}</button>
+          </form>
+          <div className="mt-5 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10">
             <img src={item.qr_url} alt={`QR de ${item.label}`} className="mx-auto w-56 rounded-xl bg-paper p-3" />
             <p className="mt-3 text-center text-[10px] uppercase tracking-[0.14em] text-ink/45">QR del identificador</p>
           </div>
           <div className="mt-5 flex flex-wrap gap-4 text-xs">
-            <button type="button" onClick={() => save({ label: item.label, kind: item.kind, owner_name: item.owner_name, active: !item.active })} disabled={saving} className="font-semibold underline underline-offset-4">{item.active ? 'Desactivar' : 'Reactivar'}</button>
+            <button type="button" onClick={() => save({ label: item.label, kind: item.kind, owner_name: item.owner_name, note: item.note || '', active: !item.active })} disabled={saving} className="font-semibold underline underline-offset-4">{item.active ? 'Desactivar' : 'Reactivar'}</button>
             <button type="button" onClick={remove} className="text-red-700 underline underline-offset-4">Eliminar</button>
           </div>
         </div>

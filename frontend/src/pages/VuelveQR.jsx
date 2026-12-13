@@ -27,7 +27,7 @@ const faqs = [
 ];
 
 export default function VuelveQR() {
-  const [form, setForm] = useState({ label: '', kind: 'Maleta', owner_name: '', owner_email: '', consent: false });
+  const [form, setForm] = useState({ label: '', kind: 'Maleta', owner_name: '', owner_email: '', note: '', consent: false });
   const [error, setError] = useState('');
   const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -81,6 +81,7 @@ export default function VuelveQR() {
               <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-label">Qué quieres identificar *</label><input id="vq-label" required minLength={2} maxLength={120} value={form.label} onChange={(e) => update('label', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Maleta negra de cabina" /></div>
               <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-kind">Tipo</label><select id="vq-kind" value={form.kind} onChange={(e) => update('kind', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay">{kinds.map((kind) => <option key={kind} value={kind}>{kind}</option>)}</select></div>
               <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-name">Tu nombre (opcional)</label><input id="vq-name" maxLength={120} value={form.owner_name} onChange={(e) => update('owner_name', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="No se publica" /></div>
+              <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-note">Nota privada (opcional)</label><input id="vq-note" maxLength={160} value={form.note} onChange={(e) => update('note', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Ej. Maleta Australia · viaje de diciembre" /><p className="mt-1 text-[10px] leading-4 text-ink/50">Solo la ves tú en la gestión. No se publica.</p></div>
               <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="vq-email">Email para recibir avisos *</label><input id="vq-email" type="email" required maxLength={160} value={form.owner_email} onChange={(e) => update('owner_email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="tu@email.com" /></div>
               <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Acepto que se guarde este identificador y que los avisos se envíen a mi email. No se publica mi dirección. <Link className="underline underline-offset-4" to="/privacidad">Privacidad</Link>.</span></label>
               {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}

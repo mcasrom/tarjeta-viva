@@ -1,5 +1,5 @@
-const CACHE = 'tarjeta-viva-v1';
-const ASSETS = ['/', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/manifest.webmanifest', '/og-image.png'];
+const CACHE = 'tarjeta-viva-v2';
+const ASSETS = ['/', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/manifest.webmanifest', '/og-image.png', '/vuelveqr-logo.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));

@@ -41,6 +41,8 @@ function migrate(db) {
   if (!cardColumns.has('stripe_subscription_id')) db.exec('ALTER TABLE cards ADD COLUMN stripe_subscription_id TEXT');
   if (!cardColumns.has('edit_token_hash')) db.exec('ALTER TABLE cards ADD COLUMN edit_token_hash TEXT');
   if (!cardColumns.has('recovery_hash')) db.exec('ALTER TABLE cards ADD COLUMN recovery_hash TEXT');
+  const vqColumns = new Set(db.prepare('PRAGMA table_info(vuelveqr_items)').all().map((column) => column.name));
+  if (!vqColumns.has('note') && vqColumns.size) db.exec("ALTER TABLE vuelveqr_items ADD COLUMN note TEXT NOT NULL DEFAULT ''");
   const recoveryColumns = new Set(db.prepare('PRAGMA table_info(recovery_requests)').all().map((column) => column.name));
   if (!recoveryColumns.has('purpose')) db.exec("ALTER TABLE recovery_requests ADD COLUMN purpose TEXT NOT NULL DEFAULT 'recover'");
   const templateColumns = new Set(db.prepare('PRAGMA table_info(templates)').all().map((column) => column.name));

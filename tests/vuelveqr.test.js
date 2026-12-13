@@ -10,7 +10,7 @@ function service() {
 
 test('VuelveQR: crear, activar, avisar y desactivar', () => {
   const { svc } = service();
-  const created = svc.create({ label: 'Maleta negra', kind: 'Maleta', owner_email: 'owner@example.com' });
+  const created = svc.create({ label: 'Maleta negra', kind: 'Maleta', owner_email: 'owner@example.com', note: 'Maleta Australia' });
   assert.equal(created.ok, true);
   assert.ok(created.token);
   assert.equal(created.data.active, false);
@@ -21,6 +21,8 @@ test('VuelveQR: crear, activar, avisar y desactivar', () => {
   assert.equal(publicItem.ok, true);
   assert.equal(publicItem.data.owner_email, undefined);
   assert.equal(publicItem.data.label, 'Maleta negra');
+  assert.equal(publicItem.data.note, undefined);
+  assert.equal(svc.owner(created.data.id, created.token).data.note, 'Maleta Australia');
   const message = svc.addMessage(created.data.id, { message: 'La he encontrado en la estación.', finder_name: 'Ana', finder_contact: 'ana@example.com' });
   assert.equal(message.ok, true);
   assert.equal(message.owner_email, 'owner@example.com');

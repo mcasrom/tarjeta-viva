@@ -8,6 +8,7 @@ const itemSchema = z.object({
   kind: z.string().trim().min(2).max(80).default('objeto'),
   owner_name: z.string().trim().max(120).optional().default(''),
   owner_email: z.string().trim().email('Email no válido').max(160),
+  note: z.string().trim().max(160).optional().default(''),
 });
 
 const messageSchema = z.object({
@@ -41,6 +42,7 @@ function ownerItem(row, messages, baseUrl) {
     ...publicItem(row, baseUrl),
     owner_name: row.owner_name,
     owner_email: row.owner_email,
+    note: row.note || '',
     activated_at: row.activated_at,
     messages: messages.map((message) => ({
       id: message.id,
@@ -54,13 +56,13 @@ function ownerItem(row, messages, baseUrl) {
 
 function createVuelveQRService(db, baseUrl) {
   const insert = db.prepare(`INSERT INTO vuelveqr_items
-    (id, label, kind, owner_name, owner_email, access_token_hash, active, created_at, activated_at, updated_at)
-    VALUES (@id, @label, @kind, @owner_name, @owner_email, @access_token_hash, 0, @created_at, NULL, @updated_at)`);
+    (id, label, kind, owner_name, owner_email, note, access_token_hash, active, created_at, activated_at, updated_at)
+    VALUES (@id, @label, @kind, @owner_name, @owner_email, @note, @access_token_hash, 0, @created_at, NULL, @updated_at)`);
   const byId = db.prepare('SELECT * FROM vuelveqr_items WHERE id = ?');
   const byIdActive = db.prepare('SELECT * FROM vuelveqr_items WHERE id = ? AND active = 1');
   const byToken = db.prepare('SELECT * FROM vuelveqr_items WHERE access_token_hash = ?');
   const update = db.prepare(`UPDATE vuelveqr_items SET label = @label, kind = @kind,
-    owner_name = @owner_name, active = @active, updated_at = @updated_at WHERE id = @id`);
+    owner_name = @owner_name, note = @note, active = @active, updated_at = @updated_at WHERE id = @id`);
   const activate = db.prepare('UPDATE vuelveqr_items SET active = 1, activated_at = ?, updated_at = ? WHERE id = ?');
   const remove = db.prepare('DELETE FROM vuelveqr_items WHERE id = ?');
   const insertMessage = db.prepare(`INSERT INTO vuelveqr_messages (item_id, message, finder_name, finder_contact, created_at)
@@ -89,7 +91,7 @@ function createVuelveQRService(db, baseUrl) {
       const now = new Date().toISOString();
       insert.run({
         id, label: data.label, kind: data.kind, owner_name: data.owner_name,
-        owner_email: data.owner_email.toLowerCase(), access_token_hash: tokenHash(token),
+        owner_email: data.owner_email.toLowerCase(), note: data.note, access_token_hash: tokenHash(token),
         created_at: now, updated_at: now,
       });
       return {
@@ -97,6 +99,7 @@ function createVuelveQRService(db, baseUrl) {
         data: publicItem(byId.get(id), baseUrl),
         token,
         owner_email: data.owner_email,
+        note: data.note,
         label: data.label,
         activation_url: `${baseUrl}/vuelveqr/activar#${token}`,
         edit_url: `${baseUrl}/vuelveqr/${id}#${token}`,
@@ -122,7 +125,7 @@ function createVuelveQRService(db, baseUrl) {
       if (!parsed.ok) return parsed;
       update.run({
         id, label: parsed.data.label, kind: parsed.data.kind,
-        owner_name: parsed.data.owner_name,
+        owner_name: parsed.data.owner_name, note: parsed.data.note,
         active: input.active === false ? 0 : 1,
         updated_at: new Date().toISOString(),
       });
