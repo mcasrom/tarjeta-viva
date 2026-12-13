@@ -124,7 +124,7 @@ export default function Success() {
           </div>
           <div className="mt-4 rounded-xl border border-ink/10 bg-white/55 px-4 py-3 text-xs leading-5 text-ink/65">
             <p className="font-semibold text-ink">¿También tienes un negocio?</p>
-            <p className="mt-1">Negocio Visible prepara una ficha con QR, cartel y tus servicios. Hay 5 plazas de lanzamiento sin coste de alta.</p>
+            <p className="mt-1">Negocio Visible prepara una ficha con QR, cartel y tus servicios. Hay 5 fichas de lanzamiento sin coste de alta hasta el 10 de enero.</p>
             <a className="mt-2 inline-block font-semibold underline underline-offset-4 hover:text-clay" href="https://negocio.pruebapublica.com/alta/?utm_source=tarjeta-viva&amp;utm_medium=success&amp;utm_campaign=negocio-lanzamiento-2026">Ver Negocio Visible ↗</a>
           </div>
           {card.is_premium ? <p className="mt-4 rounded-xl bg-moss/10 px-4 py-3 text-xs font-semibold text-ink/70">Pro activo: plantilla premium y sin marca.</p> : billing && (

@@ -150,7 +150,7 @@ export default function CreateCard() {
           <article className="rounded-2xl border border-ink/10 bg-white/55 p-5 sm:p-6">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Del móvil al negocio</p>
             <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">¿También necesitas una ficha para tu negocio?</h2>
-            <p className="mt-2 text-xs leading-5 text-ink/65">Negocio Visible prepara la ficha, el QR y el cartel. Hay 5 plazas de lanzamiento sin coste de alta; después, plan o despublicar.</p>
+            <p className="mt-2 text-xs leading-5 text-ink/65">Negocio Visible prepara la ficha, el QR y el cartel. Hay 5 fichas de lanzamiento sin coste de alta hasta el 10 de enero; después, plan o despublicar.</p>
             <a className="mt-4 inline-block text-xs font-bold underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://negocio.pruebapublica.com/alta/?utm_source=tarjeta-viva&amp;utm_medium=cross-sell&amp;utm_campaign=negocio-lanzamiento-2026">Ver Negocio Visible ↗</a>
           </article>
           <article className="rounded-2xl border border-ink/10 bg-white/55 p-5 sm:p-6">
