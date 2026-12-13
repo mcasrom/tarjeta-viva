@@ -30,6 +30,7 @@ function injectMeta(html, meta) {
     ? `<script type="application/ld+json">${JSON.stringify(meta.jsonLd).replaceAll('<', '\\u003c')}</script>`
     : '';
   const clean = html
+    .replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, meta.jsonLd ? '' : '$&')
     .replace(/<meta\s+(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '')
     .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')
     .replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(meta.title)}</title>`);
