@@ -138,7 +138,7 @@ export default function VuelveQR() {
           <div className="mt-6 max-w-3xl divide-y divide-ink/10 border-y border-ink/10">
             {faqs.map(([question, answer]) => (
               <details key={question} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink marker:content-none">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
                   {question}
                   <span className="text-clay transition group-open:rotate-45">+</span>
                 </summary>
