@@ -39,9 +39,9 @@ async function sendCardListEmail(email, link) {
     body: JSON.stringify({
       from: process.env.RECOVERY_FROM,
       to: [email],
-      subject: 'Tus Tarjetas Vivas',
-      text: `Has solicitado ver las Tarjetas Vivas asociadas a este email.\n\nAbre este enlace (caduca en 30 minutos y solo se puede usar una vez):\n${link}\n\nSi no lo has solicitado, ignora este correo. Tus tarjetas siguen funcionando.`,
-      html: `<p>Has solicitado ver las <strong>Tarjetas Vivas</strong> asociadas a este email.</p><p><a href="${link}">Ver mis tarjetas</a></p><p>Caduca en 30 minutos y solo se puede usar una vez.</p><p>Si no lo has solicitado, ignora este correo. Tus tarjetas siguen funcionando.</p>`,
+      subject: 'Tus tarjetas y VuelveQR',
+      text: `Has solicitado ver las Tarjetas Vivas y los VuelveQR asociados a este email.\n\nAbre este enlace (caduca en 30 minutos y solo se puede usar una vez):\n${link}\n\nSi no lo has solicitado, ignora este correo. Tus tarjetas y VuelveQR siguen funcionando.`,
+      html: `<p>Has solicitado ver las <strong>Tarjetas Vivas y los VuelveQR</strong> asociados a este email.</p><p><a href="${link}">Ver mis tarjetas y QR</a></p><p>Caduca en 30 minutos y solo se puede usar una vez.</p><p>Si no lo has solicitado, ignora este correo. Tus tarjetas y VuelveQR siguen funcionando.</p>`,
     }),
   });
   if (!response.ok) {

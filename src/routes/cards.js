@@ -128,7 +128,7 @@ function cardsRouter() {
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
     const result = service.confirmList(String(req.body?.token || ''));
     if (!result.ok) return res.status(result.status || 401).json({ error: result.error });
-    return res.json({ data: { cards: result.cards } });
+    return res.json({ data: { cards: result.cards, vuelveqr: result.vuelveqr || [], manage_token: result.manage_token || '' } });
   });
 
   router.post('/recover/request', recoveryLimiter, async (req, res) => {

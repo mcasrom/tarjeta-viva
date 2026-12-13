@@ -218,6 +218,38 @@ export async function requestCardList(email) {
   return payload;
 }
 
+export async function getMine(manageToken) {
+  const payload = await request('/api/mine', { headers: { 'X-Manage-Token': manageToken } });
+  return payload.data;
+}
+
+export async function deleteMine(manageToken, { cards = [], vuelveqr = [] }) {
+  const payload = await request('/api/mine/delete', {
+    method: 'POST',
+    headers: { 'X-Manage-Token': manageToken },
+    body: JSON.stringify({ cards, vuelveqr }),
+  });
+  return payload.data;
+}
+
+export async function updateMineNote(manageToken, { type, id, note }) {
+  const payload = await request('/api/mine/note', {
+    method: 'PATCH',
+    headers: { 'X-Manage-Token': manageToken },
+    body: JSON.stringify({ type, id, note }),
+  });
+  return payload.data;
+}
+
+export async function setMineActive(manageToken, id, active) {
+  const payload = await request('/api/mine/active', {
+    method: 'PATCH',
+    headers: { 'X-Manage-Token': manageToken },
+    body: JSON.stringify({ id, active }),
+  });
+  return payload.data;
+}
+
 export async function confirmCardList(token) {
   const payload = await request('/api/cards/mine/confirm', {
     method: 'POST',

@@ -3,6 +3,7 @@ const path = require('node:path');
 const express = require('express');
 const helmet = require('helmet');
 const { cardsRouter } = require('./routes/cards');
+const { mineRouter } = require('./routes/mine');
 const { vuelveqrRouter } = require('./routes/vuelveqr');
 const { createVuelveQRService } = require('./services/vuelveqr');
 const { templatesRouter } = require('./routes/templates');
@@ -59,7 +60,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   app.get('/health', (req, res) => {
     let db = 'ok';
     try { req.app.locals.db.prepare('SELECT 1').get(); } catch { db = 'error'; }
-    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.2.3', db, uptime_s: Math.round(process.uptime()) });
+    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.2.4', db, uptime_s: Math.round(process.uptime()) });
   });
 
   app.get('/metrics', (req, res) => {
@@ -73,7 +74,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     res.json({
       ok: db === 'ok',
       service: 'tarjeta-viva',
-      version: '0.2.3',
+      version: '0.2.4',
       db,
       cards,
       uptime_s: Math.round(process.uptime()),
@@ -98,6 +99,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   app.use('/api/templates', templatesRouter());
   app.use('/api/events', eventsRouter());
   app.use('/api/cards', cardsRouter());
+  app.use('/api/mine', mineRouter());
   app.use('/api/vuelveqr', vuelveqrRouter());
 
   // Fase 4: OG dinámico para la vista pública.

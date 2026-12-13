@@ -130,3 +130,12 @@ CREATE TABLE IF NOT EXISTS vuelveqr_plus_waitlist (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_vuelveqr_waitlist_interest ON vuelveqr_plus_waitlist(interest);
+
+
+CREATE TABLE IF NOT EXISTS manage_sessions (
+  token_hash TEXT PRIMARY KEY,
+  email TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_manage_sessions_expiry ON manage_sessions(expires_at);

@@ -384,3 +384,40 @@ test('crea evento, genera QR y respeta edición privada y caducidad', async () =
   const bad = await request(a).patch(`/api/events/${event.id}`).set('X-Edit-Token', 'mal').send({ name: 'No', starts_at: '2027-01-10T09:00:00.000Z', ends_at: '2027-01-10T10:00:00.000Z' });
   assert.equal(bad.status, 401);
 });
+
+test('panel Mis tarjetas: nota, estado y borrado con sesión', async () => {
+  const { db, app: a } = app();
+  const base = 'https://tarjetas.example.test';
+  const cardsService = require('../src/services/cards').createCardsService(db, base);
+  const card = cardsService.create({ name: 'Panel Tarjeta', email: 'panel@example.com', note: 'nota inicial' });
+  assert.equal(card.ok, true);
+  const { createVuelveQRService } = require('../src/services/vuelveqr');
+  const vqService = createVuelveQRService(db, base);
+  const vq = vqService.create({ label: 'Panel Maleta', kind: 'Maleta', owner_email: 'panel@example.com', note: 'nota VQ' });
+  vqService.activate(vq.token);
+  const listRequest = cardsService.requestList('panel@example.com');
+  const confirmed = cardsService.confirmList(listRequest.token);
+  assert.ok(confirmed.manage_token);
+  const token = confirmed.manage_token;
+
+  const mine = await request(a).get('/api/mine').set('X-Manage-Token', token);
+  assert.equal(mine.status, 200);
+  assert.equal(mine.body.data.cards.length, 1);
+  assert.equal(mine.body.data.vuelveqr.length, 1);
+  assert.equal(mine.body.data.vuelveqr[0].active, true);
+
+  const note = await request(a).patch('/api/mine/note').set('X-Manage-Token', token).send({ type: 'card', id: card.data.id, note: 'nota cambiada' });
+  assert.equal(note.status, 200);
+  assert.equal((await request(a).get(`/api/cards/${card.data.id}`)).body.data.note, undefined);
+
+  const inactive = await request(a).patch('/api/mine/active').set('X-Manage-Token', token).send({ id: vq.data.id, active: false });
+  assert.equal(inactive.status, 200);
+  assert.equal(vqService.public(vq.data.id).ok, false);
+
+  const removed = await request(a).post('/api/mine/delete').set('X-Manage-Token', token).send({ cards: [card.data.id], vuelveqr: [vq.data.id] });
+  assert.equal(removed.status, 200);
+  assert.equal(removed.body.data.cards, 1);
+  assert.equal(removed.body.data.vuelveqr, 1);
+  assert.equal((await request(a).get(`/api/cards/${card.data.id}`)).status, 404);
+  assert.equal(vqService.public(vq.data.id).ok, false);
+});

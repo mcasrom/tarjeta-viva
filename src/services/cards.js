@@ -1,6 +1,7 @@
 const crypto = require('node:crypto');
 const { nanoid } = require('nanoid');
 const { normalizeCard } = require('../lib/validate');
+const { createManageSession } = require('../lib/manage');
 
 const CLICK_CHANNELS = new Set([
   'email', 'phone', 'whatsapp', 'website',
@@ -87,6 +88,7 @@ function createCardsService(db, baseUrl) {
   const findListRequest = db.prepare("SELECT * FROM recovery_requests WHERE token_hash = ? AND used_at IS NULL AND expires_at > ? AND purpose = 'list'");
   const useRecoveryRequest = db.prepare('UPDATE recovery_requests SET used_at = ? WHERE id = ? AND used_at IS NULL');
   const cardsByEmail = db.prepare('SELECT id, name, public_url, note, created_at FROM cards WHERE published = 1 AND lower(email) = lower(?) ORDER BY created_at DESC');
+  const vuelveqrByEmail = db.prepare('SELECT id, label, kind, note, active, created_at FROM vuelveqr_items WHERE lower(owner_email) = lower(?) ORDER BY created_at DESC');
   const setPhoto = db.prepare("UPDATE cards SET photo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
   const setLogo = db.prepare("UPDATE cards SET logo_url = ?, updated_at = ? WHERE id = ? AND published = 1");
 
@@ -192,7 +194,17 @@ function createCardsService(db, baseUrl) {
         qr_svg_url: `${baseUrl}/api/cards/${card.id}/qr.svg`,
         created_at: card.created_at,
       }));
-      return { ok: true, cards };
+      const vuelveqr = vuelveqrByEmail.all(request.email).map((item) => ({
+        id: item.id,
+        label: item.label,
+        kind: item.kind,
+        note: item.note || '',
+        active: Boolean(item.active),
+        public_url: `${baseUrl}/v/${item.id}`,
+        created_at: item.created_at,
+      }));
+      const manage_token = createManageSession(db, request.email);
+      return { ok: true, cards, vuelveqr, manage_token };
     },
     confirmRecovery(token) {
       const now = new Date().toISOString();
