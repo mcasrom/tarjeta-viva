@@ -25,11 +25,13 @@ function injectMeta(html, meta) {
     `<meta name="twitter:description" content="${escapeHtml(meta.description)}">`,
     `<meta name="twitter:image" content="${escapeHtml(meta.image)}">`,
     `<link rel="canonical" href="${escapeHtml(meta.url)}">`,
+    ...(meta.alternates || []).map((a) => `<link rel="alternate" hreflang="${escapeHtml(a.hreflang)}" href="${escapeHtml(a.href)}">`),
   ].join('\n    ');
   const jsonLd = meta.jsonLd
     ? `<script type="application/ld+json">${JSON.stringify(meta.jsonLd).replaceAll('<', '\\u003c')}</script>`
     : '';
-  const clean = html
+  const withLang = meta.lang ? html.replace(/<html\s+lang="[^"]*"/i, `<html lang="${escapeHtml(meta.lang)}"`) : html;
+  const clean = withLang
     .replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, meta.jsonLd ? '' : '$&')
     .replace(/<meta\s+(?:name|property)="(?:description|robots|og:[^"]+|twitter:[^"]+)"[^>]*>\s*/gi, '')
     .replace(/<link\s+rel="canonical"[^>]*>\s*/gi, '')

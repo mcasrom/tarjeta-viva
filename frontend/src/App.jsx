@@ -4,12 +4,14 @@ import Success from './pages/Success';
 import PublicCard from './pages/PublicCard';
 import Stats from './pages/Stats';
 import Privacy from './pages/Privacy';
+import PrivacyEn from './pages/PrivacyEn';
 import Terms from './pages/Terms';
 import EditCard from './pages/EditCard';
 import PrintCard from './pages/PrintCard';
 import Pricing from './pages/Pricing';
 import QRProjects from './pages/QRProjects';
 import VuelveQR from './pages/VuelveQR';
+import VuelveQREn from './pages/VuelveQREn';
 import VuelveQRActivate from './pages/VuelveQRActivate';
 import VuelveQRRecover from './pages/VuelveQRRecover';
 import VuelveQRManage from './pages/VuelveQRManage';
@@ -37,6 +39,7 @@ export function AppRoutes() {
         <Route path="/precios" element={<Pricing />} />
         <Route path="/qr" element={<QRProjects />} />
         <Route path="/vuelveqr" element={<VuelveQR />} />
+        <Route path="/en/vuelveqr" element={<VuelveQREn />} />
         <Route path="/vuelveqr/activar" element={<VuelveQRActivate />} />
         <Route path="/vuelveqr/recuperar" element={<VuelveQRRecover />} />
         <Route path="/vuelveqr/:id/imprimir" element={<VuelveQRPrint />} />
@@ -52,6 +55,7 @@ export function AppRoutes() {
         <Route path="/recuperar" element={<Recover />} />
         <Route path="/recuperar/confirmar" element={<ConfirmRecovery />} />
         <Route path="/privacidad" element={<Privacy />} />
+        <Route path="/en/privacidad" element={<PrivacyEn />} />
         <Route path="/terminos" element={<Terms />} />
         <Route path="*" element={<CreateCard />} />
     </Routes>

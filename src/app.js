@@ -60,7 +60,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   app.get('/health', (req, res) => {
     let db = 'ok';
     try { req.app.locals.db.prepare('SELECT 1').get(); } catch { db = 'error'; }
-    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.2.6', db, uptime_s: Math.round(process.uptime()) });
+    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.2.7', db, uptime_s: Math.round(process.uptime()) });
   });
 
   app.get('/metrics', (req, res) => {
@@ -74,7 +74,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     res.json({
       ok: db === 'ok',
       service: 'tarjeta-viva',
-      version: '0.2.6',
+      version: '0.2.7',
       db,
       cards,
       uptime_s: Math.round(process.uptime()),
@@ -85,7 +85,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     });
   });
   app.get('/sitemap.xml', (req, res) => {
-    const staticUrls = ['/', '/precios', '/qr', '/vuelveqr', '/privacidad', '/terminos'];
+    const staticUrls = ['/', '/precios', '/qr', '/vuelveqr', '/en/vuelveqr', '/privacidad', '/en/privacidad', '/terminos'];
     const cards = req.app.locals.db.prepare("SELECT id, updated_at FROM cards WHERE published = 1 AND indexable = 1 ORDER BY updated_at DESC LIMIT 5000").all();
     const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const urls = [
@@ -125,6 +125,21 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       '/privacidad': {
         title: 'Privacidad · Tarjeta Viva',
         description: 'Cómo trata Tarjeta Viva los datos de las tarjetas y de las visitas.',
+        alternates: [
+          { hreflang: 'en', href: 'https://tarjetas.pruebapublica.com/en/privacidad' },
+          { hreflang: 'x-default', href: 'https://tarjetas.pruebapublica.com/privacidad' },
+        ],
+      },
+      '/en/privacidad': {
+        lang: 'en',
+        title: 'Privacy · Tarjeta Viva',
+        description: 'How Tarjeta Viva processes card, VuelveQR and visitor data.',
+        image: '/og-image.png',
+        alternates: [
+          { hreflang: 'es', href: 'https://tarjetas.pruebapublica.com/privacidad' },
+          { hreflang: 'en', href: 'https://tarjetas.pruebapublica.com/en/privacidad' },
+          { hreflang: 'x-default', href: 'https://tarjetas.pruebapublica.com/privacidad' },
+        ],
       },
       '/terminos': {
         title: 'Términos de uso · Tarjeta Viva',
@@ -147,10 +162,25 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         description: 'Solicita por email un enlace nuevo para gestionar tus identificadores VuelveQR.',
         robots: 'noindex,follow',
       },
+      '/en/vuelveqr': {
+        lang: 'en',
+        title: 'VuelveQR: identify luggage and belongings with a private QR',
+        description: 'Identify luggage, backpacks, bags and keys with a private QR. The finder can notify the owner without seeing their personal data.',
+        image: '/og-vuelveqr-en.png',
+        alternates: [
+          { hreflang: 'es', href: 'https://tarjetas.pruebapublica.com/vuelveqr' },
+          { hreflang: 'en', href: 'https://tarjetas.pruebapublica.com/en/vuelveqr' },
+          { hreflang: 'x-default', href: 'https://tarjetas.pruebapublica.com/vuelveqr' },
+        ],
+      },
       '/vuelveqr': {
         title: 'VuelveQR: identifica maletas y objetos con un QR privado',
         description: 'Identifica maletas, mochilas, bolsos y llaves con VuelveQR. Descarga tu etiqueta QR y recibe avisos de quien encuentre tus pertenencias sin publicar tus datos personales.',
         image: '/og-vuelveqr.png',
+        alternates: [
+          { hreflang: 'en', href: 'https://tarjetas.pruebapublica.com/en/vuelveqr' },
+          { hreflang: 'x-default', href: 'https://tarjetas.pruebapublica.com/vuelveqr' },
+        ],
         jsonLd: {
           '@context': 'https://schema.org',
           '@type': 'WebApplication',

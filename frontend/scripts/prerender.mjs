@@ -14,6 +14,8 @@ const routes = [
   { path: '/ejemplo', file: 'ejemplo.html', title: 'Ejemplo de tarjeta · Tarjeta Viva', description: 'Mira cómo se ve una Tarjeta Viva con identidad, servicios y botones de contacto.', canonical: `${site}/ejemplo` },
   { path: '/eventos', file: 'eventos.html', title: 'Eventos y QR · Tarjeta Viva', description: 'Crea una página de evento con QR y fecha de caducidad. Sin entradas ni control de acceso.', canonical: `${site}/eventos` },
   { path: '/vuelveqr', file: 'vuelveqr.html', title: 'VuelveQR: identifica maletas y objetos con un QR privado', description: 'Identifica maletas, mochilas, bolsos y llaves con VuelveQR. Descarga tu etiqueta QR y recibe avisos sin publicar tus datos personales.', canonical: `${site}/vuelveqr` },
+  { path: '/en/vuelveqr', file: 'en/vuelveqr.html', title: 'VuelveQR: identify luggage and belongings with a private QR', description: 'Identify luggage, backpacks, bags and keys with a private QR. The finder can notify the owner without seeing their personal data.', canonical: `${site}/en/vuelveqr` },
+  { path: '/en/privacidad', file: 'en/privacidad.html', title: 'Privacy · Tarjeta Viva', description: 'How Tarjeta Viva processes card, VuelveQR and visitor data.', canonical: `${site}/en/privacidad` },
 ];
 
 function withMeta(html, route) {
@@ -29,6 +31,7 @@ function withMeta(html, route) {
 }
 
 for (const route of routes) {
+  fs.mkdirSync(path.dirname(path.join(dist, route.file)), { recursive: true });
   const body = render(route.path);
   const html = withMeta(base, route).replace('<div id="root"></div>', `<div id="root">${body}</div>`);
   fs.writeFileSync(path.join(dist, route.file), html);

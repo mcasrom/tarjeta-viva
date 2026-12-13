@@ -75,7 +75,7 @@ export default function VuelveQR() {
     <Layout>
       <section className="mx-auto max-w-6xl px-5 pb-16 pt-12 sm:px-8 lg:pt-16">
         <div className="max-w-3xl">
-          <img src="/vuelveqr-logo.png" alt="VuelveQR" width="900" height="450" className="mb-7 w-60 sm:w-72" />
+          <div className="mb-7 flex flex-wrap items-start justify-between gap-4"><img src="/vuelveqr-logo.png" alt="VuelveQR" width="900" height="450" className="w-60 sm:w-72" /><Link to="/en/vuelveqr" className="rounded-full border border-ink/15 bg-white/55 px-3 py-1.5 text-[10px] font-bold text-ink/60 hover:border-clay">English</Link></div>
           <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Dentro de Tarjeta Viva</p>
           <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em]">Si alguien encuentra tus cosas, puede avisarte.</h1>
           <p className="mt-5 max-w-2xl text-sm leading-7 text-ink/65">Identifica maletas, mochilas, bolsos y llaves con un QR único. Quien encuentre tus pertenencias podrá enviarte un aviso sin conocer tu teléfono ni tu correo electrónico.</p>
