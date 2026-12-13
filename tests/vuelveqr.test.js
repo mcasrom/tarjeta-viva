@@ -17,7 +17,10 @@ test('VuelveQR: crear, activar, avisar y desactivar', () => {
   assert.equal(svc.public(created.data.id).ok, false);
   const activated = svc.activate(created.token);
   assert.equal(activated.ok, true);
-  assert.equal(svc.public(created.data.id).ok, true);
+  const publicItem = svc.public(created.data.id);
+  assert.equal(publicItem.ok, true);
+  assert.equal(publicItem.data.owner_email, undefined);
+  assert.equal(publicItem.data.label, 'Maleta negra');
   const message = svc.addMessage(created.data.id, { message: 'La he encontrado en la estación.', finder_name: 'Ana', finder_contact: 'ana@example.com' });
   assert.equal(message.ok, true);
   assert.equal(message.owner_email, 'owner@example.com');

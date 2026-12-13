@@ -145,7 +145,7 @@ export default function CreateCard() {
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-5 pb-12 sm:px-8">
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-3">
           <article className="rounded-2xl border border-ink/10 bg-white/55 p-5 sm:p-6">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Del móvil al negocio</p>
             <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">¿También necesitas una ficha para tu negocio?</h2>
@@ -155,8 +155,14 @@ export default function CreateCard() {
           <article className="rounded-2xl border border-ink/10 bg-white/55 p-5 sm:p-6">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Dominio y confianza</p>
             <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">¿Quieres revisar tu dominio?</h2>
-            <p className="mt-2 text-xs leading-5 text-ink/65">Protección Digital está en lista de espera. El análisis automático todavía no está activo; te aviso cuando abra la beta.</p>
-            <a className="mt-4 inline-block text-xs font-bold underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/proteccion-digital.html?utm_source=tarjeta-viva&amp;utm_medium=cross-sell&amp;utm_campaign=proteccion-waitlist-2026">Apuntarme a la lista ↗</a>
+            <p className="mt-2 text-xs leading-5 text-ink/65">Revisa gratis HTTPS, certificado, cabeceras, DNS y correo. La revisión externa ya está disponible; la vigilancia se contrata aparte.</p>
+            <a className="mt-4 inline-block text-xs font-bold underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/proteccion-digital.html?utm_source=tarjeta-viva&amp;utm_medium=cross-sell&amp;utm_campaign=proteccion-check-2026#comprobar">Comprobar mi web ↗</a>
+          </article>
+          <article className="rounded-2xl border border-clay/20 bg-amber-50/60 p-5 sm:p-6">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Objetos perdidos</p>
+            <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">Si pierdes algo, que pueda volver.</h2>
+            <p className="mt-2 text-xs leading-5 text-ink/65">VuelveQR identifica maletas, mochilas o llaves con un QR privado. Quien lo encuentre puede avisarte sin ver tu email ni tu teléfono.</p>
+            <Link to="/vuelveqr" className="mt-4 inline-block text-xs font-bold underline decoration-clay/40 underline-offset-4 hover:text-clay">Crear un VuelveQR ↗</Link>
           </article>
         </div>
       </section>
