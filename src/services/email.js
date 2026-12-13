@@ -81,6 +81,10 @@ async function sendVuelveQRActivation(email, link, label) {
   return true;
 }
 
+function subjectSafe(value) {
+  return String(value || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+}
+
 async function sendVuelveQRMessage(email, label, message, finderName, finderContact) {
   if (!emailConfigured()) return false;
   const text = `Alguien ha encontrado un objeto con tu identificador VuelveQR: "${label}".\n\nMensaje:\n${message}\n\nNombre de quien avisa: ${finderName || 'No indicado'}\nContacto: ${finderContact || 'No indicado'}\n\nResponde a este correo solo si quieres contactar con esa persona. No se ha compartido tu dirección con quien encontró el objeto.`;
@@ -96,7 +100,7 @@ async function sendVuelveQRMessage(email, label, message, finderName, finderCont
       from: process.env.VUELVEQR_FROM || process.env.RECOVERY_FROM,
       to: [email],
       reply_to: process.env.VUELVEQR_REPLY_TO || undefined,
-      subject: `Aviso VuelveQR: ${label}`,
+      subject: `Aviso VuelveQR: ${subjectSafe(label)}`,
       text,
       html,
     }),
