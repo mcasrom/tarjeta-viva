@@ -125,6 +125,7 @@ export default function MyCardsConfirm() {
         <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Acceso privado</p>
         <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em]">Tus tarjetas y QR.</h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-ink/65">Aquí están las Tarjetas Viva y los VuelveQR creados con tu email. Puedes poner una nota privada, desactivar un VuelveQR o eliminar lo que ya no uses.</p>
+        <p className="mt-2 text-xs leading-5 text-ink/50">Mismo panel, distintos identificadores: cada uno conserva su QR, su página y sus acciones de gestión.</p>
 
         <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-ink/10 bg-white/55 p-4 sm:flex-row sm:items-center">
           <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Buscar por nombre o nota…" />

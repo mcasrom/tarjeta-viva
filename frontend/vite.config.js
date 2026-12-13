@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   define: {
     __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
-    __APP_VERSION__: JSON.stringify(process.env.npm_package_version || '0.2.8'),
+    __APP_VERSION__: JSON.stringify(process.env.npm_package_version || '0.2.9'),
   },
   server: {
     port: 5173,

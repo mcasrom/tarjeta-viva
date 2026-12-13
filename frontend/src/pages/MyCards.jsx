@@ -31,6 +31,7 @@ export default function MyCards() {
         <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Acceso privado</p>
         <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em]">Mis tarjetas y QR.</h1>
         <p className="mt-5 text-sm leading-7 text-ink/65">Introduce el email con el que creaste tus tarjetas y VuelveQR. Te envío un enlace de un solo uso para verlos, poner una nota privada, desactivar identificadores o eliminar lo que ya no uses. No cambia el enlace de edición ni el código de recuperación.</p>
+        <p className="mt-3 rounded-xl border border-ink/10 bg-white/55 px-4 py-3 text-xs leading-5 text-ink/60">Mismo email y mismo panel, pero identificadores distintos: cada Tarjeta Viva y cada VuelveQR tiene su propio QR y su propia página.</p>
 
         {emailRecovery ? (
           <form onSubmit={submit} className="mt-8 space-y-4 rounded-2xl border border-clay/30 bg-amber-50/60 p-5 sm:p-6">

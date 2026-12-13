@@ -10,6 +10,7 @@ const faqs = [
   ['What does the owner receive?', 'An email with the message and a copy in the private management page. If the finder leaves a contact, the owner can reply directly.'],
   ['Can I print several labels?', 'Yes. The printable includes six labels with the same QR for the same item, plus sticker and inner-card formats.'],
   ['What happens if I disable or delete it?', 'All printed labels stop opening the public page. Deleting is permanent. You can also renew the QR to invalidate every previous label.'],
+  ['Is VuelveQR another Tarjeta Viva?', 'No. It shares email access and the management panel, but it is a separate identifier with its own QR, labels and public page.'],
 ];
 function enError(message) {
   if (/demasiados/i.test(message)) return 'Too many requests. Please try again later.';

@@ -27,6 +27,7 @@ const faqs = [
   ['¿Puedo anular una etiqueta concreta?', 'No por separado: todas las etiquetas de un VuelveQR comparten el mismo QR. Para invalidarlas todas, renueva el QR y reimprime las nuevas.'],
   ['¿Qué pasa si renuevo el QR?', 'El QR anterior deja de funcionar en todas las etiquetas impresas. Los avisos recibidos se conservan, pero hay que imprimir etiquetas nuevas.'],
   ['¿Cómo recupero la gestión?', 'En /vuelveqr/recuperar puedes pedir por email enlaces nuevos. Los enlaces de gestión anteriores dejan de funcionar.'],
+  ['¿VuelveQR es otra Tarjeta Viva?', 'No. Comparte el acceso y la gestión por email, pero es un identificador independiente con su propio QR, etiquetas y página pública.'],
 ];
 
 export default function VuelveQR() {
