@@ -23,7 +23,10 @@ const faqs = [
   ['¿Qué ve quien encuentra el objeto?', 'Solo el nombre del objeto, su tipo y un formulario para enviarte un aviso. No ve tu email ni tu teléfono.'],
   ['¿Qué recibo cuando alguien lo encuentra?', 'Un correo con el mensaje y, si la persona quiere, un nombre o un medio de contacto. El aviso también queda en tu enlace de gestión.'],
   ['¿Puedo imprimir más de una etiqueta?', 'Sí. El imprimible incluye seis etiquetas con el mismo QR para que puedas usar varias en el mismo objeto.'],
-  ['¿Cómo controlo el identificador?', 'Puedes desactivarlo o eliminarlo desde el enlace privado de gestión. Si lo desactivas, el QR deja de mostrar la página pública.'],
+  ['¿Cómo controlo el identificador?', 'Desde el enlace privado de gestión puedes editar el nombre y la nota, desactivarlo, reactivarlo o eliminarlo. Si lo desactivas, el QR deja de mostrar la página pública.'],
+  ['¿Puedo anular una etiqueta concreta?', 'No por separado: todas las etiquetas de un VuelveQR comparten el mismo QR. Para invalidarlas todas, renueva el QR y reimprime las nuevas.'],
+  ['¿Qué pasa si renuevo el QR?', 'El QR anterior deja de funcionar en todas las etiquetas impresas. Los avisos recibidos se conservan, pero hay que imprimir etiquetas nuevas.'],
+  ['¿Cómo recupero la gestión?', 'En /vuelveqr/recuperar puedes pedir por email enlaces nuevos. Los enlaces de gestión anteriores dejan de funcionar.'],
 ];
 
 export default function VuelveQR() {
