@@ -85,10 +85,13 @@ function subjectSafe(value) {
   return String(value || '').replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
 }
 
-async function sendVuelveQRMessage(email, label, message, finderName, finderContact) {
+async function sendVuelveQRMessage(email, label, message, finderName, finderContact, photo = null) {
   if (!emailConfigured()) return false;
-  const text = `Alguien ha encontrado un objeto con tu identificador VuelveQR: "${label}".\n\nMensaje:\n${message}\n\nNombre de quien avisa: ${finderName || 'No indicado'}\nContacto: ${finderContact || 'No indicado'}\n\nResponde a este correo solo si quieres contactar con esa persona. No se ha compartido tu dirección con quien encontró el objeto.`;
-  const html = `<p>Alguien ha encontrado un objeto con tu identificador <strong>VuelveQR</strong>: «${escapeHtml(label)}».</p><p><strong>Mensaje:</strong><br>${escapeHtml(message).replaceAll('\n', '<br>')}</p><p><strong>Nombre de quien avisa:</strong> ${escapeHtml(finderName || 'No indicado')}<br><strong>Contacto:</strong> ${escapeHtml(finderContact || 'No indicado')}</p><p>No se ha compartido tu dirección con quien encontró el objeto.</p>`;
+  const contactLine = finderContact
+    ? 'Si quieres contactar con quien avisa, usa el nombre o contacto indicado arriba. No respondas a este correo.'
+    : 'No respondas a este correo. No se ha compartido ningún contacto con quien encontró el objeto.';
+  const text = `Alguien ha encontrado un objeto con tu identificador VuelveQR: "${label}".\n\nMensaje:\n${message}\n\nNombre de quien avisa: ${finderName || 'No indicado'}\nContacto: ${finderContact || 'No indicado'}${photo ? '\nFoto: adjunta a este correo' : ''}\n\n${contactLine}\nNo se ha compartido tu dirección con quien encontró el objeto.`;
+  const html = `<p>Alguien ha encontrado un objeto con tu identificador <strong>VuelveQR</strong>: «${escapeHtml(label)}».</p><p><strong>Mensaje:</strong><br>${escapeHtml(message).replaceAll('\n', '<br>')}</p><p><strong>Nombre de quien avisa:</strong> ${escapeHtml(finderName || 'No indicado')}<br><strong>Contacto:</strong> ${escapeHtml(finderContact || 'No indicado')}</p>${photo ? '<p><strong>Foto del hallazgo:</strong> adjunta a este correo.</p>' : ''}<p>${contactLine}</p><p>No se ha compartido tu dirección con quien encontró el objeto.</p>`;
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -99,10 +102,10 @@ async function sendVuelveQRMessage(email, label, message, finderName, finderCont
     body: JSON.stringify({
       from: process.env.VUELVEQR_FROM || process.env.RECOVERY_FROM,
       to: [email],
-      reply_to: process.env.VUELVEQR_REPLY_TO || undefined,
       subject: `Aviso VuelveQR: ${subjectSafe(label)}`,
       text,
       html,
+      ...(photo ? { attachments: [{ filename: photo.name || 'foto-vuelveqr.jpg', content: photo.data }] } : {}),
     }),
   });
   if (!response.ok) {

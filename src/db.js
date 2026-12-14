@@ -43,6 +43,11 @@ function migrate(db) {
   if (!cardColumns.has('recovery_hash')) db.exec('ALTER TABLE cards ADD COLUMN recovery_hash TEXT');
   const vqColumns = new Set(db.prepare('PRAGMA table_info(vuelveqr_items)').all().map((column) => column.name));
   if (!vqColumns.has('note') && vqColumns.size) db.exec("ALTER TABLE vuelveqr_items ADD COLUMN note TEXT NOT NULL DEFAULT ''");
+  const messageColumns = new Set(db.prepare('PRAGMA table_info(vuelveqr_messages)').all().map((column) => column.name));
+  if (messageColumns.size && !messageColumns.has('photo_data')) db.exec("ALTER TABLE vuelveqr_messages ADD COLUMN photo_data TEXT NOT NULL DEFAULT ''");
+  if (messageColumns.size && !messageColumns.has('photo_mime')) db.exec("ALTER TABLE vuelveqr_messages ADD COLUMN photo_mime TEXT NOT NULL DEFAULT ''");
+  if (messageColumns.size && !messageColumns.has('photo_name')) db.exec("ALTER TABLE vuelveqr_messages ADD COLUMN photo_name TEXT NOT NULL DEFAULT ''");
+  if (messageColumns.size && !messageColumns.has('photo_bytes')) db.exec('ALTER TABLE vuelveqr_messages ADD COLUMN photo_bytes INTEGER NOT NULL DEFAULT 0');
   const recoveryColumns = new Set(db.prepare('PRAGMA table_info(recovery_requests)').all().map((column) => column.name));
   if (!recoveryColumns.has('purpose')) db.exec("ALTER TABLE recovery_requests ADD COLUMN purpose TEXT NOT NULL DEFAULT 'recover'");
   const templateColumns = new Set(db.prepare('PRAGMA table_info(templates)').all().map((column) => column.name));

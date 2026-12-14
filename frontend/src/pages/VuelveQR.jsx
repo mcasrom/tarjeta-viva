@@ -29,6 +29,7 @@ const faqs = [
   ['¿Cómo recupero la gestión?', 'En /vuelveqr/recuperar puedes pedir por email enlaces nuevos. Los enlaces de gestión anteriores dejan de funcionar.'],
   ['¿Qué datos no debo poner en el nombre del objeto?', 'No incluyas teléfono, email, dirección ni datos de terceros. El nombre y el tipo son públicos; la nota privada no se publica.'],
   ['¿Cómo compruebo que el QR es de VuelveQR?', 'Debe abrir tarjetas.pruebapublica.com/v/… y mostrar el objeto. Si abre otra web o pide datos, no lo uses.'],
+  ['¿Puede el hallador enviar una foto?', 'Sí, es opcional. La foto se guarda con el aviso, se envía al propietario y solo se ve desde su gestión. No se publica y no demuestra por sí sola la propiedad del objeto.'],
   ['¿VuelveQR es otra Tarjeta Viva?', 'No. Comparte el acceso y la gestión por email, pero es un identificador independiente con su propio QR, etiquetas y página pública.'],
 ];
 

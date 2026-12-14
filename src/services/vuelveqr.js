@@ -21,6 +21,12 @@ const messageSchema = z.object({
   message: z.string().trim().min(5, 'El mensaje es demasiado corto').max(1000),
   finder_name: z.string().trim().max(120).optional().default(''),
   finder_contact: z.string().trim().max(160).optional().default(''),
+  photo: z.object({
+    data: z.string().max(3_000_000),
+    mime: z.string().regex(/^image\/(jpeg|jpg|webp)$/),
+    name: z.string().trim().max(120).optional().default('foto-vuelveqr.jpg'),
+    bytes: z.number().int().nonnegative(),
+  }).optional(),
 });
 
 function hashMatches(hash, token) {
@@ -56,6 +62,12 @@ function ownerItem(row, messages, baseUrl) {
       finder_name: message.finder_name,
       finder_contact: message.finder_contact,
       created_at: message.created_at,
+      photo: message.photo_data ? {
+        data: `data:${message.photo_mime || 'image/jpeg'};base64,${message.photo_data}`,
+        mime: message.photo_mime || 'image/jpeg',
+        name: message.photo_name || 'foto-vuelveqr.jpg',
+        bytes: message.photo_bytes || 0,
+      } : null,
     })),
   };
 }
@@ -71,13 +83,13 @@ function createVuelveQRService(db, baseUrl) {
     owner_name = @owner_name, note = @note, active = @active, updated_at = @updated_at WHERE id = @id`);
   const activate = db.prepare('UPDATE vuelveqr_items SET active = 1, activated_at = ?, updated_at = ? WHERE id = ?');
   const remove = db.prepare('DELETE FROM vuelveqr_items WHERE id = ?');
-  const insertMessage = db.prepare(`INSERT INTO vuelveqr_messages (item_id, message, finder_name, finder_contact, created_at)
-    VALUES (?, ?, ?, ?, ?)`);
+  const insertMessage = db.prepare(`INSERT INTO vuelveqr_messages (item_id, message, finder_name, finder_contact, photo_data, photo_mime, photo_name, photo_bytes, created_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`);
   const messagesByItem = db.prepare('SELECT * FROM vuelveqr_messages WHERE item_id = ? ORDER BY created_at DESC, id DESC');
   const itemsByEmail = db.prepare('SELECT * FROM vuelveqr_items WHERE lower(owner_email) = lower(?) ORDER BY created_at DESC');
   const updateToken = db.prepare('UPDATE vuelveqr_items SET access_token_hash = ?, updated_at = ? WHERE id = ?');
-  const copyMessages = db.prepare(`INSERT INTO vuelveqr_messages (item_id, message, finder_name, finder_contact, created_at)
-    SELECT ?, message, finder_name, finder_contact, created_at FROM vuelveqr_messages WHERE item_id = ?`);
+  const copyMessages = db.prepare(`INSERT INTO vuelveqr_messages (item_id, message, finder_name, finder_contact, photo_data, photo_mime, photo_name, photo_bytes, created_at)
+    SELECT ?, message, finder_name, finder_contact, photo_data, photo_mime, photo_name, photo_bytes, created_at FROM vuelveqr_messages WHERE item_id = ?`);
   const insertWaitlist = db.prepare(`INSERT INTO vuelveqr_plus_waitlist (email, interest, source, consent_version, created_at)
     VALUES (@email, @interest, @source, @consent_version, @created_at)
     ON CONFLICT(email) DO UPDATE SET interest = excluded.interest, source = excluded.source, consent_version = excluded.consent_version, created_at = excluded.created_at`);
@@ -205,7 +217,7 @@ function createVuelveQRService(db, baseUrl) {
       const parsed = messageSchema.safeParse(input);
       if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Mensaje no válido' };
       const now = new Date().toISOString();
-      insertMessage.run(id, parsed.data.message, parsed.data.finder_name, parsed.data.finder_contact, now);
+      insertMessage.run(id, parsed.data.message, parsed.data.finder_name, parsed.data.finder_contact, parsed.data.photo?.data || '', parsed.data.photo?.mime || '', parsed.data.photo?.name || '', Number(parsed.data.photo?.bytes || 0), now);
       return { ok: true, owner_email: row.owner_email, label: row.label, item_id: id };
     },
   };

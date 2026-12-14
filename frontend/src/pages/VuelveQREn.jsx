@@ -12,6 +12,7 @@ const faqs = [
   ['What happens if I disable or delete it?', 'All printed labels stop opening the public page. Deleting is permanent. You can also renew the QR to invalidate every previous label.'],
   ['What should I not put in the item name?', 'Do not include a phone number, email address, home address or third-party data. The name and type are public; the private note is not published.'],
   ['How do I check that the QR is from VuelveQR?', 'It must open tarjetas.pruebapublica.com/v/… and show the item. If it opens another site or asks for data, do not use it.'],
+  ['Can the finder send a photo?', 'Yes, optionally. The photo is stored with the alert, sent to the owner and only visible from their management page. It is not published and does not by itself prove ownership.'],
   ['Is VuelveQR another Tarjeta Viva?', 'No. It shares email access and the management panel, but it is a separate identifier with its own QR, labels and public page.'],
 ];
 function enError(message) {

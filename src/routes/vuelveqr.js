@@ -1,5 +1,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
+const multer = require('multer');
+const sharp = require('sharp');
 const { createVuelveQRService } = require('../services/vuelveqr');
 const { generateQrPng, generateQrSvg } = require('../services/qr');
 const { emailConfigured, sendVuelveQRActivation, sendVuelveQRMessage, sendVuelveQRManageEmail } = require('../services/email');
@@ -9,6 +11,7 @@ const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 40, standardHe
 const messageLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiados avisos; prueba más tarde.' } });
 const waitlistLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas solicitudes; prueba más tarde.' } });
 const manageLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 3, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas solicitudes; prueba más tarde.' } });
+const messageUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1, fields: 12, fieldSize: 1024 * 1024 } });
 
 function vuelveqrRouter() {
   const router = express.Router();
@@ -86,13 +89,50 @@ function vuelveqrRouter() {
     return res.status(204).end();
   });
 
-  router.post('/:id/message', messageLimiter, async (req, res) => {
+  router.post('/:id/message', messageLimiter, (req, res, next) => {
+    messageUpload.single('photo')(req, res, (error) => {
+      if (error) return res.status(413).json({ error: 'La foto supera 5 MB o no es válida' });
+      return next();
+    });
+  }, async (req, res) => {
     if (String(req.body?.website || '').trim()) return res.status(202).json({ ok: true });
-    if (req.body?.consent !== true) return res.status(400).json({ error: 'Falta el consentimiento para enviar el aviso' });
-    const result = service(req).addMessage(req.params.id, req.body || {});
+    const consent = req.body?.consent === true || req.body?.consent === 'true' || req.body?.consent === 'on';
+    if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para enviar el aviso' });
+    let photo = null;
+    if (req.file) {
+      try {
+        const meta = await sharp(req.file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
+        if (!meta.width || !meta.height || Math.max(meta.width, meta.height) < 320 || Math.min(meta.width, meta.height) < 160) {
+          return res.status(400).json({ error: 'La foto es demasiado pequeña (mínimo 320 px de lado mayor)' });
+        }
+        const output = await sharp(req.file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 })
+          .rotate()
+          .resize({ width: 1200, height: 1200, fit: 'inside', withoutEnlargement: true })
+          .jpeg({ quality: 80, mozjpeg: true })
+          .toBuffer({ resolveWithObject: true });
+        if (output.data.length > 1_500_000) return res.status(413).json({ error: 'La foto procesada es demasiado grande' });
+        const originalName = String(req.file.originalname || 'foto-vuelveqr.jpg').replace(/[^a-zA-Z0-9._-]+/g, '-').slice(0, 80) || 'foto-vuelveqr.jpg';
+        photo = {
+          data: output.data.toString('base64'),
+          mime: 'image/jpeg',
+          name: originalName,
+          bytes: output.info.size,
+        };
+      } catch (error) {
+        console.error('vuelveqr photo', error.message);
+        return res.status(400).json({ error: 'La foto no es válida' });
+      }
+    }
+    const payload = {
+      message: req.body?.message,
+      finder_name: req.body?.finder_name || '',
+      finder_contact: req.body?.finder_contact || '',
+      ...(photo ? { photo } : {}),
+    };
+    const result = service(req).addMessage(req.params.id, payload);
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
     try {
-      await sendVuelveQRMessage(result.owner_email, result.label, req.body.message, req.body.finder_name || '', req.body.finder_contact || '');
+      await sendVuelveQRMessage(result.owner_email, result.label, payload.message, payload.finder_name, payload.finder_contact, photo);
     } catch (error) {
       console.error('vuelveqr message email', error.message);
     }

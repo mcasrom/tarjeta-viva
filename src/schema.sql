@@ -115,6 +115,10 @@ CREATE TABLE IF NOT EXISTS vuelveqr_messages (
   message TEXT NOT NULL,
   finder_name TEXT NOT NULL DEFAULT '',
   finder_contact TEXT NOT NULL DEFAULT '',
+  photo_data TEXT NOT NULL DEFAULT '',
+  photo_mime TEXT NOT NULL DEFAULT '',
+  photo_name TEXT NOT NULL DEFAULT '',
+  photo_bytes INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
 

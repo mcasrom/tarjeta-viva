@@ -6,9 +6,10 @@ function url(path) {
 }
 
 async function request(path, options = {}) {
+  const isForm = options.body instanceof FormData;
   const response = await fetch(url(path), {
     ...options,
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) },
+    headers: isForm ? { ...(options.headers || {}) } : { 'Content-Type': 'application/json', ...(options.headers || {}) },
   });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -311,7 +312,12 @@ export async function deleteVuelveQR(id, token) {
   await request(`/api/vuelveqr/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'X-Edit-Token': token } });
 }
 
-export async function sendVuelveQRMessage(id, form) {
-  const payload = await request(`/api/vuelveqr/${encodeURIComponent(id)}/message`, { method: 'POST', body: JSON.stringify(form) });
+export async function sendVuelveQRMessage(id, form, photoFile = null) {
+  const body = new FormData();
+  Object.entries(form).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) body.append(key, typeof value === 'boolean' ? String(value) : String(value));
+  });
+  if (photoFile) body.append('photo', photoFile);
+  const payload = await request(`/api/vuelveqr/${encodeURIComponent(id)}/message`, { method: 'POST', body });
   return payload;
 }
