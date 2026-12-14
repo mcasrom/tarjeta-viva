@@ -5,6 +5,8 @@ const helmet = require('helmet');
 const { cardsRouter } = require('./routes/cards');
 const { mineRouter } = require('./routes/mine');
 const { vuelveqrRouter } = require('./routes/vuelveqr');
+const { specialRouter } = require('./routes/special');
+const { createSpecialService } = require('./services/special');
 const { createVuelveQRService } = require('./services/vuelveqr');
 const { templatesRouter } = require('./routes/templates');
 const { eventsRouter } = require('./routes/events');
@@ -60,7 +62,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   app.get('/health', (req, res) => {
     let db = 'ok';
     try { req.app.locals.db.prepare('SELECT 1').get(); } catch { db = 'error'; }
-    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.3.0', db, uptime_s: Math.round(process.uptime()) });
+    res.json({ ok: db === 'ok', service: 'tarjeta-viva', version: '0.4.0', db, uptime_s: Math.round(process.uptime()) });
   });
 
   app.get('/metrics', (req, res) => {
@@ -74,7 +76,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     res.json({
       ok: db === 'ok',
       service: 'tarjeta-viva',
-      version: '0.3.0',
+      version: '0.4.0',
       db,
       cards,
       uptime_s: Math.round(process.uptime()),
@@ -85,7 +87,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     });
   });
   app.get('/sitemap.xml', (req, res) => {
-    const staticUrls = ['/', '/precios', '/qr', '/vuelveqr', '/en/vuelveqr', '/privacidad', '/en/privacidad', '/terminos'];
+    const staticUrls = ['/', '/precios', '/qr', '/vuelveqr', '/en/vuelveqr', '/felicitaciones', '/privacidad', '/en/privacidad', '/terminos'];
     const cards = req.app.locals.db.prepare("SELECT id, updated_at FROM cards WHERE published = 1 AND indexable = 1 ORDER BY updated_at DESC LIMIT 5000").all();
     const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const urls = [
@@ -101,6 +103,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   app.use('/api/cards', cardsRouter());
   app.use('/api/mine', mineRouter());
   app.use('/api/vuelveqr', vuelveqrRouter());
+  app.use('/api/especial', specialRouter());
 
   // Fase 4: OG dinámico para la vista pública.
   const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
@@ -211,6 +214,23 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         }));
       });
     }
+  }
+
+  if (fs.existsSync(indexFile)) {
+    app.get('/felicitacion/:id', (req, res) => {
+      const result = createSpecialService(req.app.locals.db, req.app.locals.baseUrl).get(req.params.id);
+      const html = fs.readFileSync(indexFile, 'utf8');
+      if (!result.ok) return res.status(404).type('html').send(html);
+      const url = `${req.app.locals.baseUrl}/felicitacion/${encodeURIComponent(result.data.id)}`;
+      return res.type('html').send(injectMeta(html, {
+        title: `${result.data.title} · Felicitación`,
+        description: result.data.message.slice(0, 150),
+        url,
+        image: result.data.card_url,
+        robots: 'noindex,follow',
+        ogType: 'website',
+      }));
+    });
   }
 
   if (fs.existsSync(indexFile)) {

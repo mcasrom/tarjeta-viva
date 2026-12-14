@@ -143,3 +143,21 @@ CREATE TABLE IF NOT EXISTS manage_sessions (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_manage_sessions_expiry ON manage_sessions(expires_at);
+
+CREATE TABLE IF NOT EXISTS special_cards (
+  id TEXT PRIMARY KEY,
+  template TEXT NOT NULL DEFAULT 'christmas',
+  modality TEXT NOT NULL DEFAULT 'personal',
+  title TEXT NOT NULL,
+  message TEXT NOT NULL,
+  image_data TEXT NOT NULL DEFAULT '',
+  image_mime TEXT NOT NULL DEFAULT '',
+  video_url TEXT NOT NULL DEFAULT '',
+  links TEXT NOT NULL DEFAULT '[]',
+  negocio_url TEXT NOT NULL DEFAULT '',
+  published INTEGER NOT NULL DEFAULT 1,
+  access_token_hash TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_special_cards_created ON special_cards(created_at);

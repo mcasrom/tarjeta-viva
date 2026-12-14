@@ -66,6 +66,7 @@ export default function CreateCard() {
               <Link to="/ejemplo" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay-dark">Ver una tarjeta de ejemplo</Link>
               <Link to="/qr" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay-dark">¿Solo necesitas el QR? Ver QR para proyectos</Link>
               <Link to="/recuperar" className="font-semibold text-clay-dark underline decoration-clay/40 underline-offset-4 hover:text-clay">¿Ya tienes tarjeta? Recuperar acceso</Link>
+              <Link to="/felicitaciones" className="font-semibold text-clay-dark underline decoration-clay/40 underline-offset-4 hover:text-clay">Tarjetas Especiales · Felicitaciones con QR</Link>
             </div>
           </div>
           <div className="mt-9 max-w-sm">

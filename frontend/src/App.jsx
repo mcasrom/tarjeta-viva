@@ -26,6 +26,9 @@ import CreateEvent from './pages/CreateEvent';
 import EventSuccess from './pages/EventSuccess';
 import PublicEvent from './pages/PublicEvent';
 import EditEvent from './pages/EditEvent';
+import SpecialCreate from './pages/SpecialCreate';
+import SpecialPublic from './pages/SpecialPublic';
+import SpecialManage from './pages/SpecialManage';
 
 export function AppRoutes() {
   return (
@@ -50,6 +53,9 @@ export function AppRoutes() {
         <Route path="/evento-exito/:id" element={<EventSuccess />} />
         <Route path="/e/:id" element={<PublicEvent />} />
         <Route path="/editar-evento/:id" element={<EditEvent />} />
+        <Route path="/felicitaciones" element={<SpecialCreate />} />
+        <Route path="/felicitacion/:id" element={<SpecialPublic />} />
+        <Route path="/felicitacion/:id/gestion" element={<SpecialManage />} />
         <Route path="/mis-tarjetas" element={<MyCards />} />
         <Route path="/mis-tarjetas/confirmar" element={<MyCardsConfirm />} />
         <Route path="/recuperar" element={<Recover />} />

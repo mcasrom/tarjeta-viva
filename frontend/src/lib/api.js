@@ -321,3 +321,35 @@ export async function sendVuelveQRMessage(id, form, photoFile = null) {
   const payload = await request(`/api/vuelveqr/${encodeURIComponent(id)}/message`, { method: 'POST', body });
   return payload;
 }
+
+export async function getSpecialTemplates() {
+  const payload = await request('/api/especial/templates');
+  return payload.data;
+}
+
+export async function createSpecialCard(form, imageFile = null) {
+  const body = new FormData();
+  Object.entries(form).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) body.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
+  });
+  if (imageFile) body.append('image', imageFile);
+  const payload = await request('/api/especial', { method: 'POST', body });
+  return payload.data;
+}
+
+export async function getSpecialCard(id) {
+  const payload = await request(`/api/especial/${encodeURIComponent(id)}`);
+  return payload.data;
+}
+
+export async function getSpecialOwner(id, token) {
+  const payload = await request(`/api/especial/${encodeURIComponent(id)}/manage`, { headers: { 'X-Edit-Token': token } });
+  return payload.data;
+}
+
+export async function deleteSpecialCard(id, token) {
+  await request(`/api/especial/${encodeURIComponent(id)}`, { method: 'DELETE', headers: { 'X-Edit-Token': token } });
+}
+
+export function specialCardPngUrl(id) { return url(`/api/especial/${encodeURIComponent(id)}/card.png`); }
+export function specialQrUrl(id) { return url(`/api/especial/${encodeURIComponent(id)}/qr.png`); }

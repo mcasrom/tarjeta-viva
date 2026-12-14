@@ -1,0 +1,50 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const request = require('supertest');
+const sharp = require('sharp');
+const { openDb } = require('../src/db');
+const { createApp } = require('../src/app');
+
+test('Tarjetas Especiales: crear con consentimiento, QR, tarjeta PNG y retirar', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const image = await sharp({ create: { width: 600, height: 400, channels: 3, background: '#8a2f2f' } }).png().toBuffer();
+  const created = await request(app).post('/api/especial')
+    .field('modality', 'institutional')
+    .field('template', 'christmas')
+    .field('title', 'Feliz Navidad')
+    .field('message', 'Gracias por acompañarnos este año. Os deseamos una Navidad tranquila.')
+    .field('consent', 'true')
+    .field('links', JSON.stringify([{ label: 'Web', url: 'https://example.org' }]))
+    .attach('image', image, 'felicitacion.png');
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const data = created.body.data;
+  assert.match(data.public_url, /\/felicitacion\//);
+  assert.match(data.manage_url, /#/);
+  const publicData = await request(app).get(`/api/especial/${data.id}`);
+  assert.equal(publicData.status, 200);
+  assert.equal(publicData.body.data.title, 'Feliz Navidad');
+  const qr = await request(app).get(`/api/especial/${data.id}/qr.png`);
+  assert.equal(qr.status, 200);
+  assert.equal(qr.headers['content-type'], 'image/png');
+  const card = await request(app).get(`/api/especial/${data.id}/card.png`);
+  assert.equal(card.status, 200);
+  assert.equal(card.headers['content-type'], 'image/png');
+  const token = data.manage_url.split('#')[1];
+  const removed = await request(app).delete(`/api/especial/${data.id}`).set('X-Edit-Token', token);
+  assert.equal(removed.status, 204);
+  const gone = await request(app).get(`/api/especial/${data.id}`);
+  assert.equal(gone.status, 404);
+  db.close();
+});
+
+test('Tarjetas Especiales: no publica sin consentimiento', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const response = await request(app).post('/api/especial')
+    .field('modality', 'personal').field('template', 'christmas')
+    .field('title', 'Feliz Navidad').field('message', 'Un mensaje de prueba sin consentimiento.')
+    .field('consent', 'false');
+  assert.equal(response.status, 400);
+  db.close();
+});

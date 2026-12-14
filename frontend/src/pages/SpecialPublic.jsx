@@ -1,0 +1,48 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { getSpecialCard, specialCardPngUrl } from '../lib/api';
+
+export default function SpecialPublic() {
+  const { id } = useParams();
+  const [card, setCard] = useState(null);
+  const [error, setError] = useState('');
+  const [shared, setShared] = useState(false);
+  useEffect(() => {
+    getSpecialCard(id).then((data) => { setCard(data); document.title = `${data.title} · Felicitación`; }).catch((err) => setError(err.message));
+  }, [id]);
+  if (error) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] px-5 text-center text-[#fff8ef]"><div><p className="font-display text-4xl">Esta felicitación no está disponible.</p><Link to="/felicitaciones" className="mt-6 inline-block text-sm underline underline-offset-4">Crear una felicitación</Link></div></main>;
+  if (!card) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] text-sm text-[#fff8ef]/70">Abriendo felicitación…</main>;
+  async function share() {
+    try {
+      if (navigator.share) await navigator.share({ title: card.title, url: card.public_url });
+      else await navigator.clipboard.writeText(card.public_url);
+      setShared(true);
+    } catch { /* cancelado */ }
+  }
+  return (
+    <main className="min-h-screen bg-[#0b2f2a] px-4 py-5 text-[#fff8ef] sm:px-6 sm:py-10">
+      <div className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border border-[#d2ad68]/60 bg-[#103a33] shadow-[0_30px_90px_rgba(0,0,0,.28)]">
+        <div className="px-6 pb-8 pt-9 sm:px-10 sm:pt-12">
+          <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em] text-[#d2ad68]"><span>Feliz Navidad</span><span>Tarjeta Viva</span></div>
+          {card.image_url && <img src={card.image_url} alt="" className="mt-6 h-56 w-full rounded-2xl object-cover ring-1 ring-[#d2ad68]/30" />}
+          <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
+          <p className="mt-6 whitespace-pre-line text-[15px] leading-8 text-[#f4e8d3]/85">{card.message}</p>
+          {card.video_url && <a href={card.video_url} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Ver vídeo ↗</a>}
+          {(card.negocio_url || card.links?.length > 0) && <div className="mt-7 flex flex-wrap gap-3">{[card.negocio_url ? { label: 'Ver ficha en Negocio Visible', url: card.negocio_url } : null, ...(card.links || [])].filter(Boolean).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{link.label} ↗</a>)}</div>}
+        </div>
+        <div className="border-t border-[#d2ad68]/25 bg-[#0b2f2a]/50 px-6 py-6 sm:px-10">
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+            <img src={card.qr_url} alt={`QR de ${card.title}`} className="h-28 w-28 rounded-xl bg-[#fffdf8] p-2" />
+            <div className="min-w-0 flex-1 text-center sm:text-left"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#d2ad68]">Guarda o comparte</p><p className="mt-1 break-all text-[11px] text-[#f4e8d3]/60">{card.public_url}</p></div>
+          </div>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <a href={`https://wa.me/?text=${encodeURIComponent(`${card.title} · ${card.public_url}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#d2ad68] px-4 py-3 text-xs font-bold text-[#0b2f2a] hover:bg-[#fff8ef]">Compartir por WhatsApp</a>
+            <a href={specialCardPngUrl(card.id)} download={`felicitacion-${card.id}.png`} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Descargar tarjeta</a>
+            <button type="button" onClick={share} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{shared ? 'Enlace copiado' : 'Compartir'}</button>
+          </div>
+        </div>
+      </div>
+      <p className="mx-auto mt-6 max-w-md text-center text-[10px] uppercase tracking-[0.18em] text-[#fff8ef]/35">Tarjeta Viva · Felicitaciones con QR</p>
+    </main>
+  );
+}

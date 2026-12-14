@@ -1,0 +1,150 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { createSpecialCard, getSpecialTemplates, specialCardPngUrl, specialQrUrl } from '../lib/api';
+import Layout from '../components/Layout';
+import SpecialPreview from '../components/SpecialPreview';
+
+const MODALITIES = [
+  { id: 'personal', name: 'Personal', text: 'Familia, amistades, recuerdos y mensajes personales.' },
+  { id: 'institutional', name: 'Institucional', text: 'Asociaciones, fundaciones y entidades.' },
+  { id: 'commercial', name: 'Comercial', text: 'Negocios que felicitan a sus clientes.' },
+];
+
+export default function SpecialCreate() {
+  const [templates, setTemplates] = useState([{ id: 'christmas', name: 'Navidad' }]);
+  const [form, setForm] = useState({
+    modality: 'personal', template: 'christmas', title: 'Feliz Navidad', message: 'Que la Navidad os traiga calma, encuentros y motivos para brindar.\n\nCon cariño,',
+    video_url: '', negocio_url: '', link_web: '', link_social: '', link_whatsapp: '', consent: false,
+  });
+  const [imageFile, setImageFile] = useState(null);
+  const [preview, setPreview] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [created, setCreated] = useState(null);
+  const [shared, setShared] = useState(false);
+
+  useEffect(() => {
+    getSpecialTemplates().then((data) => { if (data?.templates?.length) setTemplates(data.templates); }).catch(() => {});
+  }, []);
+
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
+
+  function chooseImage(event) {
+    const file = event.target.files?.[0];
+    setError('');
+    if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      setError('La imagen debe ser JPEG, PNG o WebP y no superar 5 MB.');
+      event.target.value = '';
+      return;
+    }
+    if (preview) URL.revokeObjectURL(preview);
+    setImageFile(file);
+    setPreview(URL.createObjectURL(file));
+  }
+
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    if (!form.consent) { setError('Confirma que tienes derecho a publicar estos contenidos.'); return; }
+    setLoading(true);
+    try {
+      const links = [
+        form.link_web ? { label: 'Web', url: form.link_web } : null,
+        form.link_social ? { label: 'Red social', url: form.link_social } : null,
+        form.link_whatsapp ? { label: 'WhatsApp', url: form.link_whatsapp } : null,
+      ].filter(Boolean);
+      const data = await createSpecialCard({ ...form, links }, imageFile);
+      setCreated(data);
+      const token = data.manage_url?.split('#')[1] || '';
+      if (token) { try { localStorage.setItem(`special-token-${data.id}`, token); } catch { /* sin almacenamiento */ } }
+    } catch (err) { setError(err.message); }
+    finally { setLoading(false); }
+  }
+
+  async function share() {
+    if (!created) return;
+    try {
+      if (navigator.share) await navigator.share({ title: created.title, url: created.public_url });
+      else await navigator.clipboard.writeText(created.public_url);
+      setShared(true);
+    } catch { /* cancelado */ }
+  }
+
+  if (created) return (
+    <Layout compact>
+      <section className="mx-auto grid max-w-5xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_.9fr] lg:items-center lg:py-20">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay-dark">Felicitación publicada</p>
+          <h1 className="mt-3 font-display text-5xl leading-[0.98] tracking-[-0.04em]">Ya puedes compartirla.</h1>
+          <p className="mt-4 text-sm leading-7 text-ink/65">El QR abre la felicitación pública. La tarjeta gráfica ya incluye el QR y se puede descargar o reenviar.</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <a href={created.public_url} target="_blank" rel="noreferrer" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-clay">Abrir felicitación</a>
+            <a href={specialCardPngUrl(created.id)} download={`felicitacion-${created.id}.png`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Descargar tarjeta</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(`${created.title} · ${created.public_url}`)}`} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Compartir por WhatsApp</a>
+            <button type="button" onClick={share} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">{shared ? 'Enlace copiado' : 'Compartir'}</button>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs">
+            <a href={created.manage_url} className="font-semibold underline underline-offset-4 hover:text-clay">Gestionar o retirar</a>
+            <Link to="/felicitaciones" className="underline underline-offset-4 hover:text-clay">Crear otra felicitación</Link>
+          </div>
+          <div className="mt-5 rounded-xl border border-clay/25 bg-amber-50/60 p-4 text-xs leading-5 text-ink/65">Guarda el enlace de gestión: permite retirar la felicitación. Mientras esté publicada, su dirección no cambia.</div>
+        </div>
+        <div className="rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10">
+          <img src={specialQrUrl(created.id)} alt="QR de la felicitación" className="mx-auto w-64 rounded-xl bg-paper p-3" />
+          <p className="mt-4 break-all text-center text-xs text-ink/55">{created.public_url}</p>
+        </div>
+      </section>
+    </Layout>
+  );
+
+  return (
+    <Layout compact>
+      <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-16">
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark">Tarjetas Especiales · Felicitaciones con QR</p>
+        <div className="mt-3 max-w-3xl">
+          <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una felicitación que se abre con un gesto.</h1>
+          <p className="mt-5 text-sm leading-7 text-ink/65">Crea una tarjeta para Navidad, añade tu mensaje, una imagen y tus enlaces. La compartes por WhatsApp o la imprimes con un QR; quien la recibe la abre en el móvil sin registro ni instalación.</p>
+        </div>
+        <div className="mt-10 grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
+          <div className="lg:sticky lg:top-6">
+            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/60">Vista previa</p>
+            <SpecialPreview title={form.title} message={form.message} modality={form.modality} imageUrl={preview} />
+          </div>
+          <form onSubmit={submit} className="space-y-5 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10 sm:p-7">
+            <div>
+              <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70">Modalidad</span>
+              <div className="grid gap-2 sm:grid-cols-3">
+                {MODALITIES.map((item) => <button key={item.id} type="button" onClick={() => update('modality', item.id)} aria-pressed={form.modality === item.id} className={`rounded-xl border p-3 text-left ${form.modality === item.id ? 'border-clay ring-2 ring-clay/15' : 'border-ink/10 hover:border-ink/25'}`}><strong className="block text-sm">{item.name}</strong><span className="mt-1 block text-[10px] leading-4 text-ink/55">{item.text}</span></button>)}
+              </div>
+            </div>
+            <div>
+              <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-template">Diseño</label>
+              <select id="special-template" value={form.template} onChange={(e) => update('template', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay">{templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</select>
+              <p className="mt-1 text-[10px] text-ink/45">Primera plantilla: Navidad. Próximamente cumpleaños, aniversarios y agradecimientos.</p>
+            </div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-title">Título *</label><input id="special-title" required minLength={2} maxLength={90} value={form.title} onChange={(e) => update('title', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-message">Mensaje *</label><textarea id="special-message" required minLength={10} maxLength={1200} rows={6} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-image">Imagen o logotipo (opcional)</label><input id="special-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /><p className="mt-1 text-[10px] text-ink/45">JPEG, PNG o WebP · máx. 5 MB. Se reencoda y se eliminan metadatos.</p></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-video">Vídeo (enlace opcional)</label><input id="special-video" type="url" value={form.video_url} onChange={(e) => update('video_url', e.target.value)} placeholder="https://…" className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /><p className="mt-1 text-[10px] text-ink/45">Se muestra como enlace externo; no se incrusta contenido ejecutable.</p></div>
+            <details className="rounded-xl border border-ink/10 bg-paper/60 p-4">
+              <summary className="cursor-pointer text-xs font-semibold text-ink/70">Enlaces de contacto o redes (opcional)</summary>
+              <div className="mt-4 grid gap-3">
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="special-web">Web o enlace principal</label><input id="special-web" type="url" value={form.link_web} onChange={(e) => update('link_web', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="special-social">Facebook / red social</label><input id="special-social" type="url" value={form.link_social} onChange={(e) => update('link_social', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="special-wa">WhatsApp / canal</label><input id="special-wa" type="url" value={form.link_whatsapp} onChange={(e) => update('link_whatsapp', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
+                {form.modality === 'commercial' && <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="special-negocio">Enlace a tu ficha de Negocio Visible</label><input id="special-negocio" type="url" value={form.negocio_url} onChange={(e) => update('negocio_url', e.target.value)} placeholder="https://negocio.pruebapublica.com/…" className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>}
+              </div>
+            </details>
+            <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Confirmo que tengo derecho a usar los textos, la imagen y los enlaces, y autorizo su publicación en una página pública mientras no la retire. <Link to="/privacidad" className="underline underline-offset-4">Privacidad</Link>.</span></label>
+            {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
+            <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper hover:bg-clay disabled:opacity-60">{loading ? 'Publicando…' : 'Publicar felicitación'}</button>
+            <p className="text-center text-[10px] leading-4 text-ink/45">No hay cuentas ni cookies de analítica. Guarda el enlace de gestión para retirarla.</p>
+          </form>
+        </div>
+      </section>
+    </Layout>
+  );
+}
