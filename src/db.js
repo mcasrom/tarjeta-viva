@@ -51,6 +51,7 @@ function migrate(db) {
   const specialColumns = new Set(db.prepare('PRAGMA table_info(special_cards)').all().map((column) => column.name));
   if (specialColumns.size && !specialColumns.has('album')) db.exec("ALTER TABLE special_cards ADD COLUMN album TEXT NOT NULL DEFAULT '[]'");
   if (specialColumns.size && !specialColumns.has('owner_email')) db.exec("ALTER TABLE special_cards ADD COLUMN owner_email TEXT NOT NULL DEFAULT ''");
+  if (specialColumns.size && !specialColumns.has('signature')) db.exec("ALTER TABLE special_cards ADD COLUMN signature TEXT NOT NULL DEFAULT ''");
   const recoveryColumns = new Set(db.prepare('PRAGMA table_info(recovery_requests)').all().map((column) => column.name));
   if (!recoveryColumns.has('purpose')) db.exec("ALTER TABLE recovery_requests ADD COLUMN purpose TEXT NOT NULL DEFAULT 'recover'");
   const templateColumns = new Set(db.prepare('PRAGMA table_info(templates)').all().map((column) => column.name));

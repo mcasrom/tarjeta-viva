@@ -29,6 +29,7 @@ export default function SpecialPublic() {
           {card.album?.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2">{card.album.map((image, index) => <img key={image} src={image} alt={`Recuerdo ${index + 1}`} loading="lazy" className="h-24 w-full rounded-xl bg-black/10 object-contain ring-1 ring-white/10 sm:h-32" />)}</div>}
           <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
           <p className="mt-6 whitespace-pre-line text-[15px] leading-8 text-[#f4e8d3]/85">{card.message}</p>
+          {card.signature && <p className="mt-5 whitespace-pre-line font-display text-2xl italic" style={{ color: colors.accent }}>{card.signature}</p>}
           {card.video_url && <a href={card.video_url} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Ver vídeo ↗</a>}
           {(card.negocio_url || card.links?.length > 0) && <div className="mt-7 flex flex-wrap gap-3">{[card.negocio_url ? { label: 'Ver ficha en Negocio Visible', url: card.negocio_url } : null, ...(card.links || [])].filter(Boolean).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{link.label} ↗</a>)}</div>}
         </div>

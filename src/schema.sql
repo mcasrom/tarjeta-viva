@@ -150,6 +150,7 @@ CREATE TABLE IF NOT EXISTS special_cards (
   modality TEXT NOT NULL DEFAULT 'personal',
   title TEXT NOT NULL,
   message TEXT NOT NULL,
+  signature TEXT NOT NULL DEFAULT '',
   image_data TEXT NOT NULL DEFAULT '',
   image_mime TEXT NOT NULL DEFAULT '',
   album TEXT NOT NULL DEFAULT '[]',

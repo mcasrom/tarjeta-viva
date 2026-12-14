@@ -34,9 +34,12 @@ async function specialCardPng(row, baseUrl) {
     image = `data:image/jpeg;base64,${jpeg.toString('base64')}`;
   }
   const titleLines = lines(row.title, 23, 2);
-  const messageLines = lines(row.message, 37, 6);
+  const signature = String(row.signature || '').trim();
+  const messageLines = lines(row.message, 37, signature ? 5 : 6);
+  const signatureLines = signature ? lines(signature, 32, 1) : [];
   const titleY = 250;
   const messageY = titleY + titleLines.length * 74 + 24;
+  const signatureY = messageY + messageLines.length * 47 + 10;
   const text = (items, x, y, size, fill, lineHeight, family, weight = '400', extra = '') => items.map((line, i) => `<text x="${x}" y="${y + i * lineHeight}" text-anchor="middle" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}"${extra}>${xml(line)}</text>`).join('');
   const imageBlock = image
     ? `<rect x="96" y="716" width="376" height="300" rx="18" fill="${textColor}"/><image x="104" y="724" width="360" height="284" preserveAspectRatio="xMidYMid meet" href="${image}"/>`
@@ -56,6 +59,7 @@ async function specialCardPng(row, baseUrl) {
   <text x="540" y="116" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="7" fill="${accent}">${xml(template.eyebrow.toUpperCase())}</text>
   ${text(titleLines, 540, titleY, 64, textColor, 74, 'DejaVu Serif, Georgia, serif')}
   ${text(messageLines, 540, messageY, 32, soft, 47, 'DejaVu Sans, Arial, Helvetica, sans-serif')}
+  ${text(signatureLines, 540, signatureY, 30, accent, 36, 'DejaVu Serif, Georgia, serif', '400', ' font-style="italic"')}
   ${imageBlock}
   ${qrBox}
   <text x="540" y="1082" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="4" fill="${accent}">ESCANEA PARA ABRIR LA FELICITACIÓN</text>

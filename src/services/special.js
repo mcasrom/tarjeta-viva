@@ -25,6 +25,7 @@ const specialSchema = z.object({
   template: z.enum(SPECIAL_TEMPLATES.map((item) => item.id)),
   title: z.string().trim().min(2, 'Título demasiado corto').max(90),
   message: z.string().trim().min(10, 'Mensaje demasiado corto').max(1200),
+  signature: z.string().trim().max(120).optional().default(''),
   video_url: z.union([z.literal(''), httpUrl]).optional().default(''),
   links: z.array(linkSchema).max(6).optional().default([]),
   negocio_url: z.union([z.literal(''), httpUrl]).optional().default(''),
@@ -46,6 +47,7 @@ function publicSpecial(row, baseUrl) {
     modality: row.modality,
     title: row.title,
     message: row.message,
+    signature: row.signature || '',
     video_url: row.video_url || '',
     links,
     negocio_url: row.negocio_url || '',
@@ -60,14 +62,14 @@ function publicSpecial(row, baseUrl) {
 
 function createSpecialService(db, baseUrl) {
   const insert = db.prepare(`INSERT INTO special_cards
-    (id, template, modality, title, message, image_data, image_mime, album, video_url, links, negocio_url, published, access_token_hash, owner_email, created_at, updated_at)
-    VALUES (@id, @template, @modality, @title, @message, @image_data, @image_mime, @album, @video_url, @links, @negocio_url, 1, @access_token_hash, @owner_email, @created_at, @updated_at)`);
+    (id, template, modality, title, message, signature, image_data, image_mime, album, video_url, links, negocio_url, published, access_token_hash, owner_email, created_at, updated_at)
+    VALUES (@id, @template, @modality, @title, @message, @signature, @image_data, @image_mime, @album, @video_url, @links, @negocio_url, 1, @access_token_hash, @owner_email, @created_at, @updated_at)`);
   const byId = db.prepare('SELECT * FROM special_cards WHERE id = ? AND published = 1');
   const byIdAny = db.prepare('SELECT * FROM special_cards WHERE id = ?');
   const remove = db.prepare('DELETE FROM special_cards WHERE id = ?');
   const byEmail = db.prepare('SELECT * FROM special_cards WHERE lower(owner_email) = lower(?) ORDER BY created_at DESC');
   const rotateToken = db.prepare('UPDATE special_cards SET access_token_hash = ?, updated_at = ? WHERE id = ?');
-  const update = db.prepare(`UPDATE special_cards SET template=@template, modality=@modality, title=@title, message=@message, video_url=@video_url, links=@links, negocio_url=@negocio_url, owner_email=@owner_email, image_data=COALESCE(@image_data, image_data), image_mime=COALESCE(@image_mime, image_mime), album=COALESCE(@album, album), updated_at=@updated_at WHERE id=@id`);
+  const update = db.prepare(`UPDATE special_cards SET template=@template, modality=@modality, title=@title, message=@message, signature=@signature, video_url=@video_url, links=@links, negocio_url=@negocio_url, owner_email=@owner_email, image_data=COALESCE(@image_data, image_data), image_mime=COALESCE(@image_mime, image_mime), album=COALESCE(@album, album), updated_at=@updated_at WHERE id=@id`);
   return {
     templates: SPECIAL_TEMPLATES,
     modalities: MODALITIES,
@@ -84,6 +86,7 @@ function createSpecialService(db, baseUrl) {
         modality: data.modality,
         title: data.title,
         message: data.message,
+        signature: data.signature || '',
         image_data: image?.data || '',
         image_mime: image?.mime || '',
         album: JSON.stringify(album || []),
@@ -135,6 +138,7 @@ function createSpecialService(db, baseUrl) {
         modality: data.modality,
         title: data.title,
         message: data.message,
+        signature: data.signature || '',
         video_url: data.video_url || '',
         links: JSON.stringify(data.links || []),
         negocio_url: data.negocio_url || '',

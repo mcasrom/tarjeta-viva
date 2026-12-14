@@ -14,7 +14,7 @@ export default function SpecialCreate() {
   const [templates, setTemplates] = useState([{ id: 'christmas', name: 'Navidad', eyebrow: 'Feliz Navidad', background: '#0b2f2a', secondary: '#17463b', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' }]);
   const [form, setForm] = useState({
     modality: 'personal', template: 'christmas', title: 'Feliz Navidad', message: 'Que la Navidad os traiga calma, encuentros y motivos para brindar.\n\nCon cariño,',
-    owner_email: '', video_url: '', negocio_url: '', link_web: '', link_social: '', link_whatsapp: '', consent: false,
+    signature: '', owner_email: '', video_url: '', negocio_url: '', link_web: '', link_social: '', link_whatsapp: '', consent: false,
   });
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState('');
@@ -145,7 +145,7 @@ export default function SpecialCreate() {
         <div className="mt-10 grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
           <div className="lg:sticky lg:top-6">
             <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/60">Vista previa</p>
-            <SpecialPreview title={form.title} message={form.message} modality={form.modality} imageUrl={preview} template={selectedTemplate} />
+            <SpecialPreview title={form.title} message={form.message} signature={form.signature} modality={form.modality} imageUrl={preview} template={selectedTemplate} />
           </div>
           <form onSubmit={submit} className="space-y-5 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10 sm:p-7">
             <div>
@@ -170,6 +170,7 @@ export default function SpecialCreate() {
             </div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-title">Título *</label><input id="special-title" required minLength={2} maxLength={90} value={form.title} onChange={(e) => update('title', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-message">Mensaje *</label><textarea id="special-message" required minLength={10} maxLength={1200} rows={6} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-signature">Firma (opcional)</label><input id="special-signature" maxLength={120} value={form.signature} onChange={(e) => update('signature', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Ej. Ana y Luis · Familia Pérez · Fundación…" /><p className="mt-1 text-[10px] text-ink/45">Se muestra como firma al final. No hace falta repetirla en el mensaje.</p></div>
                         <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-image">Imagen o logotipo (opcional)</label><input id="special-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /><p className="mt-1 text-[10px] text-ink/45">Máx. 5 MB · JPEG, PNG o WebP. Se eliminan metadatos.</p></div>
             <details className="rounded-xl border border-ink/10 bg-paper/60 p-4" open={albumPreviews.length > 0}>
               <summary className="cursor-pointer text-xs font-semibold text-ink/70">{albumPreviews.length ? `Álbum de recuerdos · ${albumPreviews.length} ${albumPreviews.length === 1 ? 'foto' : 'fotos'}` : 'Añadir álbum de recuerdos (opcional)'}</summary>

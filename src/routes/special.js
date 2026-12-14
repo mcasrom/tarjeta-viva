@@ -30,7 +30,7 @@ async function processImage(file, maxSize = 1400, quality = 82, maxBytes = 1_500
 
 function payload(req, links) {
   return {
-    modality: req.body?.modality, template: req.body?.template, title: req.body?.title, message: req.body?.message,
+    modality: req.body?.modality, template: req.body?.template, title: req.body?.title, message: req.body?.message, signature: req.body?.signature || '',
     video_url: req.body?.video_url || '', links, negocio_url: req.body?.negocio_url || '', owner_email: req.body?.owner_email || '',
   };
 }
