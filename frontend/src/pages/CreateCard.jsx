@@ -61,6 +61,11 @@ export default function CreateCard() {
               <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay-dark">02</span><strong className="mt-1 block text-ink">Comparte</strong><span className="mt-1 block text-xs leading-5">Enlace o QR.</span></div>
               <div className="border-t border-ink/20 pt-3"><span className="block text-[9px] font-bold tracking-[0.16em] text-clay-dark">03</span><strong className="mt-1 block text-ink">Edita</strong><span className="mt-1 block text-xs leading-5">Sin cambiar el QR.</span></div>
             </div>
+          </div>
+          <div className="mt-9 max-w-sm">
+            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/70">Vista previa en vivo</p>
+            <CardPreview card={form} template={form.template} />
+            <p className="mt-3 text-xs text-ink/60">¿Quieres ver una tarjeta completa? <Link to="/ejemplo" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay-dark">Ver ejemplo →</Link></p>
             <div className="mt-5 space-y-3 text-xs text-ink/70">
               <p className="text-ink/65">Sin apps. Sin cuenta para empezar.</p>
               <div className="rounded-xl border border-clay/25 bg-amber-50/60 p-4">
@@ -69,11 +74,6 @@ export default function CreateCard() {
                 <Link to="/felicitaciones" className="mt-1 inline-block text-sm font-semibold text-ink underline decoration-clay/40 underline-offset-4 hover:text-clay">Felicitaciones con QR →</Link>
               </div>
             </div>
-          </div>
-          <div className="mt-9 max-w-sm">
-            <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/70">Vista previa en vivo</p>
-            <CardPreview card={form} template={form.template} />
-            <p className="mt-3 text-xs text-ink/60">¿Quieres ver una tarjeta completa? <Link to="/ejemplo" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay-dark">Ver ejemplo →</Link></p>
           </div>
         </div>
 
