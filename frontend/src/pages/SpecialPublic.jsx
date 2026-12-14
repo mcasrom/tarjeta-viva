@@ -25,8 +25,8 @@ export default function SpecialPublic() {
       <div className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border shadow-[0_30px_90px_rgba(0,0,0,.28)]" style={{ borderColor: `${colors.accent}99`, backgroundColor: colors.secondary }}>
         <div className="px-6 pb-8 pt-9 sm:px-10 sm:pt-12">
           <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: colors.accent }}><span>{card.template_eyebrow || "Felicitación"}</span><span>Tarjeta Viva</span></div>
-          {card.image_url && <img src={card.image_url} alt="" className="mt-6 h-56 w-full rounded-2xl object-cover ring-1 ring-[#d2ad68]/30" />}
-          {card.album?.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2">{card.album.map((image, index) => <img key={image} src={image} alt={`Recuerdo ${index + 1}`} loading="lazy" className="h-24 w-full rounded-xl object-cover ring-1 ring-white/10 sm:h-32" />)}</div>}
+          {card.image_url && <img src={card.image_url} alt="" className="mt-6 max-h-96 w-full rounded-2xl bg-black/10 object-contain ring-1 ring-[#d2ad68]/30" />}
+          {card.album?.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2">{card.album.map((image, index) => <img key={image} src={image} alt={`Recuerdo ${index + 1}`} loading="lazy" className="h-24 w-full rounded-xl bg-black/10 object-contain ring-1 ring-white/10 sm:h-32" />)}</div>}
           <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
           <p className="mt-6 whitespace-pre-line text-[15px] leading-8 text-[#f4e8d3]/85">{card.message}</p>
           {card.video_url && <a href={card.video_url} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Ver vídeo ↗</a>}

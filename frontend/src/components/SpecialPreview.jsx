@@ -10,7 +10,7 @@ export default function SpecialPreview({ title, message, imageUrl, modality, tem
         <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: colors.accent }}>
           <span>{eyebrow}</span><span>{label}</span>
         </div>
-        {imageUrl && <img src={imageUrl} alt="" className="mt-5 h-36 w-full rounded-xl object-cover" />}
+        {imageUrl && <img src={imageUrl} alt="" className="mt-5 h-36 w-full rounded-xl bg-black/10 object-contain" />}
         <h2 className="mt-5 font-display text-3xl leading-[1.02] tracking-[-0.035em] sm:text-4xl">{title || 'Tu felicitación'}</h2>
         <p className="mt-4 whitespace-pre-line text-sm leading-7" style={{ color: `${colors.soft}d9` }}>{message || 'Escribe un mensaje cálido para compartir.'}</p>
         <div className="mt-6 flex items-center justify-between border-t pt-4 text-[9px] uppercase tracking-[0.18em]" style={{ borderColor: `${colors.accent}55`, color: colors.accent }}>
