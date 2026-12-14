@@ -327,12 +327,13 @@ export async function getSpecialTemplates() {
   return payload.data;
 }
 
-export async function createSpecialCard(form, imageFile = null) {
+export async function createSpecialCard(form, imageFile = null, albumFiles = []) {
   const body = new FormData();
   Object.entries(form).forEach(([key, value]) => {
     if (value !== undefined && value !== null) body.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
   });
   if (imageFile) body.append('image', imageFile);
+  for (const file of albumFiles || []) body.append('album', file);
   const payload = await request('/api/especial', { method: 'POST', body });
   return payload.data;
 }
@@ -354,12 +355,13 @@ export async function deleteSpecialCard(id, token) {
 export function specialCardPngUrl(id) { return url(`/api/especial/${encodeURIComponent(id)}/card.png`); }
 export function specialQrUrl(id) { return url(`/api/especial/${encodeURIComponent(id)}/qr.png`); }
 
-export async function updateSpecialCard(id, token, form, imageFile = null) {
+export async function updateSpecialCard(id, token, form, imageFile = null, albumFiles = []) {
   const body = new FormData();
   Object.entries(form).forEach(([key, value]) => {
     if (value !== undefined && value !== null) body.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
   });
   if (imageFile) body.append('image', imageFile);
+  for (const file of albumFiles || []) body.append('album', file);
   const payload = await request(`/api/especial/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'X-Edit-Token': token }, body });
   return payload.data;
 }

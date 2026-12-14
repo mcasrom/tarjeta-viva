@@ -13,6 +13,8 @@ export default function SpecialEdit() {
   const [extraLinks, setExtraLinks] = useState([]);
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState('');
+  const [albumFiles, setAlbumFiles] = useState([]);
+  const [albumPreviews, setAlbumPreviews] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -32,6 +34,12 @@ export default function SpecialEdit() {
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
+  function chooseAlbum(event) {
+    const files = Array.from(event.target.files || []).filter((file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 5 * 1024 * 1024).slice(0, 6);
+    albumPreviews.forEach((url) => URL.revokeObjectURL(url));
+    setAlbumFiles(files);
+    setAlbumPreviews(files.map((file) => URL.createObjectURL(file)));
+  }
   function chooseImage(event) {
     const file = event.target.files?.[0]; if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) { setError('Imagen no válida o demasiado grande.'); return; }
@@ -44,7 +52,7 @@ export default function SpecialEdit() {
     setLoading(true);
     try {
       const links = [form.link_web ? { label: 'Web', url: form.link_web } : null, form.link_social ? { label: 'Red social', url: form.link_social } : null, form.link_whatsapp ? { label: 'WhatsApp', url: form.link_whatsapp } : null, ...extraLinks].filter(Boolean);
-      const data = await updateSpecialCard(id, token, { ...form, links }, imageFile);
+      const data = await updateSpecialCard(id, token, { ...form, links }, imageFile, albumFiles);
       setCard(data); setSaved(true);
     } catch (err) { setError(err.message); } finally { setLoading(false); }
   }
@@ -61,6 +69,7 @@ export default function SpecialEdit() {
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-title">Título *</label><input id="edit-title" required minLength={2} maxLength={90} value={form.title} onChange={(e) => update('title', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-message">Mensaje *</label><textarea id="edit-message" required minLength={10} maxLength={1200} rows={6} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-image">Cambiar imagen (opcional)</label><input id="edit-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /></div>
+          <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-album">Cambiar álbum (opcional, hasta 6 fotos)</label><input id="edit-album" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={chooseAlbum} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" />{albumPreviews.length > 0 && <div className="mt-3 grid grid-cols-3 gap-2">{albumPreviews.map((url, index) => <img key={url} src={url} alt={`Recuerdo ${index + 1}`} className="h-20 w-full rounded-lg object-cover ring-1 ring-ink/10" />)}</div>}</div>
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-video">Vídeo (enlace opcional)</label><input id="edit-video" type="url" value={form.video_url} onChange={(e) => update('video_url', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
           <details className="rounded-xl border border-ink/10 bg-paper/60 p-4"><summary className="cursor-pointer text-xs font-semibold text-ink/70">Enlaces</summary><div className="mt-4 grid gap-3"><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-web">Web</label><input id="edit-web" type="url" value={form.link_web} onChange={(e) => update('link_web', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-social">Red social</label><input id="edit-social" type="url" value={form.link_social} onChange={(e) => update('link_social', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-wa">WhatsApp</label><input id="edit-wa" type="url" value={form.link_whatsapp} onChange={(e) => update('link_whatsapp', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>{card.modality === 'commercial' && <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-negocio">Negocio Visible</label><input id="edit-negocio" type="url" value={form.negocio_url} onChange={(e) => update('negocio_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>}</div></details>
           <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Confirmo que puedo publicar estos cambios mientras no retire la felicitación.</span></label>

@@ -152,6 +152,7 @@ CREATE TABLE IF NOT EXISTS special_cards (
   message TEXT NOT NULL,
   image_data TEXT NOT NULL DEFAULT '',
   image_mime TEXT NOT NULL DEFAULT '',
+  album TEXT NOT NULL DEFAULT '[]',
   video_url TEXT NOT NULL DEFAULT '',
   links TEXT NOT NULL DEFAULT '[]',
   negocio_url TEXT NOT NULL DEFAULT '',

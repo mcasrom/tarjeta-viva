@@ -18,6 +18,8 @@ export default function SpecialCreate() {
   });
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState('');
+  const [albumFiles, setAlbumFiles] = useState([]);
+  const [albumPreviews, setAlbumPreviews] = useState([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [created, setCreated] = useState(null);
@@ -28,13 +30,20 @@ export default function SpecialCreate() {
   }, []);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  useEffect(() => () => { albumPreviews.forEach((url) => URL.revokeObjectURL(url)); }, [albumPreviews]);
 
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
 
   function chooseTemplate(id) {
-    const defaultTitles = { christmas: 'Feliz Navidad', birthday: 'Feliz Cumpleaños', anniversary: 'Feliz Aniversario', thanks: 'Gracias', retirement: 'Feliz Jubilación' };
+    const defaultTitles = { christmas: 'Feliz Navidad', birthday: 'Feliz Cumpleaños', anniversary: 'Feliz Aniversario', thanks: 'Gracias', retirement: 'Feliz Jubilación', newyear: 'Feliz Año Nuevo', wedding: '¡Enhorabuena!', newborn: '¡Bienvenido/a!', father: 'Feliz Día del Padre', mother: 'Feliz Día de la Madre', condolence: 'En memoria' };
     const defaultMessages = {
       christmas: 'Que la Navidad os traiga calma, encuentros y motivos para brindar.\n\nCon cariño,',
+      newyear: 'Que el año nuevo traiga salud, encuentros y proyectos que merezcan la pena.\n\n¡Feliz Año Nuevo!',
+      wedding: 'Que la alegría de este día os acompañe siempre.\n\n¡Enhorabuena!',
+      newborn: 'Bienvenido/a a casa. Que crezcas rodeado/a de calma, salud y mucho amor.\n\nCon cariño,',
+      father: 'Gracias por todo lo que nos enseñaste, también con el ejemplo.\n\n¡Feliz Día del Padre!',
+      mother: 'Gracias por tu cuidado, tu paciencia y tu forma de sostenernos.\n\n¡Feliz Día de la Madre!',
+      condolence: 'Con todo nuestro cariño y nuestro recuerdo para siempre.\n\nEn memoria,',
       birthday: 'Que tengas un día precioso y un año lleno de cosas buenas.\n\n¡Feliz cumpleaños!',
       anniversary: 'Que sigamos celebrando muchos años más, con los mismos motivos y más calma.\n\n¡Feliz aniversario!',
       thanks: 'Gracias por tu tiempo, tu apoyo y tu confianza.\n\nCon cariño,',
@@ -63,6 +72,13 @@ export default function SpecialCreate() {
     setPreview(URL.createObjectURL(file));
   }
 
+  function chooseAlbum(event) {
+    const files = Array.from(event.target.files || []).filter((file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 5 * 1024 * 1024).slice(0, 6);
+    albumPreviews.forEach((url) => URL.revokeObjectURL(url));
+    setAlbumFiles(files);
+    setAlbumPreviews(files.map((file) => URL.createObjectURL(file)));
+  }
+
   async function submit(event) {
     event.preventDefault();
     setError('');
@@ -74,7 +90,7 @@ export default function SpecialCreate() {
         form.link_social ? { label: 'Red social', url: form.link_social } : null,
         form.link_whatsapp ? { label: 'WhatsApp', url: form.link_whatsapp } : null,
       ].filter(Boolean);
-      const data = await createSpecialCard({ ...form, links }, imageFile);
+      const data = await createSpecialCard({ ...form, links }, imageFile, albumFiles);
       setCreated(data);
       const token = data.manage_url?.split('#')[1] || '';
       if (token) { try { localStorage.setItem(`special-token-${data.id}`, token); } catch { /* sin almacenamiento */ } }
@@ -121,7 +137,7 @@ export default function SpecialCreate() {
   return (
     <Layout compact>
       <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-16">
-        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark">Tarjetas Especiales · Felicitaciones con QR</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark">Tarjeta Viva Especiales · Felicitaciones con QR</p>
         <div className="mt-3 max-w-3xl">
           <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una felicitación que se abre con un gesto.</h1>
           <p className="mt-5 text-sm leading-7 text-ink/65">Crea una tarjeta para Navidad, añade tu mensaje, una imagen y tus enlaces. La compartes por WhatsApp o la imprimes con un QR; quien la recibe la abre en el móvil sin registro ni instalación.</p>
@@ -139,13 +155,23 @@ export default function SpecialCreate() {
               </div>
             </div>
             <div>
-              <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-template">Diseño</label>
-              <select id="special-template" value={form.template} onChange={(e) => chooseTemplate(e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay">{templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</select>
-              <p className="mt-1 text-[10px] text-ink/45">Primera plantilla: Navidad. Próximamente cumpleaños, aniversarios y agradecimientos.</p>
+              <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70">Ocasión y diseño</span>
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                {templates.map((template) => {
+                  const selected = form.template === template.id;
+                  return <button key={template.id} type="button" onClick={() => chooseTemplate(template.id)} aria-pressed={selected} className={`rounded-xl border p-3 text-left transition ${selected ? 'border-clay ring-2 ring-clay/20' : 'border-ink/10 hover:border-ink/25'}`} style={{ backgroundColor: template.background, color: template.text }}>
+                    <span className="block text-[8px] font-bold uppercase tracking-[0.14em]" style={{ color: template.accent }}>{template.eyebrow || template.name}</span>
+                    <strong className="mt-1 block text-xs font-semibold">{template.name}</strong>
+                    <span className="mt-3 block h-1 w-8 rounded-full" style={{ backgroundColor: template.accent }} />
+                  </button>;
+                })}
+              </div>
+              <p className="mt-2 text-[10px] text-ink/45">Elige una ocasión; el mensaje y los colores se adaptan. Puedes cambiarlo después.</p>
             </div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-title">Título *</label><input id="special-title" required minLength={2} maxLength={90} value={form.title} onChange={(e) => update('title', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-message">Mensaje *</label><textarea id="special-message" required minLength={10} maxLength={1200} rows={6} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-image">Imagen o logotipo (opcional)</label><input id="special-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /><p className="mt-1 text-[10px] text-ink/45">JPEG, PNG o WebP · máx. 5 MB. Se reencoda y se eliminan metadatos.</p></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-album">Álbum de recuerdos (opcional, hasta 6 fotos)</label><input id="special-album" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={chooseAlbum} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /><p className="mt-1 text-[10px] text-ink/45">Se mostrarán como galería en la felicitación. Cada foto: máx. 5 MB.</p>{albumPreviews.length > 0 && <div className="mt-3 grid grid-cols-3 gap-2">{albumPreviews.map((url, index) => <img key={url} src={url} alt={`Recuerdo ${index + 1}`} className="h-20 w-full rounded-lg object-cover ring-1 ring-ink/10" />)}</div>}</div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-video">Vídeo (enlace opcional)</label><input id="special-video" type="url" value={form.video_url} onChange={(e) => update('video_url', e.target.value)} placeholder="https://…" className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /><p className="mt-1 text-[10px] text-ink/45">Se muestra como enlace externo; no se incrusta contenido ejecutable.</p></div>
             <details className="rounded-xl border border-ink/10 bg-paper/60 p-4">
               <summary className="cursor-pointer text-xs font-semibold text-ink/70">Enlaces de contacto o redes (opcional)</summary>

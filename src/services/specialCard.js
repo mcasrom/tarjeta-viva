@@ -26,8 +26,10 @@ async function specialCardPng(row, baseUrl) {
   const qr = await generateQrPng(url);
   const qrB64 = qr.toString('base64');
   let image = '';
-  if (row.image_data) {
-    const source = Buffer.from(row.image_data, 'base64');
+  let imageData = row.image_data || '';
+  if (!imageData) { try { imageData = JSON.parse(row.album || '[]')[0]?.data || ''; } catch { imageData = ''; } }
+  if (imageData) {
+    const source = Buffer.from(imageData, 'base64');
     const jpeg = await sharp(source).resize(360, 284, { fit: 'cover' }).jpeg({ quality: 85 }).toBuffer();
     image = `data:image/jpeg;base64,${jpeg.toString('base64')}`;
   }

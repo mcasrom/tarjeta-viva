@@ -8,8 +8,30 @@ const { specialCardPng } = require('../services/specialCard');
 
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas felicitaciones; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 1 } });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 7 } });
+const uploadFields = upload.fields([{ name: 'image', maxCount: 1 }, { name: 'album', maxCount: 6 }]);
 const token = (req) => req.get('x-edit-token') || '';
+
+async function processImage(file, maxSize = 1400, quality = 82, maxBytes = 1_500_000) {
+  const meta = await sharp(file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
+  if (!meta.width || !meta.height || Math.max(meta.width, meta.height) < 200) {
+    const error = new Error('La imagen es demasiado pequeña'); error.status = 400; throw error;
+  }
+  const output = await sharp(file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 })
+    .rotate().resize({ width: maxSize, height: maxSize, fit: 'inside', withoutEnlargement: true })
+    .webp({ quality }).toBuffer({ resolveWithObject: true });
+  if (output.data.length > maxBytes) {
+    const error = new Error('La imagen procesada es demasiado grande'); error.status = 413; throw error;
+  }
+  return { data: output.data.toString('base64'), mime: 'image/webp', bytes: output.info.size };
+}
+
+function payload(req, links) {
+  return {
+    modality: req.body?.modality, template: req.body?.template, title: req.body?.title, message: req.body?.message,
+    video_url: req.body?.video_url || '', links, negocio_url: req.body?.negocio_url || '',
+  };
+}
 
 function specialRouter() {
   const router = express.Router();
@@ -21,78 +43,48 @@ function specialRouter() {
   });
 
   router.post('/', createLimiter, (req, res, next) => {
-    upload.single('image')(req, res, async (uploadError) => {
-      if (uploadError) return res.status(400).json({ error: 'La imagen supera 5 MB o no es válida' });
+    uploadFields(req, res, async (uploadError) => {
+      if (uploadError) return res.status(400).json({ error: 'Las imágenes superan 5 MB o no son válidas' });
       if (String(req.body?._hp || '').trim()) return res.status(202).json({ ok: true });
       const consent = req.body?.consent === true || req.body?.consent === 'true' || req.body?.consent === 'on';
       if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la felicitación' });
       let links = [];
       try { links = JSON.parse(String(req.body?.links || '[]')); } catch { return res.status(400).json({ error: 'Enlaces no válidos' }); }
-      let image = null;
       try {
-        if (req.file) {
-          const meta = await sharp(req.file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
-          if (!meta.width || !meta.height || Math.max(meta.width, meta.height) < 200) return res.status(400).json({ error: 'La imagen es demasiado pequeña' });
-          const output = await sharp(req.file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 })
-            .rotate()
-            .resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true })
-            .webp({ quality: 82 })
-            .toBuffer({ resolveWithObject: true });
-          if (output.data.length > 1_500_000) return res.status(413).json({ error: 'La imagen procesada es demasiado grande' });
-          image = { data: output.data.toString('base64'), mime: 'image/webp', bytes: output.info.size };
-        }
-      } catch (error) {
-        console.error('special image', error.message);
-        return res.status(400).json({ error: 'La imagen no es válida' });
-      }
-      try {
-        const result = service(req).create({
-          modality: req.body?.modality,
-          template: req.body?.template,
-          title: req.body?.title,
-          message: req.body?.message,
-          video_url: req.body?.video_url || '',
-          links,
-          negocio_url: req.body?.negocio_url || '',
-        }, image);
+        const image = req.files?.image?.[0] ? await processImage(req.files.image[0]) : null;
+        const albumFiles = (req.files?.album || []).slice(0, 6);
+        const album = [];
+        for (const file of albumFiles) album.push(await processImage(file, 1200, 80, 1_200_000));
+        const result = service(req).create(payload(req, links), image, album);
         if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
         return res.status(201).json({ data: result.data });
       } catch (error) {
+        if (error.status) return res.status(error.status).json({ error: error.message });
         console.error('special create', error.message);
-        return next(error);
+        return res.status(400).json({ error: 'No se pudieron procesar las imágenes' });
       }
     });
   });
 
   router.patch('/:id', writeLimiter, (req, res, next) => {
-    upload.single('image')(req, res, async (uploadError) => {
-      if (uploadError) return res.status(400).json({ error: 'La imagen supera 5 MB o no es válida' });
+    uploadFields(req, res, async (uploadError) => {
+      if (uploadError) return res.status(400).json({ error: 'Las imágenes superan 5 MB o no son válidas' });
       const consent = req.body?.consent === true || req.body?.consent === 'true' || req.body?.consent === 'on';
       if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la felicitación' });
       let links = [];
       try { links = JSON.parse(String(req.body?.links || '[]')); } catch { return res.status(400).json({ error: 'Enlaces no válidos' }); }
-      let image = null;
       try {
-        if (req.file) {
-          const meta = await sharp(req.file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
-          if (!meta.width || !meta.height || Math.max(meta.width, meta.height) < 200) return res.status(400).json({ error: 'La imagen es demasiado pequeña' });
-          const output = await sharp(req.file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 })
-            .rotate().resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
-          if (output.data.length > 1_500_000) return res.status(413).json({ error: 'La imagen procesada es demasiado grande' });
-          image = { data: output.data.toString('base64'), mime: 'image/webp', bytes: output.info.size };
-        }
-      } catch (error) {
-        console.error('special image update', error.message);
-        return res.status(400).json({ error: 'La imagen no es válida' });
-      }
-      try {
-        const result = service(req).update(req.params.id, token(req), {
-          modality: req.body?.modality, template: req.body?.template, title: req.body?.title, message: req.body?.message,
-          video_url: req.body?.video_url || '', links, negocio_url: req.body?.negocio_url || '',
-        }, image);
+        const image = req.files?.image?.[0] ? await processImage(req.files.image[0]) : null;
+        const albumFiles = (req.files?.album || []).slice(0, 6);
+        const album = albumFiles.length ? [] : null;
+        if (album) for (const file of albumFiles) album.push(await processImage(file, 1200, 80, 1_200_000));
+        const result = service(req).update(req.params.id, token(req), payload(req, links), image, album);
         if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
         return res.json({ data: result.data });
-      } catch (error) { return next(error); }
+      } catch (error) {
+        if (error.status) return res.status(error.status).json({ error: error.message });
+        return next(error);
+      }
     });
   });
 
@@ -104,6 +96,15 @@ function specialRouter() {
 
   router.get('/:id/image', (req, res) => {
     const image = service(req).image(req.params.id);
+    if (!image) return res.status(404).end();
+    res.set('Content-Type', image.mime).set('Cache-Control', 'public, max-age=3600');
+    return res.send(Buffer.from(image.data, 'base64'));
+  });
+
+  router.get('/:id/album/:index', (req, res) => {
+    const index = Number(req.params.index);
+    if (!Number.isInteger(index) || index < 0) return res.status(404).end();
+    const image = service(req).albumImage(req.params.id, index);
     if (!image) return res.status(404).end();
     res.set('Content-Type', image.mime).set('Cache-Control', 'public, max-age=3600');
     return res.send(Buffer.from(image.data, 'base64'));

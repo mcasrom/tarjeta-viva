@@ -8,6 +8,12 @@ const SPECIAL_TEMPLATES = [
   { id: 'anniversary', name: 'Aniversario', occasion: 'anniversary', eyebrow: 'Feliz Aniversario', background: '#13253d', secondary: '#1d3554', accent: '#e0b56b', text: '#fff8ef', soft: '#f2e6d4' },
   { id: 'thanks', name: 'Agradecimiento', occasion: 'thanks', eyebrow: 'Gracias', background: '#1f3b32', secondary: '#2b5143', accent: '#d7b27a', text: '#fff8ef', soft: '#efe5d4' },
   { id: 'retirement', name: 'Jubilación', occasion: 'retirement', eyebrow: 'Feliz Jubilación', background: '#3b2d34', secondary: '#57434a', accent: '#d8b58a', text: '#fff8ef', soft: '#f2e5dc' },
+  { id: 'newyear', name: 'Año Nuevo', occasion: 'newyear', eyebrow: 'Feliz Año Nuevo', background: '#0e2238', secondary: '#1b3557', accent: '#e8c67a', text: '#fff8ef', soft: '#f1e5cf' },
+  { id: 'wedding', name: 'Boda', occasion: 'wedding', eyebrow: '¡Enhorabuena!', background: '#4a2a2f', secondary: '#63383e', accent: '#e6c3a0', text: '#fff8ef', soft: '#f7e8dd' },
+  { id: 'newborn', name: 'Nacimiento', occasion: 'newborn', eyebrow: '¡Bienvenido/a!', background: '#203a46', secondary: '#2b4f5f', accent: '#e8d4a8', text: '#fff8ef', soft: '#eaf1ef' },
+  { id: 'father', name: 'Día del Padre', occasion: 'father', eyebrow: 'Feliz Día del Padre', background: '#2f3b2f', secondary: '#405040', accent: '#d5b17a', text: '#fff8ef', soft: '#eee5d4' },
+  { id: 'mother', name: 'Día de la Madre', occasion: 'mother', eyebrow: 'Feliz Día de la Madre', background: '#4a2833', secondary: '#663746', accent: '#efc4b1', text: '#fff8ef', soft: '#f7e7df' },
+  { id: 'condolence', name: 'Condolencias', occasion: 'condolence', eyebrow: 'En memoria', background: '#2f3438', secondary: '#3f464b', accent: '#c9c0b0', text: '#f7f4ef', soft: '#d9d4ca' },
 ];
 const MODALITIES = ['personal', 'institutional', 'commercial'];
 const httpUrl = z.string().trim().max(500).refine((value) => {
@@ -27,6 +33,8 @@ const specialSchema = z.object({
 function publicSpecial(row, baseUrl) {
   let links = [];
   try { links = JSON.parse(row.links || '[]'); } catch { links = []; }
+  let album = [];
+  try { album = JSON.parse(row.album || '[]'); } catch { album = []; }
   const template = SPECIAL_TEMPLATES.find((item) => item.id === row.template) || SPECIAL_TEMPLATES[0];
   return {
     id: row.id,
@@ -42,6 +50,7 @@ function publicSpecial(row, baseUrl) {
     negocio_url: row.negocio_url || '',
     public_url: `${baseUrl}/felicitacion/${row.id}`,
     image_url: row.image_data ? `${baseUrl}/api/especial/${row.id}/image` : '',
+    album: album.map((_, index) => `${baseUrl}/api/especial/${row.id}/album/${index}`),
     qr_url: `${baseUrl}/api/especial/${row.id}/qr.png`,
     card_url: `${baseUrl}/api/especial/${row.id}/card.png`,
     created_at: row.created_at,
@@ -50,16 +59,16 @@ function publicSpecial(row, baseUrl) {
 
 function createSpecialService(db, baseUrl) {
   const insert = db.prepare(`INSERT INTO special_cards
-    (id, template, modality, title, message, image_data, image_mime, video_url, links, negocio_url, published, access_token_hash, created_at, updated_at)
-    VALUES (@id, @template, @modality, @title, @message, @image_data, @image_mime, @video_url, @links, @negocio_url, 1, @access_token_hash, @created_at, @updated_at)`);
+    (id, template, modality, title, message, image_data, image_mime, album, video_url, links, negocio_url, published, access_token_hash, created_at, updated_at)
+    VALUES (@id, @template, @modality, @title, @message, @image_data, @image_mime, @album, @video_url, @links, @negocio_url, 1, @access_token_hash, @created_at, @updated_at)`);
   const byId = db.prepare('SELECT * FROM special_cards WHERE id = ? AND published = 1');
   const byIdAny = db.prepare('SELECT * FROM special_cards WHERE id = ?');
   const remove = db.prepare('DELETE FROM special_cards WHERE id = ?');
-  const update = db.prepare(`UPDATE special_cards SET template=@template, modality=@modality, title=@title, message=@message, video_url=@video_url, links=@links, negocio_url=@negocio_url, image_data=COALESCE(@image_data, image_data), image_mime=COALESCE(@image_mime, image_mime), updated_at=@updated_at WHERE id=@id`);
+  const update = db.prepare(`UPDATE special_cards SET template=@template, modality=@modality, title=@title, message=@message, video_url=@video_url, links=@links, negocio_url=@negocio_url, image_data=COALESCE(@image_data, image_data), image_mime=COALESCE(@image_mime, image_mime), album=COALESCE(@album, album), updated_at=@updated_at WHERE id=@id`);
   return {
     templates: SPECIAL_TEMPLATES,
     modalities: MODALITIES,
-    create(input, image = null) {
+    create(input, image = null, album = []) {
       const parsed = specialSchema.safeParse(input);
       if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
       const data = parsed.data;
@@ -74,6 +83,7 @@ function createSpecialService(db, baseUrl) {
         message: data.message,
         image_data: image?.data || '',
         image_mime: image?.mime || '',
+        album: JSON.stringify(album || []),
         video_url: data.video_url || '',
         links: JSON.stringify(data.links || []),
         negocio_url: data.negocio_url || '',
@@ -96,12 +106,20 @@ function createSpecialService(db, baseUrl) {
       if (!row || !row.image_data) return null;
       return { data: row.image_data, mime: row.image_mime || 'image/webp' };
     },
+    albumImage(id, index) {
+      const row = byId.get(id);
+      if (!row) return null;
+      let album = [];
+      try { album = JSON.parse(row.album || '[]'); } catch { album = []; }
+      const item = album[index];
+      return item?.data ? { data: item.data, mime: item.mime || 'image/webp' } : null;
+    },
     owner(id, token) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
       return { ok: true, data: { ...publicSpecial(row, baseUrl), manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
     },
-    update(id, token, input, image = null) {
+    update(id, token, input, image = null, album = null) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
       const parsed = specialSchema.safeParse(input);
@@ -118,6 +136,7 @@ function createSpecialService(db, baseUrl) {
         negocio_url: data.negocio_url || '',
         image_data: image?.data || null,
         image_mime: image?.mime || null,
+        album: album ? JSON.stringify(album) : null,
         updated_at: new Date().toISOString(),
       });
       return { ok: true, data: { ...publicSpecial(byIdAny.get(id), baseUrl), manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
