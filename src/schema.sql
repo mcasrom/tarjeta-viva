@@ -158,6 +158,7 @@ CREATE TABLE IF NOT EXISTS special_cards (
   negocio_url TEXT NOT NULL DEFAULT '',
   published INTEGER NOT NULL DEFAULT 1,
   access_token_hash TEXT NOT NULL,
+  owner_email TEXT NOT NULL DEFAULT '',
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL
 );

@@ -365,3 +365,7 @@ export async function updateSpecialCard(id, token, form, imageFile = null, album
   const payload = await request(`/api/especial/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'X-Edit-Token': token }, body });
   return payload.data;
 }
+
+export async function recoverSpecial(email) {
+  return request('/api/especial/recovery', { method: 'POST', body: JSON.stringify({ email }) });
+}

@@ -28,6 +28,7 @@ const specialSchema = z.object({
   video_url: z.union([z.literal(''), httpUrl]).optional().default(''),
   links: z.array(linkSchema).max(6).optional().default([]),
   negocio_url: z.union([z.literal(''), httpUrl]).optional().default(''),
+  owner_email: z.union([z.literal(''), z.string().trim().email('Email no válido').max(160)]).optional().default(''),
 });
 
 function publicSpecial(row, baseUrl) {
@@ -59,11 +60,13 @@ function publicSpecial(row, baseUrl) {
 
 function createSpecialService(db, baseUrl) {
   const insert = db.prepare(`INSERT INTO special_cards
-    (id, template, modality, title, message, image_data, image_mime, album, video_url, links, negocio_url, published, access_token_hash, created_at, updated_at)
-    VALUES (@id, @template, @modality, @title, @message, @image_data, @image_mime, @album, @video_url, @links, @negocio_url, 1, @access_token_hash, @created_at, @updated_at)`);
+    (id, template, modality, title, message, image_data, image_mime, album, video_url, links, negocio_url, published, access_token_hash, owner_email, created_at, updated_at)
+    VALUES (@id, @template, @modality, @title, @message, @image_data, @image_mime, @album, @video_url, @links, @negocio_url, 1, @access_token_hash, @owner_email, @created_at, @updated_at)`);
   const byId = db.prepare('SELECT * FROM special_cards WHERE id = ? AND published = 1');
   const byIdAny = db.prepare('SELECT * FROM special_cards WHERE id = ?');
   const remove = db.prepare('DELETE FROM special_cards WHERE id = ?');
+  const byEmail = db.prepare('SELECT * FROM special_cards WHERE lower(owner_email) = lower(?) ORDER BY created_at DESC');
+  const rotateToken = db.prepare('UPDATE special_cards SET access_token_hash = ?, updated_at = ? WHERE id = ?');
   const update = db.prepare(`UPDATE special_cards SET template=@template, modality=@modality, title=@title, message=@message, video_url=@video_url, links=@links, negocio_url=@negocio_url, image_data=COALESCE(@image_data, image_data), image_mime=COALESCE(@image_mime, image_mime), album=COALESCE(@album, album), updated_at=@updated_at WHERE id=@id`);
   return {
     templates: SPECIAL_TEMPLATES,
@@ -88,6 +91,7 @@ function createSpecialService(db, baseUrl) {
         links: JSON.stringify(data.links || []),
         negocio_url: data.negocio_url || '',
         access_token_hash: tokenHash(token),
+        owner_email: String(data.owner_email || '').trim().toLowerCase(),
         created_at: now,
         updated_at: now,
       });
@@ -140,6 +144,18 @@ function createSpecialService(db, baseUrl) {
         updated_at: new Date().toISOString(),
       });
       return { ok: true, data: { ...publicSpecial(byIdAny.get(id), baseUrl), manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
+    },
+    requestRecovery(email) {
+      const normalized = String(email || '').trim().toLowerCase();
+      if (!normalized || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized)) return { ok: false, status: 400, error: 'Email no válido' };
+      const rows = byEmail.all(normalized);
+      const now = new Date().toISOString();
+      const items = rows.map((row) => {
+        const fresh = newEditToken();
+        rotateToken.run(tokenHash(fresh), now, row.id);
+        return { ...publicSpecial(row, baseUrl), manage_url: `${baseUrl}/felicitacion/${row.id}/gestion#${fresh}` };
+      });
+      return { ok: true, email: normalized, items };
     },
     remove(id, token) {
       const row = byIdAny.get(id);

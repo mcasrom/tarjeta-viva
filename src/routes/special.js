@@ -5,9 +5,11 @@ const sharp = require('sharp');
 const { createSpecialService } = require('../services/special');
 const { generateQrPng } = require('../services/qr');
 const { specialCardPng } = require('../services/specialCard');
+const { emailConfigured, sendSpecialListEmail } = require('../services/email');
 
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas felicitaciones; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
+const recoveryLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas solicitudes; prueba más tarde.' } });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 7 } });
 const uploadFields = upload.fields([{ name: 'image', maxCount: 1 }, { name: 'album', maxCount: 6 }]);
 const token = (req) => req.get('x-edit-token') || '';
@@ -29,7 +31,7 @@ async function processImage(file, maxSize = 1400, quality = 82, maxBytes = 1_500
 function payload(req, links) {
   return {
     modality: req.body?.modality, template: req.body?.template, title: req.body?.title, message: req.body?.message,
-    video_url: req.body?.video_url || '', links, negocio_url: req.body?.negocio_url || '',
+    video_url: req.body?.video_url || '', links, negocio_url: req.body?.negocio_url || '', owner_email: req.body?.owner_email || '',
   };
 }
 
@@ -86,6 +88,17 @@ function specialRouter() {
         return next(error);
       }
     });
+  });
+
+  router.post('/recovery', recoveryLimiter, async (req, res) => {
+    if (!emailConfigured()) return res.status(503).json({ error: 'La recuperación por email no está configurada' });
+    const result = service(req).requestRecovery(req.body?.email);
+    if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    if (result.items.length) {
+      try { await sendSpecialListEmail(result.email, result.items); }
+      catch (error) { console.error('special recovery email', error.message); }
+    }
+    return res.status(202).json({ ok: true, message: 'Si existe alguna felicitación con ese email, recibirás los enlaces.' });
   });
 
   router.get('/:id', (req, res) => {

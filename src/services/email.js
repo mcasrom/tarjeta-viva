@@ -52,6 +52,29 @@ async function sendCardListEmail(email, link) {
   return true;
 }
 
+async function sendSpecialListEmail(email, items) {
+  if (!emailConfigured()) return false;
+  const list = items.map((item) => `· ${item.title}\n  ${item.manage_url}\n  ${item.public_url}`).join('\n\n');
+  const html = items.map((item) => `<p><strong>${escapeHtml(item.title)}</strong><br><a href="${item.manage_url}">Gestionar felicitación</a><br><a href="${item.public_url}">Ver felicitación</a></p>`).join('');
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'User-Agent': 'tarjeta-viva/0.6' },
+    body: JSON.stringify({
+      from: process.env.VUELVEQR_FROM || process.env.RECOVERY_FROM,
+      to: [email],
+      subject: 'Tus felicitaciones de Tarjeta Viva',
+      text: `Has solicitado recuperar la gestión de tus felicitaciones.\n\n${list}\n\nNo compartas estos enlaces: permiten editar o retirar una felicitación. Si no lo has solicitado, ignora este correo.`,
+      html: `<p>Has solicitado recuperar la gestión de tus <strong>felicitaciones</strong>.</p>${html}<p>No compartas estos enlaces: permiten editar o retirar una felicitación. Si no lo has solicitado, ignora este correo.</p>`,
+    }),
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Resend ${response.status}: ${body.slice(0, 200)}`);
+  }
+  console.info('special list email accepted by provider');
+  return true;
+}
+
 function escapeHtml(value) {
   return String(value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
@@ -144,4 +167,4 @@ async function sendVuelveQRManageEmail(email, items) {
   return true;
 }
 
-module.exports = { emailConfigured, sendRecoveryEmail, sendCardListEmail, sendVuelveQRActivation, sendVuelveQRMessage, sendVuelveQRManageEmail };
+module.exports = { emailConfigured, sendRecoveryEmail, sendCardListEmail, sendSpecialListEmail, sendVuelveQRActivation, sendVuelveQRMessage, sendVuelveQRManageEmail };
