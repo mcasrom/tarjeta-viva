@@ -67,7 +67,7 @@ function createSpecialService(db, baseUrl) {
   const remove = db.prepare('DELETE FROM special_cards WHERE id = ?');
   const byEmail = db.prepare('SELECT * FROM special_cards WHERE lower(owner_email) = lower(?) ORDER BY created_at DESC');
   const rotateToken = db.prepare('UPDATE special_cards SET access_token_hash = ?, updated_at = ? WHERE id = ?');
-  const update = db.prepare(`UPDATE special_cards SET template=@template, modality=@modality, title=@title, message=@message, video_url=@video_url, links=@links, negocio_url=@negocio_url, image_data=COALESCE(@image_data, image_data), image_mime=COALESCE(@image_mime, image_mime), album=COALESCE(@album, album), updated_at=@updated_at WHERE id=@id`);
+  const update = db.prepare(`UPDATE special_cards SET template=@template, modality=@modality, title=@title, message=@message, video_url=@video_url, links=@links, negocio_url=@negocio_url, owner_email=@owner_email, image_data=COALESCE(@image_data, image_data), image_mime=COALESCE(@image_mime, image_mime), album=COALESCE(@album, album), updated_at=@updated_at WHERE id=@id`);
   return {
     templates: SPECIAL_TEMPLATES,
     modalities: MODALITIES,
@@ -121,7 +121,7 @@ function createSpecialService(db, baseUrl) {
     owner(id, token) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
-      return { ok: true, data: { ...publicSpecial(row, baseUrl), manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
+      return { ok: true, data: { ...publicSpecial(row, baseUrl), owner_email: row.owner_email || '', manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
     },
     update(id, token, input, image = null, album = null) {
       const row = byIdAny.get(id);
@@ -138,6 +138,7 @@ function createSpecialService(db, baseUrl) {
         video_url: data.video_url || '',
         links: JSON.stringify(data.links || []),
         negocio_url: data.negocio_url || '',
+        owner_email: String(data.owner_email || '').trim().toLowerCase(),
         image_data: image?.data || null,
         image_mime: image?.mime || null,
         album: album ? JSON.stringify(album) : null,
