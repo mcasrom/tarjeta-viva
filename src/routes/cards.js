@@ -7,6 +7,7 @@ const { createCheckout } = require('../services/billing');
 const { emailConfigured, sendRecoveryEmail, sendCardListEmail } = require('../services/email');
 const { generateQrPng, generateQrSvg } = require('../services/qr');
 const { renderOgSvg } = require('../services/og');
+const { consume, emailKey } = require('../services/usage');
 
 const createLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -40,6 +41,7 @@ function cardsRouter() {
   const router = express.Router();
 
   router.post('/', createLimiter, (req, res) => {
+    if (!consume(req.app.locals.db, 'cards', Number(process.env.DAILY_CARDS_LIMIT || 1000))) return res.status(429).json({ error: 'Cupo diario de tarjetas alcanzado; prueba mañana.' });
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
     const result = service.create(req.body || {});
     if (!result.ok) return res.status(400).json({ error: result.error });
@@ -110,6 +112,8 @@ function cardsRouter() {
   }));
 
   router.post('/mine/request', recoveryLimiter, async (req, res) => {
+    const listEmail = String(req.body?.email || '').trim().toLowerCase();
+    if (listEmail && !consume(req.app.locals.db, emailKey('card_list', listEmail), 5)) return res.status(202).json({ ok: true, message: 'Si el email existe, recibirás un enlace con tus tarjetas.' });
     if (!emailConfigured()) return res.status(503).json({ error: 'La recuperación por email no está configurada' });
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
     const result = service.requestList(req.body?.email);
@@ -132,6 +136,8 @@ function cardsRouter() {
   });
 
   router.post('/recover/request', recoveryLimiter, async (req, res) => {
+    const recoveryEmail = String(req.body?.email || '').trim().toLowerCase();
+    if (recoveryEmail && !consume(req.app.locals.db, emailKey('card_recovery', recoveryEmail), 5)) return res.status(202).json({ ok: true, message: 'Si existe una tarjeta con ese email, recibirás un enlace de recuperación.' });
     if (!emailConfigured()) return res.status(503).json({ error: 'La recuperación por email no está configurada' });
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
     const result = service.requestRecovery(req.body?.email);

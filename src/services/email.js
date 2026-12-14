@@ -1,9 +1,22 @@
+const DAILY_EMAIL_LIMIT = Number(process.env.DAILY_EMAIL_LIMIT || 200);
+let emailBudgetDay = '';
+let emailBudgetCount = 0;
+
+function emailBudget() {
+  const day = new Date().toISOString().slice(0, 10);
+  if (emailBudgetDay !== day) { emailBudgetDay = day; emailBudgetCount = 0; }
+  if (emailBudgetCount >= DAILY_EMAIL_LIMIT) return false;
+  emailBudgetCount += 1;
+  return true;
+}
+
 function emailConfigured() {
   return Boolean(process.env.RESEND_API_KEY && process.env.RECOVERY_FROM);
 }
 
 async function sendRecoveryEmail(email, link) {
   if (!emailConfigured()) return false;
+  if (!emailBudget()) throw new Error('Límite diario de correos alcanzado');
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -29,6 +42,7 @@ async function sendRecoveryEmail(email, link) {
 
 async function sendCardListEmail(email, link) {
   if (!emailConfigured()) return false;
+  if (!emailBudget()) throw new Error('Límite diario de correos alcanzado');
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -54,6 +68,7 @@ async function sendCardListEmail(email, link) {
 
 async function sendSpecialListEmail(email, items) {
   if (!emailConfigured()) return false;
+  if (!emailBudget()) throw new Error('Límite diario de correos alcanzado');
   const list = items.map((item) => `· ${item.title}\n  ${item.manage_url}\n  ${item.public_url}`).join('\n\n');
   const html = items.map((item) => `<p><strong>${escapeHtml(item.title)}</strong><br><a href="${item.manage_url}">Gestionar felicitación</a><br><a href="${item.public_url}">Ver felicitación</a></p>`).join('');
   const response = await fetch('https://api.resend.com/emails', {
@@ -81,6 +96,7 @@ function escapeHtml(value) {
 
 async function sendVuelveQRActivation(email, link, label) {
   if (!emailConfigured()) return false;
+  if (!emailBudget()) throw new Error('Límite diario de correos alcanzado');
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: {
@@ -110,6 +126,7 @@ function subjectSafe(value) {
 
 async function sendVuelveQRMessage(email, label, message, finderName, finderContact, photo = null) {
   if (!emailConfigured()) return false;
+  if (!emailBudget()) throw new Error('Límite diario de correos alcanzado');
   const contactLine = finderContact
     ? 'Si quieres contactar con quien avisa, usa el nombre o contacto indicado arriba. No respondas a este correo.'
     : 'No respondas a este correo. No se ha compartido ningún contacto con quien encontró el objeto.';
@@ -142,6 +159,7 @@ async function sendVuelveQRMessage(email, label, message, finderName, finderCont
 
 async function sendVuelveQRManageEmail(email, items) {
   if (!emailConfigured()) return false;
+  if (!emailBudget()) throw new Error('Límite diario de correos alcanzado');
   const list = items.map((item) => `· ${item.label}${item.active ? '' : ' (desactivado)'}\n  ${item.edit_url}`).join('\n\n');
   const html = items.map((item) => `<p><strong>${escapeHtml(item.label)}</strong>${item.active ? '' : ' (desactivado)'}<br><a href="${item.edit_url}">Gestionar VuelveQR</a></p>`).join('');
   const response = await fetch('https://api.resend.com/emails', {

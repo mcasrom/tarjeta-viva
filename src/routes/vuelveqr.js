@@ -5,6 +5,7 @@ const sharp = require('sharp');
 const { createVuelveQRService } = require('../services/vuelveqr');
 const { generateQrPng, generateQrSvg } = require('../services/qr');
 const { emailConfigured, sendVuelveQRActivation, sendVuelveQRMessage, sendVuelveQRManageEmail } = require('../services/email');
+const { consume, emailKey } = require('../services/usage');
 
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiados identificadores; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 40, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
@@ -19,6 +20,9 @@ function vuelveqrRouter() {
   const token = (req) => req.get('x-edit-token') || '';
 
   router.post('/', createLimiter, async (req, res) => {
+    if (!consume(req.app.locals.db, 'vuelveqr', Number(process.env.DAILY_VUELVEQR_LIMIT || 500))) return res.status(429).json({ error: 'Cupo diario de identificadores alcanzado; prueba mañana.' });
+    const ownerEmail = String(req.body?.owner_email || '').trim().toLowerCase();
+    if (ownerEmail.includes('@') && !consume(req.app.locals.db, emailKey('vuelveqr_activation', ownerEmail), 5)) return res.status(429).json({ error: 'Demasiadas solicitudes para este email; prueba más tarde.' });
     if (!emailConfigured()) return res.status(503).json({ error: 'La activación por email no está configurada' });
     const result = service(req).create(req.body || {});
     if (!result.ok) return res.status(400).json({ error: result.error });
@@ -43,6 +47,8 @@ function vuelveqrRouter() {
   });
 
   router.post('/manage/request', manageLimiter, async (req, res) => {
+    const manageEmail = String(req.body?.email || '').trim().toLowerCase();
+    if (manageEmail && !consume(req.app.locals.db, emailKey('vuelveqr_manage', manageEmail), 5)) return res.status(202).json({ ok: true, message: 'Si existe alguna cuenta con ese email, recibirás los enlaces.' });
     if (!emailConfigured()) return res.status(503).json({ error: 'El acceso por email no está configurado' });
     const result = service(req).requestManage(req.body?.email);
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });

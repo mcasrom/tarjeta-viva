@@ -2,6 +2,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { createEventsService } = require('../services/events');
 const { generateQrPng, generateQrSvg } = require('../services/qr');
+const { consume } = require('../services/usage');
 
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 30, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
 
@@ -11,6 +12,7 @@ function eventsRouter() {
   const token = (req) => req.get('x-edit-token') || '';
 
   router.post('/', writeLimiter, (req, res) => {
+    if (!consume(req.app.locals.db, 'events', Number(process.env.DAILY_EVENTS_LIMIT || 200))) return res.status(429).json({ error: 'Cupo diario de eventos alcanzado; prueba mañana.' });
     const result = service(req).create(req.body || {});
     if (!result.ok) return res.status(400).json({ error: result.error });
     return res.status(201).json({ data: result.data });

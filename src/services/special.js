@@ -77,6 +77,10 @@ function createSpecialService(db, baseUrl) {
       const parsed = specialSchema.safeParse(input);
       if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
       const data = parsed.data;
+      if (data.negocio_url) {
+        try { const url = new URL(data.negocio_url); if (url.protocol !== 'https:' || url.hostname !== 'negocio.pruebapublica.com') return { ok: false, status: 400, error: 'El enlace de Negocio Visible debe ser de negocio.pruebapublica.com' }; }
+        catch { return { ok: false, status: 400, error: 'Enlace de Negocio Visible no válido' }; }
+      }
       const id = nanoid(10);
       const token = newEditToken();
       const now = new Date().toISOString();
@@ -132,6 +136,10 @@ function createSpecialService(db, baseUrl) {
       const parsed = specialSchema.safeParse(input);
       if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
       const data = parsed.data;
+      if (data.negocio_url) {
+        try { const url = new URL(data.negocio_url); if (url.protocol !== 'https:' || url.hostname !== 'negocio.pruebapublica.com') return { ok: false, status: 400, error: 'El enlace de Negocio Visible debe ser de negocio.pruebapublica.com' }; }
+        catch { return { ok: false, status: 400, error: 'Enlace de Negocio Visible no válido' }; }
+      }
       update.run({
         id,
         template: data.template,

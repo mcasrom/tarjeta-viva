@@ -30,8 +30,8 @@ export default function SpecialPublic() {
           <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
           <p className="mt-6 whitespace-pre-line text-[15px] leading-8 text-[#f4e8d3]/85">{card.message}</p>
           {card.signature && <p className="mt-5 whitespace-pre-line font-display text-2xl italic" style={{ color: colors.accent }}>{card.signature}</p>}
-          {card.video_url && <a href={card.video_url} target="_blank" rel="noopener noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Ver vídeo ↗</a>}
-          {(card.negocio_url || card.links?.length > 0) && <div className="mt-7 flex flex-wrap gap-3">{[card.negocio_url ? { label: 'Ver ficha en Negocio Visible', url: card.negocio_url } : null, ...(card.links || [])].filter(Boolean).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{link.label} ↗</a>)}</div>}
+          {card.video_url && <a href={card.video_url} target="_blank" rel="nofollow noopener noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Ver vídeo ↗</a>}
+          {(card.negocio_url || card.links?.length > 0) && <div className="mt-7 flex flex-wrap gap-3">{[card.negocio_url ? { label: 'Ver ficha en Negocio Visible', url: card.negocio_url } : null, ...(card.links || [])].filter(Boolean).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="nofollow noopener noreferrer" className="rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{link.label} ↗</a>)}</div>}
         </div>
         <div className="border-t border-[#d2ad68]/25 bg-[#0b2f2a]/50 px-6 py-6 sm:px-10">
           <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
@@ -39,13 +39,14 @@ export default function SpecialPublic() {
             <div className="min-w-0 flex-1 text-center sm:text-left"><p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#d2ad68]">Guarda o comparte</p><p className="mt-1 break-all text-[11px] text-[#f4e8d3]/60">{card.public_url}</p></div>
           </div>
           <div className="mt-5 flex flex-wrap gap-3">
-            <a href={`https://wa.me/?text=${encodeURIComponent(`${card.title} · ${card.public_url}`)}`} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#d2ad68] px-4 py-3 text-xs font-bold text-[#0b2f2a] hover:bg-[#fff8ef]">Compartir por WhatsApp</a>
+            <a href={`https://wa.me/?text=${encodeURIComponent(`${card.title} · ${card.public_url}`)}`} target="_blank" rel="nofollow noopener noreferrer" className="rounded-xl bg-[#d2ad68] px-4 py-3 text-xs font-bold text-[#0b2f2a] hover:bg-[#fff8ef]">Compartir por WhatsApp</a>
             <a href={specialCardPngUrl(card.id)} download={`felicitacion-${card.id}.png`} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Descargar tarjeta</a>
             <button type="button" onClick={share} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{shared ? 'Enlace copiado' : 'Compartir'}</button>
           </div>
         </div>
       </div>
       <p className="mx-auto mt-6 max-w-md text-center text-[10px] uppercase tracking-[0.18em] text-[#fff8ef]/35">Tarjeta Viva · Felicitaciones con QR</p>
+      <p className="mx-auto mt-3 max-w-md text-center text-[10px] leading-4 text-[#fff8ef]/45">Contenido publicado por el usuario; Tarjeta Viva no verifica identidad ni titularidad. <a className="underline underline-offset-2" href={`mailto:info@pruebapublica.com?subject=${encodeURIComponent(`Denunciar felicitación ${card.id}`)}`}>Denunciar contenido</a>.</p>
     </main>
   );
 }

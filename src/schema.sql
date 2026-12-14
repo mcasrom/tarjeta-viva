@@ -164,3 +164,10 @@ CREATE TABLE IF NOT EXISTS special_cards (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_special_cards_created ON special_cards(created_at);
+
+CREATE TABLE IF NOT EXISTS daily_usage (
+  day TEXT NOT NULL,
+  key TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (day, key)
+);

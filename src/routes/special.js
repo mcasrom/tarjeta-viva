@@ -6,6 +6,7 @@ const { createSpecialService } = require('../services/special');
 const { generateQrPng } = require('../services/qr');
 const { specialCardPng } = require('../services/specialCard');
 const { emailConfigured, sendSpecialListEmail } = require('../services/email');
+const { consume, emailKey } = require('../services/usage');
 
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas felicitaciones; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
@@ -48,6 +49,7 @@ function specialRouter() {
     uploadFields(req, res, async (uploadError) => {
       if (uploadError) return res.status(400).json({ error: 'Las imágenes superan 5 MB o no son válidas' });
       if (String(req.body?._hp || '').trim()) return res.status(202).json({ ok: true });
+      if (!consume(req.app.locals.db, 'special_cards', Number(process.env.DAILY_SPECIAL_LIMIT || 200))) return res.status(429).json({ error: 'Cupo diario de felicitaciones alcanzado; prueba mañana.' });
       const consent = req.body?.consent === true || req.body?.consent === 'true' || req.body?.consent === 'on';
       if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la felicitación' });
       let links = [];
@@ -57,6 +59,8 @@ function specialRouter() {
         const albumFiles = (req.files?.album || []).slice(0, 6);
         const album = [];
         for (const file of albumFiles) album.push(await processImage(file, 1200, 80, 1_200_000));
+        const imageMb = Math.ceil(((image?.bytes || 0) + album.reduce((sum, item) => sum + (item.bytes || 0), 0)) / (1024 * 1024));
+        if (imageMb && !consume(req.app.locals.db, 'special_image_mb', Number(process.env.DAILY_SPECIAL_IMAGE_MB || 500), imageMb)) return res.status(429).json({ error: 'Cupo diario de imágenes alcanzado; prueba mañana.' });
         const result = service(req).create(payload(req, links), image, album);
         if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
         return res.status(201).json({ data: result.data });
@@ -91,6 +95,8 @@ function specialRouter() {
   });
 
   router.post('/recovery', recoveryLimiter, async (req, res) => {
+    const recoveryEmail = String(req.body?.email || '').trim().toLowerCase();
+    if (recoveryEmail && !consume(req.app.locals.db, emailKey('special_recovery', recoveryEmail), 5)) return res.status(202).json({ ok: true, message: 'Si existe alguna felicitación con ese email, recibirás los enlaces.' });
     if (!emailConfigured()) return res.status(503).json({ error: 'La recuperación por email no está configurada' });
     const result = service(req).requestRecovery(req.body?.email);
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
