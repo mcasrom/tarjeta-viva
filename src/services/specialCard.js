@@ -30,7 +30,7 @@ async function specialCardPng(row, baseUrl) {
   if (!imageData) { try { imageData = JSON.parse(row.album || '[]')[0]?.data || ''; } catch { imageData = ''; } }
   if (imageData) {
     const source = Buffer.from(imageData, 'base64');
-    const jpeg = await sharp(source).resize(360, 284, { fit: 'cover' }).jpeg({ quality: 85 }).toBuffer();
+    const jpeg = await sharp(source).rotate().resize(360, 284, { fit: 'inside', withoutEnlargement: true, background: { r: 255, g: 248, b: 239, alpha: 1 } }).jpeg({ quality: 85 }).toBuffer();
     image = `data:image/jpeg;base64,${jpeg.toString('base64')}`;
   }
   const titleLines = lines(row.title, 23, 2);
@@ -39,7 +39,7 @@ async function specialCardPng(row, baseUrl) {
   const messageY = titleY + titleLines.length * 74 + 24;
   const text = (items, x, y, size, fill, lineHeight, family, weight = '400', extra = '') => items.map((line, i) => `<text x="${x}" y="${y + i * lineHeight}" text-anchor="middle" font-family="${family}" font-size="${size}" font-weight="${weight}" fill="${fill}"${extra}>${xml(line)}</text>`).join('');
   const imageBlock = image
-    ? `<rect x="96" y="716" width="376" height="300" rx="18" fill="${textColor}"/><image x="104" y="724" width="360" height="284" preserveAspectRatio="xMidYMid slice" href="${image}"/>`
+    ? `<rect x="96" y="716" width="376" height="300" rx="18" fill="${textColor}"/><image x="104" y="724" width="360" height="284" preserveAspectRatio="xMidYMid meet" href="${image}"/>`
     : '';
   const qrX = image ? 650 : 390;
   const qrBox = `<rect x="${qrX}" y="716" width="300" height="300" rx="18" fill="#fffdf8"/><image x="${qrX + 18}" y="734" width="264" height="264" href="data:image/png;base64,${qrB64}"/>`;
@@ -53,14 +53,14 @@ async function specialCardPng(row, baseUrl) {
   <rect x="34" y="34" width="1012" height="1282" rx="30" fill="none" stroke="${accent}" stroke-width="2.5"/>
   <rect x="50" y="50" width="980" height="1250" rx="22" fill="none" stroke="${accent}" stroke-opacity=".38" stroke-width="1"/>
   <circle cx="132" cy="122" r="5" fill="${accent}"/><circle cx="948" cy="122" r="5" fill="${accent}"/>
-  <text x="540" y="116" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="7" fill="${accent}">${xml(template.eyebrow.toUpperCase())}</text>
-  ${text(titleLines, 540, titleY, 64, '#fff8ef', 74, 'Georgia, serif')}
-  ${text(messageLines, 540, messageY, 32, '#f4e8d3', 47, 'Arial, Helvetica, sans-serif')}
+  <text x="540" y="116" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="7" fill="${accent}">${xml(template.eyebrow.toUpperCase())}</text>
+  ${text(titleLines, 540, titleY, 64, textColor, 74, 'DejaVu Serif, Georgia, serif')}
+  ${text(messageLines, 540, messageY, 32, soft, 47, 'DejaVu Sans, Arial, Helvetica, sans-serif')}
   ${imageBlock}
   ${qrBox}
-  <text x="540" y="1082" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="4" fill="${accent}">ESCANEA PARA ABRIR LA FELICITACIÓN</text>
-  <text x="540" y="1130" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="${soft}">${xml(url)}</text>
-  <text x="540" y="1245" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="3" fill="${accent}" opacity=".85">TARJETA VIVA · FELICITACIONES</text>
+  <text x="540" y="1082" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="4" fill="${accent}">ESCANEA PARA ABRIR LA FELICITACIÓN</text>
+  <text x="540" y="1130" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="20" fill="${soft}">${xml(url)}</text>
+  <text x="540" y="1245" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="18" letter-spacing="3" fill="${accent}" opacity=".85">TARJETA VIVA · FELICITACIONES</text>
 </svg>`;
   return sharp(Buffer.from(svg)).resize(1080, 1350).png({ compressionLevel: 9 }).toBuffer();
 }

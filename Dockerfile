@@ -23,7 +23,7 @@ ENV NODE_ENV=production \
     UPLOAD_DIR=/app/uploads \
     PUBLIC_BASE_URL=https://tarjetas.pruebapublica.com \
     DB_PATH=/app/data/cards.db
-RUN apk add --no-cache libstdc++ \
+RUN apk add --no-cache libstdc++ font-dejavu fontconfig \
     && mkdir -p /app/data /app/uploads \
     && chown -R node:node /app
 COPY --from=deps /app/node_modules ./node_modules
