@@ -66,12 +66,18 @@ export default function CreateCard() {
             <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/70">Vista previa en vivo</p>
             <CardPreview card={form} template={form.template} />
             <p className="mt-3 text-xs text-ink/60">¿Quieres ver una tarjeta completa? <Link to="/ejemplo" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay-dark">Ver ejemplo →</Link></p>
-            <div className="mt-5 space-y-3 text-xs text-ink/70">
-              <p className="text-ink/65">Sin apps. Sin cuenta para empezar.</p>
-              <div className="rounded-xl border border-clay/25 bg-amber-50/60 p-4">
-                <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-clay-dark">Nuevo · Tarjeta Viva Especiales</p>
-                <p className="mt-1 text-sm text-ink/70">¿Quieres felicitar una ocasión?</p>
-                <Link to="/felicitaciones" className="mt-1 inline-block text-sm font-semibold text-ink underline decoration-clay/40 underline-offset-4 hover:text-clay">Felicitaciones con QR →</Link>
+            <p className="mt-5 text-xs text-ink/50">Sin apps. Sin cuenta para empezar.</p>
+            <div className="mt-4 rounded-2xl border border-clay/30 bg-[#fff8eb] p-4 shadow-[0_8px_24px_rgba(16,42,47,.06)]">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-clay/10 text-clay-dark" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" className="size-4" fill="currentColor"><path d="M12 2.6l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17l-5.6 2.8 1.1-6.2L2.9 9.2l6.3-.9L12 2.6z" /></svg>
+                </span>
+                <div className="min-w-0">
+                  <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-clay-dark">Nuevo</p>
+                  <p className="mt-1 font-display text-xl leading-none tracking-[-0.03em] text-ink">Tarjeta Viva Especiales</p>
+                  <p className="mt-1 text-xs leading-5 text-ink/60">¿Quieres felicitar una ocasión?</p>
+                  <Link to="/felicitaciones" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-ink px-3.5 py-2.5 text-xs font-bold text-paper transition hover:bg-clay">Crear felicitación <span aria-hidden="true">→</span></Link>
+                </div>
               </div>
             </div>
           </div>
