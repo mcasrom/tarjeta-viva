@@ -34,6 +34,7 @@ export default function SpecialManage() {
         <div className="mt-7 flex flex-wrap gap-3">
           <a href={card.public_url} target="_blank" rel="noreferrer" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-clay">Abrir felicitación</a>
           <a href={specialCardPngUrl(card.id)} download={`felicitacion-${card.id}.png`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Descargar tarjeta</a>
+          <a href={`/felicitacion/${card.id}/editar#${token}`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Editar</a>
         </div>
         <div className="mt-8 rounded-2xl border border-ink/10 bg-white/55 p-5 text-xs leading-5 text-ink/65">
           <p className="font-semibold text-ink">Retirar la felicitación</p>

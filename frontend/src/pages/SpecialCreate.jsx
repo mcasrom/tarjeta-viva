@@ -11,7 +11,7 @@ const MODALITIES = [
 ];
 
 export default function SpecialCreate() {
-  const [templates, setTemplates] = useState([{ id: 'christmas', name: 'Navidad' }]);
+  const [templates, setTemplates] = useState([{ id: 'christmas', name: 'Navidad', eyebrow: 'Feliz Navidad', background: '#0b2f2a', secondary: '#17463b', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' }]);
   const [form, setForm] = useState({
     modality: 'personal', template: 'christmas', title: 'Feliz Navidad', message: 'Que la Navidad os traiga calma, encuentros y motivos para brindar.\n\nCon cariño,',
     video_url: '', negocio_url: '', link_web: '', link_social: '', link_whatsapp: '', consent: false,
@@ -30,6 +30,24 @@ export default function SpecialCreate() {
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
+
+  function chooseTemplate(id) {
+    const defaultTitles = { christmas: 'Feliz Navidad', birthday: 'Feliz Cumpleaños', anniversary: 'Feliz Aniversario', thanks: 'Gracias', retirement: 'Feliz Jubilación' };
+    const defaultMessages = {
+      christmas: 'Que la Navidad os traiga calma, encuentros y motivos para brindar.\n\nCon cariño,',
+      birthday: 'Que tengas un día precioso y un año lleno de cosas buenas.\n\n¡Feliz cumpleaños!',
+      anniversary: 'Que sigamos celebrando muchos años más, con los mismos motivos y más calma.\n\n¡Feliz aniversario!',
+      thanks: 'Gracias por tu tiempo, tu apoyo y tu confianza.\n\nCon cariño,',
+      retirement: 'Después de tantos años, empieza una etapa nueva. Disfrútala.\n\n¡Feliz jubilación!',
+    };
+    setForm((current) => ({
+      ...current, template: id,
+      title: current.title === (defaultTitles[current.template] || '') ? (defaultTitles[id] || current.title) : current.title,
+      message: current.message === (defaultMessages[current.template] || '') ? (defaultMessages[id] || current.message) : current.message,
+    }));
+  }
+
+  const selectedTemplate = templates.find((item) => item.id === form.template) || templates[0];
 
   function chooseImage(event) {
     const file = event.target.files?.[0];
@@ -111,7 +129,7 @@ export default function SpecialCreate() {
         <div className="mt-10 grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
           <div className="lg:sticky lg:top-6">
             <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/60">Vista previa</p>
-            <SpecialPreview title={form.title} message={form.message} modality={form.modality} imageUrl={preview} />
+            <SpecialPreview title={form.title} message={form.message} modality={form.modality} imageUrl={preview} template={selectedTemplate} />
           </div>
           <form onSubmit={submit} className="space-y-5 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10 sm:p-7">
             <div>
@@ -122,7 +140,7 @@ export default function SpecialCreate() {
             </div>
             <div>
               <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-template">Diseño</label>
-              <select id="special-template" value={form.template} onChange={(e) => update('template', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay">{templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</select>
+              <select id="special-template" value={form.template} onChange={(e) => chooseTemplate(e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay">{templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</select>
               <p className="mt-1 text-[10px] text-ink/45">Primera plantilla: Navidad. Próximamente cumpleaños, aniversarios y agradecimientos.</p>
             </div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-title">Título *</label><input id="special-title" required minLength={2} maxLength={90} value={form.title} onChange={(e) => update('title', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>

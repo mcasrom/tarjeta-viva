@@ -64,6 +64,38 @@ function specialRouter() {
     });
   });
 
+  router.patch('/:id', writeLimiter, (req, res, next) => {
+    upload.single('image')(req, res, async (uploadError) => {
+      if (uploadError) return res.status(400).json({ error: 'La imagen supera 5 MB o no es válida' });
+      const consent = req.body?.consent === true || req.body?.consent === 'true' || req.body?.consent === 'on';
+      if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la felicitación' });
+      let links = [];
+      try { links = JSON.parse(String(req.body?.links || '[]')); } catch { return res.status(400).json({ error: 'Enlaces no válidos' }); }
+      let image = null;
+      try {
+        if (req.file) {
+          const meta = await sharp(req.file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
+          if (!meta.width || !meta.height || Math.max(meta.width, meta.height) < 200) return res.status(400).json({ error: 'La imagen es demasiado pequeña' });
+          const output = await sharp(req.file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 })
+            .rotate().resize({ width: 1400, height: 1400, fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toBuffer({ resolveWithObject: true });
+          if (output.data.length > 1_500_000) return res.status(413).json({ error: 'La imagen procesada es demasiado grande' });
+          image = { data: output.data.toString('base64'), mime: 'image/webp', bytes: output.info.size };
+        }
+      } catch (error) {
+        console.error('special image update', error.message);
+        return res.status(400).json({ error: 'La imagen no es válida' });
+      }
+      try {
+        const result = service(req).update(req.params.id, token(req), {
+          modality: req.body?.modality, template: req.body?.template, title: req.body?.title, message: req.body?.message,
+          video_url: req.body?.video_url || '', links, negocio_url: req.body?.negocio_url || '',
+        }, image);
+        if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+        return res.json({ data: result.data });
+      } catch (error) { return next(error); }
+    });
+  });
+
   router.get('/:id', (req, res) => {
     const result = service(req).get(req.params.id);
     if (!result.ok) return res.status(result.status || 404).json({ error: result.error });

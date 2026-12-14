@@ -353,3 +353,13 @@ export async function deleteSpecialCard(id, token) {
 
 export function specialCardPngUrl(id) { return url(`/api/especial/${encodeURIComponent(id)}/card.png`); }
 export function specialQrUrl(id) { return url(`/api/especial/${encodeURIComponent(id)}/qr.png`); }
+
+export async function updateSpecialCard(id, token, form, imageFile = null) {
+  const body = new FormData();
+  Object.entries(form).forEach(([key, value]) => {
+    if (value !== undefined && value !== null) body.append(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
+  });
+  if (imageFile) body.append('image', imageFile);
+  const payload = await request(`/api/especial/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'X-Edit-Token': token }, body });
+  return payload.data;
+}

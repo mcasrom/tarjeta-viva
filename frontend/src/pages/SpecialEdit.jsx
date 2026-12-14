@@ -1,0 +1,73 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { getSpecialOwner, getSpecialTemplates, updateSpecialCard } from '../lib/api';
+import Layout from '../components/Layout';
+import SpecialPreview from '../components/SpecialPreview';
+
+export default function SpecialEdit() {
+  const { id } = useParams();
+  const [token, setToken] = useState('');
+  const [card, setCard] = useState(null);
+  const [templates, setTemplates] = useState([]);
+  const [form, setForm] = useState({ template: 'christmas', title: '', message: '', video_url: '', negocio_url: '', link_web: '', link_social: '', link_whatsapp: '', consent: false });
+  const [extraLinks, setExtraLinks] = useState([]);
+  const [imageFile, setImageFile] = useState(null);
+  const [preview, setPreview] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    const value = window.location.hash.slice(1) || localStorage.getItem(`special-token-${id}`) || '';
+    if (!value) { setError('Falta el enlace de gestión.'); return; }
+    setToken(value);
+    getSpecialTemplates().then((data) => setTemplates(data.templates || [])).catch(() => {});
+    getSpecialOwner(id, value).then((data) => {
+      setCard(data);
+      const links = data.links || [];
+      setForm({ template: data.template, title: data.title, message: data.message, video_url: data.video_url || '', negocio_url: data.negocio_url || '', link_web: links.find((l) => l.label === 'Web')?.url || '', link_social: links.find((l) => l.label === 'Red social')?.url || '', link_whatsapp: links.find((l) => l.label === 'WhatsApp')?.url || '', consent: false });
+      setExtraLinks(links.filter((l) => !['Web', 'Red social', 'WhatsApp'].includes(l.label)));
+    }).catch((err) => setError(err.message));
+  }, [id]);
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
+  function chooseImage(event) {
+    const file = event.target.files?.[0]; if (!file) return;
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) { setError('Imagen no válida o demasiado grande.'); return; }
+    if (preview) URL.revokeObjectURL(preview);
+    setImageFile(file); setPreview(URL.createObjectURL(file));
+  }
+  async function submit(event) {
+    event.preventDefault(); setError('');
+    if (!form.consent) { setError('Confirma que puedes publicar los cambios.'); return; }
+    setLoading(true);
+    try {
+      const links = [form.link_web ? { label: 'Web', url: form.link_web } : null, form.link_social ? { label: 'Red social', url: form.link_social } : null, form.link_whatsapp ? { label: 'WhatsApp', url: form.link_whatsapp } : null, ...extraLinks].filter(Boolean);
+      const data = await updateSpecialCard(id, token, { ...form, links }, imageFile);
+      setCard(data); setSaved(true);
+    } catch (err) { setError(err.message); } finally { setLoading(false); }
+  }
+  if (error && !card) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link to="/" className="mt-5 inline-block text-sm underline">Volver</Link></div></Layout>;
+  if (!card) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando felicitación…</div></Layout>;
+  const selectedTemplate = templates.find((item) => item.id === form.template);
+  if (saved) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/70">Cambios guardados. La misma dirección y el mismo QR ya muestran la versión actualizada.</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><a href={card.public_url} className="font-semibold underline underline-offset-4">Abrir felicitación</a><a href={`/felicitacion/${id}/gestion#${token}`} className="underline underline-offset-4">Volver a gestión</a></div></div></Layout>;
+  return (
+    <Layout compact>
+      <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:py-16">
+        <div><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark">Editar felicitación</p><h1 className="mt-3 font-display text-4xl leading-tight tracking-[-0.03em]">{card.title}</h1><p className="mt-3 text-sm text-ink/60">La dirección y el QR no cambian.</p><div className="mt-7"><SpecialPreview title={form.title} message={form.message} modality={card.modality} imageUrl={preview || card.image_url} template={selectedTemplate || { background: '#0b2f2a', secondary: '#17463b', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3', eyebrow: card.template_eyebrow || 'Felicitación' }} /></div></div>
+        <form onSubmit={submit} className="space-y-5 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10 sm:p-7">
+          <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-template">Diseño</label><select id="edit-template" value={form.template} onChange={(e) => update('template', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay">{templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</select></div>
+          <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-title">Título *</label><input id="edit-title" required minLength={2} maxLength={90} value={form.title} onChange={(e) => update('title', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
+          <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-message">Mensaje *</label><textarea id="edit-message" required minLength={10} maxLength={1200} rows={6} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
+          <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-image">Cambiar imagen (opcional)</label><input id="edit-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /></div>
+          <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-video">Vídeo (enlace opcional)</label><input id="edit-video" type="url" value={form.video_url} onChange={(e) => update('video_url', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
+          <details className="rounded-xl border border-ink/10 bg-paper/60 p-4"><summary className="cursor-pointer text-xs font-semibold text-ink/70">Enlaces</summary><div className="mt-4 grid gap-3"><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-web">Web</label><input id="edit-web" type="url" value={form.link_web} onChange={(e) => update('link_web', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-social">Red social</label><input id="edit-social" type="url" value={form.link_social} onChange={(e) => update('link_social', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-wa">WhatsApp</label><input id="edit-wa" type="url" value={form.link_whatsapp} onChange={(e) => update('link_whatsapp', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>{card.modality === 'commercial' && <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-negocio">Negocio Visible</label><input id="edit-negocio" type="url" value={form.negocio_url} onChange={(e) => update('negocio_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>}</div></details>
+          <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Confirmo que puedo publicar estos cambios mientras no retire la felicitación.</span></label>
+          {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
+          <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper hover:bg-clay disabled:opacity-60">{loading ? 'Guardando…' : 'Guardar cambios'}</button>
+        </form>
+      </section>
+    </Layout>
+  );
+}

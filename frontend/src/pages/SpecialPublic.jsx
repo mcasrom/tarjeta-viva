@@ -12,6 +12,7 @@ export default function SpecialPublic() {
   }, [id]);
   if (error) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] px-5 text-center text-[#fff8ef]"><div><p className="font-display text-4xl">Esta felicitación no está disponible.</p><Link to="/felicitaciones" className="mt-6 inline-block text-sm underline underline-offset-4">Crear una felicitación</Link></div></main>;
   if (!card) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] text-sm text-[#fff8ef]/70">Abriendo felicitación…</main>;
+  const colors = card.template_colors || { background: '#0b2f2a', secondary: '#103a33', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' };
   async function share() {
     try {
       if (navigator.share) await navigator.share({ title: card.title, url: card.public_url });
@@ -20,10 +21,10 @@ export default function SpecialPublic() {
     } catch { /* cancelado */ }
   }
   return (
-    <main className="min-h-screen bg-[#0b2f2a] px-4 py-5 text-[#fff8ef] sm:px-6 sm:py-10">
-      <div className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border border-[#d2ad68]/60 bg-[#103a33] shadow-[0_30px_90px_rgba(0,0,0,.28)]">
+    <main className="min-h-screen px-4 py-5 sm:px-6 sm:py-10" style={{ backgroundColor: colors.background, color: colors.text }}>
+      <div className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border shadow-[0_30px_90px_rgba(0,0,0,.28)]" style={{ borderColor: `${colors.accent}99`, backgroundColor: colors.secondary }}>
         <div className="px-6 pb-8 pt-9 sm:px-10 sm:pt-12">
-          <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em] text-[#d2ad68]"><span>Feliz Navidad</span><span>Tarjeta Viva</span></div>
+          <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: colors.accent }}><span>{card.template_eyebrow || "Felicitación"}</span><span>Tarjeta Viva</span></div>
           {card.image_url && <img src={card.image_url} alt="" className="mt-6 h-56 w-full rounded-2xl object-cover ring-1 ring-[#d2ad68]/30" />}
           <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
           <p className="mt-6 whitespace-pre-line text-[15px] leading-8 text-[#f4e8d3]/85">{card.message}</p>
