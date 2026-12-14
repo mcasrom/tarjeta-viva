@@ -98,6 +98,10 @@ export function eventQrUrl(event) {
   return url(`/api/events/${encodeURIComponent(event?.id || '')}/qr.png`);
 }
 
+export function eventIcsUrl(event) {
+  return url(`/api/events/${encodeURIComponent(event?.id || '')}/ics`);
+}
+
 export function eventQrSvgUrl(event) {
   return url(`/api/events/${encodeURIComponent(event?.id || '')}/qr.svg`);
 }

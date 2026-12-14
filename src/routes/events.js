@@ -37,6 +37,23 @@ function eventsRouter() {
     if (!result.ok) return res.status(result.status || 404).json({ error: result.error });
     return res.json({ data: result.data });
   });
+  router.get('/:id/ics', (req, res) => {
+    const event = service(req).get(req.params.id);
+    if (!event) return res.status(404).json({ error: 'Evento no encontrado' });
+    const stamp = (value) => new Date(value).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}Z$/, 'Z');
+    const esc = (value) => String(value || '').replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/[,;]/g, (char) => `\\${char}`);
+    const lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tarjeta Viva//Eventos//ES', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
+      'BEGIN:VEVENT', `UID:${event.id}@tarjetas.pruebapublica.com`, `DTSTAMP:${stamp(new Date())}`,
+      `DTSTART:${stamp(event.starts_at)}`, `DTEND:${stamp(event.ends_at)}`, `SUMMARY:${esc(event.name)}`,
+      `DESCRIPTION:${esc(event.description || event.name)}`, `LOCATION:${esc(event.location || '')}`,
+      `ORGANIZER;CN=${esc(event.organizer || 'Tarjeta Viva')}:mailto:info@pruebapublica.com`, `URL:${event.public_url}`,
+      'END:VEVENT', 'END:VCALENDAR', '',
+    ];
+    res.set('Content-Type', 'text/calendar; charset=utf-8').set('Content-Disposition', `attachment; filename="evento-${event.id}.ics"`).set('Cache-Control', 'public, max-age=300');
+    return res.send(lines.join('\r\n'));
+  });
+
   router.get('/:id/qr.png', async (req, res, next) => {
     try {
       const event = service(req).get(req.params.id);

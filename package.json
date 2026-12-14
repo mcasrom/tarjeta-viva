@@ -1,6 +1,6 @@
 {
   "name": "tarjeta-viva",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Tarjetas digitales con QR: API mínima, SQLite y generación de QR.",
   "main": "src/server.js",
