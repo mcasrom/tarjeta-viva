@@ -3,18 +3,21 @@ import { Link, useParams } from 'react-router-dom';
 import { getSpecialOwner, getSpecialTemplates, updateSpecialCard } from '../lib/api';
 import Layout from '../components/Layout';
 import SpecialPreview from '../components/SpecialPreview';
+import { FALLBACK_TEMPLATES } from '../lib/specialTemplates';
+import { selectAlbumFiles } from '../lib/album';
 
 export default function SpecialEdit() {
   const { id } = useParams();
   const [token, setToken] = useState('');
   const [card, setCard] = useState(null);
-  const [templates, setTemplates] = useState([]);
+  const [templates, setTemplates] = useState(FALLBACK_TEMPLATES);
   const [form, setForm] = useState({ template: 'christmas', title: '', message: '', signature: '', video_url: '', negocio_url: '', owner_email: '', link_web: '', link_social: '', link_whatsapp: '', consent: false });
   const [extraLinks, setExtraLinks] = useState([]);
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState('');
   const [albumFiles, setAlbumFiles] = useState([]);
   const [albumPreviews, setAlbumPreviews] = useState([]);
+  const [albumNotice, setAlbumNotice] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -23,7 +26,7 @@ export default function SpecialEdit() {
     const value = window.location.hash.slice(1) || localStorage.getItem(`special-token-${id}`) || '';
     if (!value) { setError('Falta el enlace de gestión.'); return; }
     setToken(value);
-    getSpecialTemplates().then((data) => setTemplates(data.templates || [])).catch(() => {});
+    getSpecialTemplates().then((data) => { if (data.templates?.length) setTemplates(data.templates); }).catch(() => {});
     getSpecialOwner(id, value).then((data) => {
       setCard(data);
       const links = data.links || [];
@@ -32,10 +35,12 @@ export default function SpecialEdit() {
     }).catch((err) => setError(err.message));
   }, [id]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+  useEffect(() => () => { albumPreviews.forEach((url) => URL.revokeObjectURL(url)); }, [albumPreviews]);
 
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
   function chooseAlbum(event) {
-    const files = Array.from(event.target.files || []).filter((file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 5 * 1024 * 1024).slice(0, 6);
+    const { files, notice } = selectAlbumFiles(event.target.files);
+    setAlbumNotice(notice);
     albumPreviews.forEach((url) => URL.revokeObjectURL(url));
     setAlbumFiles(files);
     setAlbumPreviews(files.map((file) => URL.createObjectURL(file)));
@@ -70,7 +75,7 @@ export default function SpecialEdit() {
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-message">Mensaje *</label><textarea id="edit-message" required minLength={10} maxLength={1200} rows={6} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-signature">Firma (opcional)</label><input id="edit-signature" maxLength={120} value={form.signature} onChange={(e) => update('signature', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-image">Cambiar imagen (opcional)</label><input id="edit-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /></div>
-          <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-album">Cambiar álbum (opcional, hasta 6 fotos)</label><input id="edit-album" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={chooseAlbum} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" />{albumPreviews.length > 0 && <div className="mt-3 grid grid-cols-3 gap-2">{albumPreviews.map((url, index) => <img key={url} src={url} alt={`Recuerdo ${index + 1}`} className="h-20 w-full rounded-lg object-cover ring-1 ring-ink/10" />)}</div>}</div>
+          <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-album">Cambiar álbum (opcional, hasta 6 fotos)</label><input id="edit-album" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={chooseAlbum} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" />{albumNotice && <p role="status" className="mt-1 text-[10px] font-semibold text-clay-dark">{albumNotice}</p>}{albumPreviews.length > 0 && <div className="mt-3 grid grid-cols-3 gap-2">{albumPreviews.map((url, index) => <img key={url} src={url} alt={`Recuerdo ${index + 1}`} className="h-20 w-full rounded-lg object-cover ring-1 ring-ink/10" />)}</div>}</div>
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-video">Vídeo (enlace opcional)</label><input id="edit-video" type="url" value={form.video_url} onChange={(e) => update('video_url', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
           <details className="rounded-xl border border-ink/10 bg-paper/60 p-4"><summary className="cursor-pointer text-xs font-semibold text-ink/70">Enlaces</summary><div className="mt-4 grid gap-3"><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-web">Web</label><input id="edit-web" type="url" value={form.link_web} onChange={(e) => update('link_web', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-social">Red social</label><input id="edit-social" type="url" value={form.link_social} onChange={(e) => update('link_social', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div><div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-wa">WhatsApp</label><input id="edit-wa" type="url" value={form.link_whatsapp} onChange={(e) => update('link_whatsapp', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>{card.modality === 'commercial' && <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/60" htmlFor="edit-negocio">Negocio Visible</label><input id="edit-negocio" type="url" value={form.negocio_url} onChange={(e) => update('negocio_url', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>}</div></details>
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-owner-email">Email para recuperar la gestión (opcional)</label><input id="edit-owner-email" type="email" maxLength={160} value={form.owner_email} onChange={(e) => update('owner_email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="tu@email.com" /></div>

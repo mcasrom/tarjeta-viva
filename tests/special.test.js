@@ -24,6 +24,10 @@ test('Tarjetas Especiales: crear con consentimiento, QR, tarjeta PNG y retirar',
   const publicData = await request(app).get(`/api/especial/${data.id}`);
   assert.equal(publicData.status, 200);
   assert.equal(publicData.body.data.title, 'Feliz Navidad');
+  const page = await request(app).get(`/felicitacion/${data.id}`);
+  assert.equal(page.status, 200);
+  assert.match(page.text, /Tarjeta Viva Especiales/);
+  assert.match(page.text, /og:image:width" content="1080"/);
   const qr = await request(app).get(`/api/especial/${data.id}/qr.png`);
   assert.equal(qr.status, 200);
   assert.equal(qr.headers['content-type'], 'image/png');

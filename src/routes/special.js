@@ -18,7 +18,8 @@ const token = (req) => req.get('x-edit-token') || '';
 function uploadErrorMessage(error) {
   if (!error) return '';
   if (error.code === 'LIMIT_FILE_SIZE') return 'Cada imagen supera 5 MB';
-  if (error.code === 'LIMIT_FILE_COUNT' || error.code === 'LIMIT_UNEXPECTED_FILE') return 'Máximo 6 fotos en el álbum y una imagen principal';
+  if (error.code === 'LIMIT_FILE_COUNT') return 'Máximo 6 fotos en el álbum y una imagen principal';
+  if (error.code === 'LIMIT_UNEXPECTED_FILE') return error.field === 'album' ? 'Máximo 6 fotos en el álbum' : 'Campo de archivo no válido';
   return 'Las imágenes no son válidas';
 }
 

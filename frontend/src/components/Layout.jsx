@@ -62,7 +62,7 @@ export default function Layout({ children, compact = false }) {
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/">{t.createYours}</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to={privacy}>{t.privacy}</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/qr">{t.qr}</Link>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/felicitaciones">Felicitaciones</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/felicitaciones">Especiales</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to={vq}>{t.vuelveqr}</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/precios">{t.pricing}</Link>
           <a className="underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer&amp;utm_campaign=catalogo-2026q4">{t.solutions}</a>

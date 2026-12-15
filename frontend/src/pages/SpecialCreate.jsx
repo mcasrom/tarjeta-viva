@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { createSpecialCard, getSpecialTemplates, specialCardPngUrl, specialQrUrl } from '../lib/api';
 import Layout from '../components/Layout';
 import SpecialPreview from '../components/SpecialPreview';
+import { FALLBACK_TEMPLATES } from '../lib/specialTemplates';
+import { selectAlbumFiles } from '../lib/album';
 
 const MODALITIES = [
   { id: 'personal', name: 'Personal', text: 'Familia, amistades, recuerdos y mensajes personales.' },
@@ -11,7 +13,7 @@ const MODALITIES = [
 ];
 
 export default function SpecialCreate() {
-  const [templates, setTemplates] = useState([{ id: 'christmas', name: 'Navidad', eyebrow: 'Feliz Navidad', background: '#0b2f2a', secondary: '#17463b', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' }]);
+  const [templates, setTemplates] = useState(FALLBACK_TEMPLATES);
   const [form, setForm] = useState({
     modality: 'personal', template: 'christmas', title: 'Feliz Navidad', message: 'Que la Navidad os traiga calma, encuentros y motivos para brindar.\n\nCon cariño,',
     signature: '', owner_email: '', video_url: '', negocio_url: '', link_web: '', link_social: '', link_whatsapp: '', consent: false,
@@ -75,9 +77,8 @@ export default function SpecialCreate() {
   }
 
   function chooseAlbum(event) {
-    const valid = Array.from(event.target.files || []).filter((file) => ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) && file.size <= 5 * 1024 * 1024);
-    const files = valid.slice(0, 6);
-    setAlbumNotice(valid.length > 6 ? 'Máximo 6 fotos en el álbum; se usarán las 6 primeras.' : '');
+    const { files, notice } = selectAlbumFiles(event.target.files);
+    setAlbumNotice(notice);
     albumPreviews.forEach((url) => URL.revokeObjectURL(url));
     setAlbumFiles(files);
     setAlbumPreviews(files.map((file) => URL.createObjectURL(file)));

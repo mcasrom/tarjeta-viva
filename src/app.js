@@ -223,10 +223,12 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       if (!result.ok) return res.status(404).type('html').send(html);
       const url = `${req.app.locals.baseUrl}/felicitacion/${encodeURIComponent(result.data.id)}`;
       return res.type('html').send(injectMeta(html, {
-        title: `${result.data.title} · Felicitación`,
-        description: result.data.message.slice(0, 150),
+        title: `${result.data.title} · Tarjeta Viva Especiales`,
+        description: result.data.message.replace(/\s+/g, ' ').slice(0, 150),
         url,
         image: result.data.card_url,
+        imageWidth: 1080,
+        imageHeight: 1350,
         robots: 'noindex,follow',
         ogType: 'website',
       }));
