@@ -87,7 +87,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     });
   });
   app.get('/sitemap.xml', (req, res) => {
-    const staticUrls = ['/', '/precios', '/qr', '/vuelveqr', '/en/vuelveqr', '/felicitaciones', '/privacidad', '/en/privacidad', '/terminos'];
+    const staticUrls = ['/', '/precios', '/qr', '/vuelveqr', '/en/vuelveqr', '/felicitaciones', '/eventos', '/ejemplo', '/privacidad', '/en/privacidad', '/terminos'];
     const cards = req.app.locals.db.prepare("SELECT id, updated_at FROM cards WHERE published = 1 AND indexable = 1 ORDER BY updated_at DESC LIMIT 5000").all();
     const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const urls = [

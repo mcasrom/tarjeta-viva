@@ -118,6 +118,7 @@ export default function SpecialCreate() {
             <a href={created.public_url} target="_blank" rel="noreferrer" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-clay">Abrir felicitación</a>
             <a href={specialCardPngUrl(created.id)} download={`felicitacion-${created.id}.png`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Descargar tarjeta</a>
             <a href={`https://wa.me/?text=${encodeURIComponent(`${created.title} · ${created.public_url}`)}`} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Compartir por WhatsApp</a>
+            <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(created.public_url)}`} target="_blank" rel="noreferrer" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Facebook</a>
             <button type="button" onClick={share} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">{shared ? 'Enlace copiado' : 'Compartir'}</button>
           </div>
           <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-xs">
@@ -141,6 +142,7 @@ export default function SpecialCreate() {
         <div className="mt-3 max-w-3xl">
           <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una felicitación que se abre con un gesto.</h1>
           <p className="mt-5 text-sm leading-7 text-ink/65">Crea una tarjeta para Navidad, añade tu mensaje, una imagen y tus enlaces. La compartes por WhatsApp o la imprimes con un QR; quien la recibe la abre en el móvil sin registro ni instalación.</p>
+          <p className="mt-3 text-xs font-semibold text-ink/55">Gratis ahora · <Link to="/precios#especiales" className="underline decoration-clay/40 underline-offset-4 hover:text-clay">Especial y Personalizada: precios previstos, sin cobro</Link></p>
         </div>
         <div className="mt-10 grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
           <div className="lg:sticky lg:top-6">

@@ -5,12 +5,14 @@ import { APP_VERSION, formatBuildDate } from '../lib/build';
 const ES = {
   subtitle: 'Tu identidad, en un gesto',
   solutions: 'Soluciones', myCards: 'Mis tarjetas', recover: 'Recuperar', pricing: 'Precios', create: 'Crear tarjeta',
+  modes: [['/', 'Personal'], ['/felicitaciones', 'Especiales'], ['/qr', 'Proyectos'], ['/eventos', 'Eventos']], utility: 'Utilidad',
   footer: 'Tarjeta Viva · tarjetas digitales con QR', createYours: 'Crear la tuya', privacy: 'Privacidad', qr: 'QR proyectos', vuelveqr: 'VuelveQR', events: 'Eventos', terms: 'Términos',
   legal: 'Comercializa: MJ Martinez · Desarrollo: soluciones propias',
 };
 const EN = {
   subtitle: 'Your identity, in one gesture',
   solutions: 'Solutions', myCards: 'My cards', recover: 'Recover', pricing: 'Pricing', create: 'Create card',
+  modes: [['/', 'Personal'], ['/felicitaciones', 'Special'], ['/qr', 'Projects'], ['/eventos', 'Events']], utility: 'Utility',
   footer: 'Tarjeta Viva · digital cards with QR', createYours: 'Create yours', privacy: 'Privacy', qr: 'QR projects', vuelveqr: 'VuelveQR', events: 'Events', terms: 'Terms',
   legal: 'Commercialised by MJ Martinez · Built by the author',
 };
@@ -42,6 +44,17 @@ export default function Layout({ children, compact = false }) {
           </div>
         </div>
       </header>
+      <nav aria-label="Modalidades de Tarjeta Viva" className="border-b border-ink/10 bg-white/25">
+          <div className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-5 py-2 text-xs sm:px-8">
+            {t.modes.map(([to, label]) => {
+              const active = (to === '/' && pathname === '/') || (to === '/felicitaciones' && (pathname.startsWith('/felicitaciones') || pathname.startsWith('/felicitacion/'))) || (to === '/qr' && pathname === '/qr') || (to === '/eventos' && (pathname === '/eventos' || pathname.startsWith('/evento') || pathname.startsWith('/e/') || pathname.startsWith('/editar-evento')));
+              return <Link key={to} to={to} aria-current={active ? 'page' : undefined} className={`shrink-0 rounded-full px-3 py-1.5 font-semibold transition ${active ? 'bg-ink text-paper' : 'text-ink/65 hover:bg-ink/5 hover:text-clay-dark'}`}>{label}</Link>;
+            })}
+            <span className="mx-2 h-4 w-px shrink-0 bg-ink/10" aria-hidden="true" />
+            <span className="shrink-0 text-[9px] font-bold uppercase tracking-[0.14em] text-ink/35">{t.utility}</span>
+            <Link to={vq} aria-current={pathname.startsWith('/vuelveqr') ? 'page' : undefined} className={`shrink-0 rounded-full px-3 py-1.5 font-semibold transition ${pathname.startsWith('/vuelveqr') ? 'bg-moss/15 text-moss' : 'text-ink/65 hover:bg-moss/10 hover:text-moss'}`}>VuelveQR</Link>
+          </div>
+      </nav>
       <main>{children}</main>
       {!compact ? (
         <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-10 text-sm text-ink/75 sm:px-8">

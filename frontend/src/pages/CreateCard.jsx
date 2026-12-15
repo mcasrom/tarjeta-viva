@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import { createCard, getTemplates } from '../lib/api';
 import Layout from '../components/Layout';
 import CardPreview from '../components/CardPreview';
+import ProductModes from '../components/ProductModes';
 
 const emptyForm = {
   name: '', company: '', role: '', specialty: '', description: '', location: '', hours: '', services: '', photo_url: '', logo_url: '', phone: '', email: '', website: '', note: '',
@@ -51,7 +52,7 @@ export default function CreateCard() {
     <Layout compact>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-16">
         <div>
-          <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark"><span className="h-px w-8 bg-clay" />Tarjeta digital · QR</p>
+          <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark"><span className="h-px w-8 bg-clay" />Tarjeta Viva · Personal</p>
           <h1 className="max-w-xl font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una tarjeta que sigue viva.</h1>
           <p className="mt-5 max-w-lg text-[15px] leading-7 text-ink/70">Rellena tus datos, elige una piel y comparte un enlace. El QR lleva a tu tarjeta pública; puedes descargarlo y llevarlo en el móvil, en la solapa o en la firma.</p>
           <div className="mt-8">
@@ -67,19 +68,7 @@ export default function CreateCard() {
             <CardPreview card={form} template={form.template} />
             <p className="mt-3 text-xs text-ink/60">¿Quieres ver una tarjeta completa? <Link to="/ejemplo" className="font-semibold text-ink underline decoration-clay/30 underline-offset-4 hover:text-clay-dark">Ver ejemplo →</Link></p>
             <p className="mt-5 text-xs text-ink/50">Sin apps. Sin cuenta para empezar.</p>
-            <div className="mt-4 rounded-2xl border border-clay/30 bg-[#fff8eb] p-4 shadow-[0_8px_24px_rgba(16,42,47,.06)]">
-              <div className="flex items-start gap-3">
-                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-clay/10 text-clay-dark" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" className="size-4" fill="currentColor"><path d="M12 2.6l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17l-5.6 2.8 1.1-6.2L2.9 9.2l6.3-.9L12 2.6z" /></svg>
-                </span>
-                <div className="min-w-0">
-                  <p className="text-[8px] font-bold uppercase tracking-[0.18em] text-clay-dark">Nuevo</p>
-                  <p className="mt-1 font-display text-xl leading-none tracking-[-0.03em] text-ink">Tarjeta Viva Especiales</p>
-                  <p className="mt-1 text-xs leading-5 text-ink/60">¿Quieres felicitar una ocasión?</p>
-                  <Link to="/felicitaciones" className="mt-3 inline-flex items-center gap-2 rounded-xl bg-ink px-3.5 py-2.5 text-xs font-bold text-paper transition hover:bg-clay">Crear felicitación <span aria-hidden="true">→</span></Link>
-                </div>
-              </div>
-            </div>
+            <ProductModes />
           </div>
         </div>
 
@@ -157,9 +146,9 @@ export default function CreateCard() {
       <section className="mx-auto max-w-6xl px-5 pb-12 sm:px-8">
         <div className="grid gap-4 md:grid-cols-3">
           <article className="rounded-2xl border border-ink/10 bg-white/55 p-5 sm:p-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Del móvil al negocio</p>
-            <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">¿También necesitas una ficha para tu negocio?</h2>
-            <p className="mt-2 text-xs leading-5 text-ink/65">Negocio Visible prepara la ficha, el QR y el cartel. Hay 5 fichas de lanzamiento sin coste de alta hasta el 10 de enero; después, plan o despublicar.</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Servicio independiente</p>
+            <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">¿Necesitas una ficha para tu negocio?</h2>
+            <p className="mt-2 text-xs leading-5 text-ink/65">Negocio Visible es otro servicio, gestionado aparte: prepara la ficha, el QR y el cartel. Hay 5 fichas de lanzamiento sin coste de alta hasta el 10 de enero; después, plan o despublicar.</p>
             <a className="mt-4 inline-block text-xs font-bold underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://negocio.pruebapublica.com/alta/?utm_source=tarjeta-viva&amp;utm_medium=cross-sell&amp;utm_campaign=negocio-lanzamiento-2026">Ver Negocio Visible ↗</a>
           </article>
           <article className="rounded-2xl border border-ink/10 bg-white/55 p-5 sm:p-6">
@@ -169,10 +158,10 @@ export default function CreateCard() {
             <a className="mt-4 inline-block text-xs font-bold underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/proteccion-digital.html?utm_source=tarjeta-viva&amp;utm_medium=cross-sell&amp;utm_campaign=proteccion-check-2026#comprobar">Comprobar mi web ↗</a>
           </article>
           <article className="rounded-2xl border border-clay/20 bg-amber-50/60 p-5 sm:p-6">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Objetos perdidos</p>
-            <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">Si pierdes algo, que pueda volver.</h2>
-            <p className="mt-2 text-xs leading-5 text-ink/65">VuelveQR identifica maletas, mochilas o llaves con un QR privado. Quien lo encuentre puede avisarte sin ver tu email ni tu teléfono.</p>
-            <Link to="/vuelveqr" className="mt-4 inline-block text-xs font-bold underline decoration-clay/40 underline-offset-4 hover:text-clay">Crear un VuelveQR ↗</Link>
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Gestión</p>
+            <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">¿Ya tienes una Tarjeta Viva?</h2>
+            <p className="mt-2 text-xs leading-5 text-ink/65">Consulta tus tarjetas, edita tu nota privada o recupera un enlace de gestión. También puedes gestionar tus VuelveQR desde el mismo acceso.</p>
+            <div className="mt-4 flex flex-wrap gap-4 text-xs font-bold"><Link to="/mis-tarjetas" className="underline decoration-clay/40 underline-offset-4 hover:text-clay">Mis tarjetas ↗</Link><Link to="/recuperar" className="underline decoration-clay/40 underline-offset-4 hover:text-clay">Recuperar ↗</Link></div>
           </article>
         </div>
       </section>
