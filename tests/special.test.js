@@ -59,9 +59,11 @@ test('Tarjetas Especiales: plantilla Recuerdo / Viaje', async () => {
   const created = await request(app).post('/api/especial')
     .field('modality', 'personal').field('template', 'memory')
     .field('title', 'Nuestro viaje').field('message', 'Un recuerdo de los días que compartimos.')
+    .field('links', JSON.stringify([{ label: 'Mapa', url: 'https://www.openstreetmap.org/?mlat=40.4&mlon=-3.7#map=15/40.4/-3.7' }]))
     .field('consent', 'true');
   assert.equal(created.status, 201, JSON.stringify(created.body));
   assert.equal(created.body.data.template_name, 'Recuerdo / Viaje');
+  assert.equal(created.body.data.links[0].label, 'Mapa');
   const token = created.body.data.manage_url.split('#')[1];
   const removed = await request(app).delete(`/api/especial/${created.body.data.id}`).set('X-Edit-Token', token);
   assert.equal(removed.status, 204);

@@ -16,7 +16,7 @@ export default function SpecialCreate() {
   const [templates, setTemplates] = useState(FALLBACK_TEMPLATES);
   const [form, setForm] = useState({
     modality: 'personal', template: 'christmas', title: 'Feliz Navidad', message: 'Que la Navidad os traiga calma, encuentros y motivos para brindar.\n\nCon cariño,',
-    signature: '', owner_email: '', video_url: '', negocio_url: '', link_web: '', link_social: '', link_whatsapp: '', consent: false,
+    signature: '', owner_email: '', video_url: '', negocio_url: '', map_url: '', link_web: '', link_social: '', link_whatsapp: '', consent: false,
   });
   const [imageFile, setImageFile] = useState(null);
   const [preview, setPreview] = useState('');
@@ -94,6 +94,7 @@ export default function SpecialCreate() {
         form.link_web ? { label: 'Web', url: form.link_web } : null,
         form.link_social ? { label: 'Red social', url: form.link_social } : null,
         form.link_whatsapp ? { label: 'WhatsApp', url: form.link_whatsapp } : null,
+        form.map_url ? { label: 'Mapa', url: form.map_url } : null,
       ].filter(Boolean);
       const data = await createSpecialCard({ ...form, links }, imageFile, albumFiles);
       setCreated(data);
@@ -183,9 +184,10 @@ export default function SpecialCreate() {
               <summary className="cursor-pointer text-xs font-semibold text-ink/70">{albumPreviews.length ? `Álbum de recuerdos · ${albumPreviews.length} ${albumPreviews.length === 1 ? 'foto' : 'fotos'}` : 'Añadir álbum de recuerdos (opcional)'}</summary>
               <div className="mt-4"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="special-album">Hasta 6 fotos</label><input id="special-album" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={chooseAlbum} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /><p className="mt-1 text-[10px] text-ink/45">Se verán como galería. Máximo 6 fotos y 5 MB por foto.</p>{albumNotice && <p role="status" className="mt-1 text-[10px] font-semibold text-clay-dark">{albumNotice}</p>}{albumPreviews.length > 0 && <div className="mt-3 grid grid-cols-3 gap-2">{albumPreviews.map((url, index) => <img key={url} src={url} alt={`Recuerdo ${index + 1}`} className="h-20 w-full rounded-lg object-cover ring-1 ring-ink/10" />)}</div>}</div>
             </details>
-            <details className="rounded-xl border border-ink/10 bg-paper/60 p-4" open={Boolean(form.video_url || form.link_web || form.link_social || form.link_whatsapp || form.negocio_url)}>
-              <summary className="cursor-pointer text-xs font-semibold text-ink/70">Añadir vídeo y enlaces (opcional)</summary>
+            <details className="rounded-xl border border-ink/10 bg-paper/60 p-4" open={Boolean(form.video_url || form.map_url || form.link_web || form.link_social || form.link_whatsapp || form.negocio_url)}>
+              <summary className="cursor-pointer text-xs font-semibold text-ink/70">Añadir lugar, vídeo y enlaces (opcional)</summary>
               <div className="mt-4 grid gap-4">
+                <div><label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60" htmlFor="special-map">Lugar / punto del mapa (opcional)</label><input id="special-map" type="url" value={form.map_url} onChange={(e) => update('map_url', e.target.value)} placeholder="https://maps.google.com/… o https://www.openstreetmap.org/…" className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /><p className="mt-1 text-[10px] leading-4 text-ink/45">Enlace externo. Cualquiera con la tarjeta podrá verlo; evita direcciones privadas.</p></div>
                 <div><label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60" htmlFor="special-video">Vídeo (enlace)</label><input id="special-video" type="url" value={form.video_url} onChange={(e) => update('video_url', e.target.value)} placeholder="https://…" className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /><p className="mt-1 text-[10px] text-ink/45">Se abrirá en una pestaña nueva.</p></div>
                 <div><label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60" htmlFor="special-web">Web o enlace principal</label><input id="special-web" type="url" value={form.link_web} onChange={(e) => update('link_web', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>
                 <div><label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60" htmlFor="special-social">Facebook / red social</label><input id="special-social" type="url" value={form.link_social} onChange={(e) => update('link_social', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>

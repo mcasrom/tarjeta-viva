@@ -222,6 +222,7 @@ Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
 - Cada tarjeta admite una imagen principal, **hasta 6 fotos** de álbum (límite en cliente y servidor), mensaje, firma y vídeo/enlaces opcionales.
 - La página pública `/felicitacion/:id` se comparte por enlace o QR y no exige registro al destinatario; es `noindex`.
 - El álbum se limita a 6 fotos para mantener el procesado de imágenes y el peso de la página bajo control.
+- La página pública permite ampliar la imagen principal y las fotos del álbum en un lightbox nativo; el enlace opcional «Mapa» se muestra como botón externo, sin incrustar mapas ni usar geolocalización.
 
 ## Eventos
 
