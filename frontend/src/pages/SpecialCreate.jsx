@@ -35,8 +35,9 @@ export default function SpecialCreate() {
   function update(field, value) { setForm((current) => ({ ...current, [field]: value })); }
 
   function chooseTemplate(id) {
-    const defaultTitles = { christmas: 'Feliz Navidad', birthday: 'Feliz Cumpleaños', anniversary: 'Feliz Aniversario', thanks: 'Gracias', retirement: 'Feliz Jubilación', newyear: 'Feliz Año Nuevo', wedding: '¡Enhorabuena!', newborn: '¡Bienvenido/a!', father: 'Feliz Día del Padre', mother: 'Feliz Día de la Madre', condolence: 'En memoria' };
+    const defaultTitles = { memory: 'Nuestro viaje', christmas: 'Feliz Navidad', birthday: 'Feliz Cumpleaños', anniversary: 'Feliz Aniversario', thanks: 'Gracias', retirement: 'Feliz Jubilación', newyear: 'Feliz Año Nuevo', wedding: '¡Enhorabuena!', newborn: '¡Bienvenido/a!', father: 'Feliz Día del Padre', mother: 'Feliz Día de la Madre', condolence: 'En memoria' };
     const defaultMessages = {
+      memory: 'Un recuerdo de los días que compartimos. Gracias por estar.\n\nCon cariño,',
       christmas: 'Que la Navidad os traiga calma, encuentros y motivos para brindar.\n\nCon cariño,',
       newyear: 'Que el año nuevo traiga salud, encuentros y proyectos que merezcan la pena.\n\n¡Feliz Año Nuevo!',
       wedding: 'Que la alegría de este día os acompañe siempre.\n\n¡Enhorabuena!',
@@ -141,7 +142,7 @@ export default function SpecialCreate() {
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark">Tarjeta Viva Especiales · Felicitaciones con QR</p>
         <div className="mt-3 max-w-3xl">
           <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una felicitación que se abre con un gesto.</h1>
-          <p className="mt-5 text-sm leading-7 text-ink/65">Crea una tarjeta para Navidad, añade tu mensaje, una imagen y tus enlaces. La compartes por WhatsApp o la imprimes con un QR; quien la recibe la abre en el móvil sin registro ni instalación.</p>
+          <p className="mt-5 text-sm leading-7 text-ink/65">Crea una tarjeta para una ocasión o un recuerdo de viaje: añade tu mensaje, una imagen y tus enlaces. La compartes por WhatsApp o la imprimes con un QR; quien la recibe la abre en el móvil sin registro ni instalación.</p>
           <p className="mt-3 text-xs font-semibold text-ink/55">Gratis ahora · <Link to="/precios#especiales" className="underline decoration-clay/40 underline-offset-4 hover:text-clay">Especial y Personalizada: precios previstos, sin cobro</Link></p>
         </div>
         <div className="mt-10 grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
@@ -168,7 +169,7 @@ export default function SpecialCreate() {
                   </button>;
                 })}
               </div>
-              <p className="mt-2 text-[10px] text-ink/45">Elige una ocasión; el mensaje y los colores se adaptan. Puedes cambiarlo después.</p>
+              <p className="mt-2 text-[10px] text-ink/45">Elige una ocasión; el mensaje y los colores se adaptan. Para un recuerdo de viaje usa Recuerdo / Viaje y hasta 6 fotos en el álbum. Puedes cambiarlo después.</p>
             </div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-title">Título *</label><input id="special-title" required minLength={2} maxLength={90} value={form.title} onChange={(e) => update('title', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-message">Mensaje *</label><textarea id="special-message" required minLength={10} maxLength={1200} rows={6} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>

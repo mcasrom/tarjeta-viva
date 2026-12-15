@@ -62,9 +62,9 @@ async function specialCardPng(row, baseUrl) {
   ${text(signatureLines, 540, signatureY, 30, accent, 36, 'DejaVu Serif, Georgia, serif', '400', ' font-style="italic"')}
   ${imageBlock}
   ${qrBox}
-  <text x="540" y="1082" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="4" fill="${accent}">ESCANEA PARA ABRIR LA FELICITACIÓN</text>
+  <text x="540" y="1082" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="22" font-weight="700" letter-spacing="4" fill="${accent}">ESCANEA PARA ABRIR LA TARJETA</text>
   <text x="540" y="1130" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="20" fill="${soft}">${xml(url)}</text>
-  <text x="540" y="1245" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="18" letter-spacing="3" fill="${accent}" opacity=".85">TARJETA VIVA · FELICITACIONES</text>
+  <text x="540" y="1245" text-anchor="middle" font-family="DejaVu Sans, Arial, Helvetica, sans-serif" font-size="18" letter-spacing="3" fill="${accent}" opacity=".85">TARJETA VIVA · ESPECIALES</text>
 </svg>`;
   return sharp(Buffer.from(svg)).resize(1080, 1350).png({ compressionLevel: 9 }).toBuffer();
 }

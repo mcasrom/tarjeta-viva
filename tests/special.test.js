@@ -48,3 +48,18 @@ test('Tarjetas Especiales: no publica sin consentimiento', async () => {
   assert.equal(response.status, 400);
   db.close();
 });
+
+test('Tarjetas Especiales: plantilla Recuerdo / Viaje', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const created = await request(app).post('/api/especial')
+    .field('modality', 'personal').field('template', 'memory')
+    .field('title', 'Nuestro viaje').field('message', 'Un recuerdo de los días que compartimos.')
+    .field('consent', 'true');
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  assert.equal(created.body.data.template_name, 'Recuerdo / Viaje');
+  const token = created.body.data.manage_url.split('#')[1];
+  const removed = await request(app).delete(`/api/especial/${created.body.data.id}`).set('X-Edit-Token', token);
+  assert.equal(removed.status, 204);
+  db.close();
+});

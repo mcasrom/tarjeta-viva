@@ -6,6 +6,7 @@ const SPECIAL_TEMPLATES = [
   { id: 'christmas', name: 'Navidad', occasion: 'christmas', eyebrow: 'Feliz Navidad', background: '#0b2f2a', secondary: '#17463b', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' },
   { id: 'birthday', name: 'Cumpleaños', occasion: 'birthday', eyebrow: 'Feliz Cumpleaños', background: '#3a1e2b', secondary: '#512a3a', accent: '#f0c27a', text: '#fff8ef', soft: '#f7e9df' },
   { id: 'anniversary', name: 'Aniversario', occasion: 'anniversary', eyebrow: 'Feliz Aniversario', background: '#13253d', secondary: '#1d3554', accent: '#e0b56b', text: '#fff8ef', soft: '#f2e6d4' },
+  { id: 'memory', name: 'Recuerdo / Viaje', occasion: 'memory', eyebrow: 'Recuerdo', background: '#233a4a', secondary: '#315267', accent: '#e6c48a', text: '#fff8ef', soft: '#f3eadc' },
   { id: 'thanks', name: 'Agradecimiento', occasion: 'thanks', eyebrow: 'Gracias', background: '#1f3b32', secondary: '#2b5143', accent: '#d7b27a', text: '#fff8ef', soft: '#efe5d4' },
   { id: 'retirement', name: 'Jubilación', occasion: 'retirement', eyebrow: 'Feliz Jubilación', background: '#3b2d34', secondary: '#57434a', accent: '#d8b58a', text: '#fff8ef', soft: '#f2e5dc' },
   { id: 'newyear', name: 'Año Nuevo', occasion: 'newyear', eyebrow: 'Feliz Año Nuevo', background: '#0e2238', secondary: '#1b3557', accent: '#e8c67a', text: '#fff8ef', soft: '#f1e5cf' },
