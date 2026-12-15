@@ -57,7 +57,7 @@ export default function SpecialEdit() {
     setLoading(true);
     try {
       const links = [form.link_web ? { label: 'Web', url: form.link_web } : null, form.link_social ? { label: 'Red social', url: form.link_social } : null, form.link_whatsapp ? { label: 'WhatsApp', url: form.link_whatsapp } : null, form.map_url ? { label: 'Mapa', url: form.map_url } : null, ...extraLinks].filter(Boolean);
-      const data = await updateSpecialCard(id, token, { ...form, links }, imageFile, albumFiles);
+      const data = await updateSpecialCard(id, token, { ...form, modality: card.modality, links }, imageFile, albumFiles);
       setCard(data); setSaved(true);
     } catch (err) { setError(err.message); } finally { setLoading(false); }
   }

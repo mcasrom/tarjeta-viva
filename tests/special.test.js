@@ -84,3 +84,26 @@ test('Tarjetas Especiales: máximo 6 fotos en el álbum', async () => {
   assert.match(response.body.error, /Máximo 6 fotos/);
   db.close();
 });
+
+test('Tarjetas Especiales: editar sin modality conserva la modalidad', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const created = await request(app).post('/api/especial')
+    .field('modality', 'personal').field('template', 'memory')
+    .field('title', 'Nuestro viaje').field('message', 'Un recuerdo de prueba para editar.')
+    .field('consent', 'true');
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const data = created.body.data;
+  const token = data.manage_url.split('#')[1];
+  const updated = await request(app).patch(`/api/especial/${data.id}`)
+    .set('X-Edit-Token', token)
+    .field('template', 'memory').field('title', 'Nuestro viaje editado')
+    .field('message', 'Mensaje actualizado de prueba para la tarjeta.')
+    .field('consent', 'true');
+  assert.equal(updated.status, 200, JSON.stringify(updated.body));
+  assert.equal(updated.body.data.modality, 'personal');
+  assert.equal(updated.body.data.title, 'Nuestro viaje editado');
+  const removed = await request(app).delete(`/api/especial/${data.id}`).set('X-Edit-Token', token);
+  assert.equal(removed.status, 204);
+  db.close();
+});

@@ -134,7 +134,7 @@ function createSpecialService(db, baseUrl) {
     update(id, token, input, image = null, album = null) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
-      const parsed = specialSchema.safeParse(input);
+      const parsed = specialSchema.safeParse({ ...(input || {}), modality: input?.modality || row.modality });
       if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
       const data = parsed.data;
       if (data.negocio_url) {
