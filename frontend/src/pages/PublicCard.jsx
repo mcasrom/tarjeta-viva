@@ -10,6 +10,15 @@ function socialLabel(key) {
   return ({ linkedin: 'LinkedIn', x: 'X', instagram: 'Instagram', github: 'GitHub', facebook: 'Facebook', tiktok: 'TikTok' })[key] || key;
 }
 
+function websiteLabel(value) {
+  try {
+    const parsed = new URL(value);
+    return `${parsed.hostname}${parsed.pathname}`.replace(/\/$/, '');
+  } catch {
+    return String(value || '').replace(/^https?:\/\//, '').split('?')[0];
+  }
+}
+
 export default function PublicCard() {
   const { id } = useParams();
   const [card, setCard] = useState(null);
@@ -50,7 +59,7 @@ export default function PublicCard() {
           <div className="grid gap-4 px-7 py-7 sm:grid-cols-[1.65fr_1fr] sm:px-9">
             {card.email && <a href={`mailto:${card.email}`} onClick={() => track('email')} className="group rounded-2xl p-4 transition" style={{ background: p.soft }}><span className="block text-[9px] font-bold uppercase tracking-[0.15em] opacity-55">Email</span><span className="mt-2 block break-all text-sm font-semibold group-hover:underline">{card.email}</span></a>}
             {card.phone && <a href={`tel:${card.phone}`} onClick={() => track('phone')} className="group rounded-2xl p-4 transition" style={{ background: p.soft }}><span className="block text-[9px] font-bold uppercase tracking-[0.15em] opacity-55">Teléfono</span><span className="mt-2 block text-sm font-semibold group-hover:underline">{card.phone}</span></a>}
-            {card.website && <a href={card.website} onClick={() => track('website')} target="_blank" rel="nofollow noreferrer" className="group rounded-2xl p-4 transition sm:col-span-2" style={{ background: p.accent, color: p.bg }}><span className="block text-[9px] font-bold uppercase tracking-[0.15em] opacity-60">Web</span><span className="mt-2 block break-all text-sm font-semibold group-hover:underline">{card.website.replace(/^https?:\/\//, '')}</span></a>}
+            {card.website && <a href={card.website} onClick={() => track('website')} target="_blank" rel="nofollow noreferrer" className="group rounded-2xl p-4 transition sm:col-span-2" style={{ background: p.accent, color: p.bg }}><span className="block text-[9px] font-bold uppercase tracking-[0.15em] opacity-60">Web</span><span className="mt-2 block break-all text-sm font-semibold group-hover:underline">{websiteLabel(card.website)}</span></a>}
           </div>
           {(card.location || card.hours || card.services) && <div className="grid gap-3 border-t px-7 py-6 text-sm sm:px-9" style={{ borderColor: `${p.text}18` }}>
             <div className="grid gap-3 sm:grid-cols-2">
