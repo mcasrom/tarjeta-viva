@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getSpecialCard, specialCardPngUrl } from '../lib/api';
+import { isMapUrl } from '../lib/map';
 
 export default function SpecialPublic() {
   const { id } = useParams();
@@ -8,29 +9,56 @@ export default function SpecialPublic() {
   const [error, setError] = useState('');
   const [shared, setShared] = useState(false);
   const [lightbox, setLightbox] = useState(null);
+  const dialogRef = useRef(null);
+  const closeButtonRef = useRef(null);
+  const previousFocusRef = useRef(null);
+  const touchStartX = useRef(null);
   useEffect(() => {
     getSpecialCard(id).then((data) => { setCard(data); document.title = `${data.title} · Tarjeta Viva Especiales`; }).catch((err) => setError(err.message));
   }, [id]);
+  const lightboxOpen = lightbox !== null;
   useEffect(() => {
-    if (lightbox === null) return undefined;
+    if (!lightboxOpen) return undefined;
     const total = (card?.image_url ? 1 : 0) + (card?.album?.length || 0);
+    const focusable = () => Array.from(dialogRef.current?.querySelectorAll('button:not([disabled])') || []);
     const onKey = (event) => {
-      if (event.key === 'Escape') setLightbox(null);
-      if (event.key === 'ArrowRight' && total > 1) setLightbox((current) => (current + 1) % total);
-      if (event.key === 'ArrowLeft' && total > 1) setLightbox((current) => (current - 1 + total) % total);
+      if (event.key === 'Escape') { setLightbox(null); return; }
+      if (event.key === 'ArrowRight' && total > 1) { setLightbox((current) => (current + 1) % total); return; }
+      if (event.key === 'ArrowLeft' && total > 1) { setLightbox((current) => (current - 1 + total) % total); return; }
+      if (event.key !== 'Tab') return;
+      const items = focusable();
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !items.includes(document.activeElement))) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && (document.activeElement === last || !items.includes(document.activeElement))) { event.preventDefault(); first.focus(); }
     };
+    closeButtonRef.current?.focus();
     document.addEventListener('keydown', onKey);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = previousOverflow; };
-  }, [lightbox, card]);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = previousOverflow;
+      previousFocusRef.current?.focus?.();
+    };
+  }, [lightboxOpen, card]);
 
   if (error) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] px-5 text-center text-[#fff8ef]"><div><p className="font-display text-4xl">Esta tarjeta no está disponible.</p><Link to="/felicitaciones" className="mt-6 inline-block text-sm underline underline-offset-4">Crear una tarjeta</Link></div></main>;
   if (!card) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] text-sm text-[#fff8ef]/70">Abriendo tarjeta…</main>;
   const colors = card.template_colors || { background: '#0b2f2a', secondary: '#103a33', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' };
   const images = [card.image_url, ...(card.album || [])].filter(Boolean);
-  const mapLink = (card.links || []).find((link) => link.label === 'Mapa');
-  const otherLinks = (card.links || []).filter((link) => link.label !== 'Mapa');
+  const mapLinks = (card.links || []).filter((link) => link.label === 'Mapa');
+  const mapLink = mapLinks.find((link) => isMapUrl(link.url));
+  const otherLinks = (card.links || []).filter((link) => link !== mapLink);
+  function openLightbox(index) {
+    previousFocusRef.current = document.activeElement;
+    setLightbox(index);
+  }
+  function moveLightbox(delta) {
+    if (images.length < 2) return;
+    setLightbox((current) => (current + delta + images.length) % images.length);
+  }
   async function share() {
     try {
       if (navigator.share) await navigator.share({ title: card.title, url: card.public_url });
@@ -43,8 +71,8 @@ export default function SpecialPublic() {
       <div className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border shadow-[0_30px_90px_rgba(0,0,0,.28)]" style={{ borderColor: `${colors.accent}99`, backgroundColor: colors.secondary }}>
         <div className="px-6 pb-8 pt-9 sm:px-10 sm:pt-12">
           <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: colors.accent }}><span>{card.template_eyebrow || "Tarjeta Viva"}</span><span>Tarjeta Viva</span></div>
-          {card.image_url && <button type="button" onClick={() => setLightbox(0)} className="mt-6 block w-full cursor-zoom-in" aria-label="Ampliar imagen principal"><img src={card.image_url} alt={card.title} className="max-h-96 w-full rounded-2xl bg-black/10 object-contain ring-1 ring-[#d2ad68]/30" /></button>}
-          {card.album?.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2">{card.album.map((image, index) => <button key={image} type="button" onClick={() => setLightbox(index + (card.image_url ? 1 : 0))} className="cursor-zoom-in rounded-xl" aria-label={`Ampliar recuerdo ${index + 1}`}><img src={image} alt={`Recuerdo ${index + 1}`} loading="lazy" className="h-24 w-full rounded-xl bg-black/10 object-contain ring-1 ring-white/10 sm:h-32" /></button>)}</div>}
+          {card.image_url && <button type="button" onClick={() => openLightbox(0)} className="mt-6 block w-full cursor-zoom-in" aria-label="Ampliar imagen principal"><img src={card.image_url} alt={card.title} className="max-h-96 w-full rounded-2xl bg-black/10 object-contain ring-1 ring-[#d2ad68]/30" /></button>}
+          {card.album?.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2">{card.album.map((image, index) => <button key={image} type="button" onClick={() => openLightbox(index + (card.image_url ? 1 : 0))} className="cursor-zoom-in rounded-xl" aria-label={`Ampliar recuerdo ${index + 1}`}><img src={image} alt={`Recuerdo ${index + 1}`} loading="lazy" className="h-24 w-full rounded-xl bg-black/10 object-contain ring-1 ring-white/10 sm:h-32" /></button>)}</div>}
           <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
           <p className="mt-6 whitespace-pre-line text-[15px] leading-8 text-[#f4e8d3]/85">{card.message}</p>
           {card.signature && <p className="mt-5 whitespace-pre-line font-display text-2xl italic" style={{ color: colors.accent }}>{card.signature}</p>}
@@ -68,11 +96,11 @@ export default function SpecialPublic() {
       <p className="mx-auto mt-6 max-w-md text-center text-[10px] uppercase tracking-[0.18em] text-[#fff8ef]/35">Tarjeta Viva · Especiales con QR</p>
       <p className="mx-auto mt-3 max-w-md text-center text-[10px] leading-4 text-[#fff8ef]/45">Contenido publicado por el usuario; Tarjeta Viva no verifica identidad ni titularidad. <a className="underline underline-offset-2" href={`mailto:info@pruebapublica.com?subject=${encodeURIComponent(`Denunciar contenido ${card.id}`)}`}>Denunciar contenido</a>.</p>
       {lightbox !== null && images[lightbox] && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" role="dialog" aria-modal="true" aria-label="Imagen ampliada" onClick={() => setLightbox(null)}>
-          <div className="relative flex max-h-full w-full max-w-5xl items-center justify-center" onClick={(event) => event.stopPropagation()}>
+        <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" role="dialog" aria-modal="true" aria-label="Imagen ampliada" onClick={() => setLightbox(null)}>
+          <div className="relative flex max-h-full w-full max-w-5xl items-center justify-center" onClick={(event) => event.stopPropagation()} onTouchStart={(event) => { touchStartX.current = event.touches[0]?.clientX ?? null; }} onTouchEnd={(event) => { if (touchStartX.current === null) return; const delta = (event.changedTouches[0]?.clientX ?? 0) - touchStartX.current; touchStartX.current = null; if (Math.abs(delta) >= 50) moveLightbox(delta < 0 ? 1 : -1); }}>
             <img src={images[lightbox]} alt={`${card.title} · imagen ${lightbox + 1}`} className="max-h-[85vh] max-w-full rounded-xl object-contain shadow-2xl" />
-            <button type="button" onClick={() => setLightbox(null)} aria-label="Cerrar imagen ampliada" className="absolute right-0 top-0 -translate-y-5 rounded-full bg-white/10 px-3 py-2 text-lg text-white hover:bg-white/20">✕</button>
-            {images.length > 1 && <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-5 items-center gap-3 rounded-full bg-black/70 px-3 py-2 text-xs text-white"><button type="button" onClick={() => setLightbox((current) => (current - 1 + images.length) % images.length)} className="px-2 text-lg" aria-label="Imagen anterior">←</button><span>{lightbox + 1} / {images.length}</span><button type="button" onClick={() => setLightbox((current) => (current + 1) % images.length)} className="px-2 text-lg" aria-label="Imagen siguiente">→</button></div>}
+            <button ref={closeButtonRef} type="button" onClick={() => setLightbox(null)} aria-label="Cerrar imagen ampliada" className="absolute right-0 top-0 -translate-y-5 rounded-full bg-white/10 px-3 py-2 text-lg text-white hover:bg-white/20">✕</button>
+            {images.length > 1 && <div className="absolute bottom-0 left-1/2 flex -translate-x-1/2 translate-y-5 items-center gap-3 rounded-full bg-black/70 px-3 py-2 text-xs text-white"><button type="button" onClick={() => moveLightbox(-1)} className="px-2 text-lg" aria-label="Imagen anterior">←</button><span>{lightbox + 1} / {images.length}</span><button type="button" onClick={() => moveLightbox(1)} className="px-2 text-lg" aria-label="Imagen siguiente">→</button></div>}
           </div>
         </div>
       )}
