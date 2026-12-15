@@ -37,6 +37,22 @@ async function processImage(file, maxSize = 1400, quality = 82, maxBytes = 1_500
   return { data: output.data.toString('base64'), mime: 'image/webp', bytes: output.info.size };
 }
 
+async function serveImage(res, next, image, requestedWidth) {
+  try {
+    const width = Number(requestedWidth);
+    if (Number.isFinite(width) && width >= 120 && width <= 1600) {
+      const output = await sharp(Buffer.from(image.data, 'base64'))
+        .resize({ width: Math.round(width), withoutEnlargement: true })
+        .webp({ quality: 78 })
+        .toBuffer();
+      res.set('Content-Type', 'image/webp').set('Cache-Control', 'public, max-age=3600');
+      return res.send(output);
+    }
+    res.set('Content-Type', image.mime).set('Cache-Control', 'public, max-age=3600');
+    return res.send(Buffer.from(image.data, 'base64'));
+  } catch (error) { return next(error); }
+}
+
 function payload(req, links) {
   return {
     modality: req.body?.modality, template: req.body?.template, title: req.body?.title, message: req.body?.message, signature: req.body?.signature || '',
@@ -121,20 +137,18 @@ function specialRouter() {
     return res.json({ data: result.data });
   });
 
-  router.get('/:id/image', (req, res) => {
+  router.get('/:id/image', async (req, res, next) => {
     const image = service(req).image(req.params.id);
     if (!image) return res.status(404).end();
-    res.set('Content-Type', image.mime).set('Cache-Control', 'public, max-age=3600');
-    return res.send(Buffer.from(image.data, 'base64'));
+    return serveImage(res, next, image, req.query.w);
   });
 
-  router.get('/:id/album/:index', (req, res) => {
+  router.get('/:id/album/:index', async (req, res, next) => {
     const index = Number(req.params.index);
     if (!Number.isInteger(index) || index < 0) return res.status(404).end();
     const image = service(req).albumImage(req.params.id, index);
     if (!image) return res.status(404).end();
-    res.set('Content-Type', image.mime).set('Cache-Control', 'public, max-age=3600');
-    return res.send(Buffer.from(image.data, 'base64'));
+    return serveImage(res, next, image, req.query.w);
   });
 
   router.get('/:id/qr.png', async (req, res, next) => {

@@ -48,6 +48,7 @@ export default function SpecialPublic() {
   if (!card) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] text-sm text-[#fff8ef]/70">Abriendo tarjeta…</main>;
   const colors = card.template_colors || { background: '#0b2f2a', secondary: '#103a33', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' };
   const images = [card.image_url, ...(card.album || [])].filter(Boolean);
+  const sized = (url, width) => `${url}${url.includes('?') ? '&' : '?'}w=${width}`;
   const mapLinks = (card.links || []).filter((link) => link.label === 'Mapa');
   const mapLink = mapLinks.find((link) => isMapUrl(link.url));
   const otherLinks = (card.links || []).filter((link) => link !== mapLink);
@@ -71,8 +72,8 @@ export default function SpecialPublic() {
       <div className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border shadow-[0_30px_90px_rgba(0,0,0,.28)]" style={{ borderColor: `${colors.accent}99`, backgroundColor: colors.secondary }}>
         <div className="px-6 pb-8 pt-9 sm:px-10 sm:pt-12">
           <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: colors.accent }}><span>{card.template_eyebrow || "Tarjeta Viva"}</span><span>Tarjeta Viva</span></div>
-          {card.image_url && <button type="button" onClick={() => openLightbox(0)} className="mt-6 block w-full cursor-zoom-in" aria-label="Ampliar imagen principal"><img src={card.image_url} alt={card.title} className="max-h-96 w-full rounded-2xl bg-black/10 object-contain ring-1 ring-[#d2ad68]/30" /></button>}
-          {card.album?.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2">{card.album.map((image, index) => <button key={image} type="button" onClick={() => openLightbox(index + (card.image_url ? 1 : 0))} className="cursor-zoom-in rounded-xl" aria-label={`Ampliar recuerdo ${index + 1}`}><img src={image} alt={`Recuerdo ${index + 1}`} loading="lazy" className="h-24 w-full rounded-xl bg-black/10 object-contain ring-1 ring-white/10 sm:h-32" /></button>)}</div>}
+          {card.image_url && <button type="button" onClick={() => openLightbox(0)} className="mt-6 block w-full cursor-zoom-in" aria-label="Ampliar imagen principal"><img src={sized(card.image_url, 900)} srcSet={`${sized(card.image_url, 640)} 640w, ${sized(card.image_url, 960)} 960w, ${sized(card.image_url, 1400)} 1400w`} sizes="(min-width: 672px) 672px, 100vw" alt={card.title} fetchPriority="high" decoding="async" className="max-h-96 w-full rounded-2xl bg-black/10 object-contain ring-1 ring-[#d2ad68]/30" /></button>}
+          {card.album?.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2">{card.album.map((image, index) => <button key={image} type="button" onClick={() => openLightbox(index + (card.image_url ? 1 : 0))} className="cursor-zoom-in rounded-xl" aria-label={`Ampliar recuerdo ${index + 1}`}><img src={sized(image, 360)} srcSet={`${sized(image, 240)} 240w, ${sized(image, 360)} 360w, ${sized(image, 720)} 720w`} sizes="(min-width: 640px) 180px, 30vw" alt={`Recuerdo ${index + 1}`} loading="lazy" decoding="async" className="h-24 w-full rounded-xl bg-black/10 object-contain ring-1 ring-white/10 sm:h-32" /></button>)}</div>}
           <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
           <p className="mt-6 whitespace-pre-line text-[15px] leading-8 text-[#f4e8d3]/85">{card.message}</p>
           {card.signature && <p className="mt-5 whitespace-pre-line font-display text-2xl italic" style={{ color: colors.accent }}>{card.signature}</p>}
