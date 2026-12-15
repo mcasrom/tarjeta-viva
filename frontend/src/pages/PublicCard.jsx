@@ -66,7 +66,7 @@ export default function PublicCard() {
             <button type="button" onClick={share} className="rounded-full border px-4 py-2 text-xs font-bold" style={{ borderColor: `${p.text}30`, color: p.text }}>Compartir</button>
             <Link to={`/imprimir/${card.id}`} className="rounded-full border px-4 py-2 text-xs font-bold" style={{ borderColor: `${p.text}30`, color: p.text }}>Imprimir</Link>
           </div>
-          {!card.is_premium && <div className="border-t px-7 py-5 text-[10px] uppercase tracking-[0.15em] opacity-45 sm:px-9" style={{ borderColor: `${p.text}18` }}><SolucionesLink content="personal" className="underline decoration-current/30 underline-offset-4 hover:opacity-100" /></div>}
+          {!card.is_premium && <div className="border-t px-7 py-5 text-[10px] uppercase tracking-[0.15em] opacity-60 sm:px-9" style={{ borderColor: `${p.text}18` }}><SolucionesLink content="personal" className="underline decoration-current/30 underline-offset-4 hover:opacity-100" /></div>}
         </div>
         {!card.is_premium && <p className="mt-5 text-center text-[10px] uppercase tracking-[0.16em]" style={{ color: p.text, opacity: 0.45 }}>Una tarjeta digital · un gesto</p>}
         <p className="mx-auto mt-3 max-w-md text-center text-[10px] leading-4" style={{ color: p.text, opacity: 0.55 }}>Contenido publicado por el usuario; no verificamos identidad. <a className="underline underline-offset-2" href={`mailto:info@pruebapublica.com?subject=${encodeURIComponent(`Denunciar tarjeta ${card.id}`)}`}>Denunciar</a>.</p>
