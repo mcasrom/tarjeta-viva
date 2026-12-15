@@ -108,7 +108,7 @@ function createSpecialService(db, baseUrl) {
     },
     get(id) {
       const row = byId.get(id);
-      return row ? { ok: true, data: publicSpecial(row, baseUrl) } : { ok: false, status: 404, error: 'Felicitación no encontrada' };
+      return row ? { ok: true, data: publicSpecial(row, baseUrl) } : { ok: false, status: 404, error: 'Tarjeta no encontrada' };
     },
     raw(id) {
       return byId.get(id) || null;

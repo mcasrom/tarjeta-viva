@@ -11,8 +11,8 @@ const modes = [
   {
     to: '/felicitaciones',
     name: 'Especiales',
-    text: 'Felicitaciones, álbum de recuerdos y dedicatoria.',
-    cta: 'Crear felicitación',
+    text: 'Felicitaciones y recuerdos, con álbum y dedicatoria.',
+    cta: 'Crear felicitación o recuerdo',
     tone: 'border-clay/35 bg-[#fff8eb]',
   },
   {

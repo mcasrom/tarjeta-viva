@@ -43,7 +43,7 @@ export default function Pricing() {
 
         <section id="especiales" className="mt-10 scroll-mt-24 rounded-2xl border border-clay/30 bg-[#fff8eb] p-6 sm:p-8">
           <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Tarjeta Viva Especiales · planes previstos</p>
-          <h2 className="mt-2 font-display text-4xl leading-none tracking-[-0.03em]">Felicitaciones sin registro para quien las recibe.</h2>
+          <h2 className="mt-2 font-display text-4xl leading-none tracking-[-0.03em]">Tarjetas Especiales sin registro para quien las recibe.</h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-ink/65">Ahora se puede crear gratis. Estos precios son una previsión: no hay cobro activo ni botón de pago.</p>
           <div className="mt-6 grid gap-3 md:grid-cols-3">
             <article className="rounded-xl border border-ink/10 bg-white/60 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-moss">Básica</p><p className="mt-2 font-display text-3xl">Gratis</p><p className="mt-2 text-xs leading-5 text-ink/60">Diseños sencillos y marca Tarjeta Viva.</p></article>

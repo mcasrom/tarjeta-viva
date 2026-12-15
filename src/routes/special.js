@@ -8,12 +8,19 @@ const { specialCardPng } = require('../services/specialCard');
 const { emailConfigured, sendSpecialListEmail } = require('../services/email');
 const { consume, emailKey } = require('../services/usage');
 
-const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas felicitaciones; prueba más tarde.' } });
+const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas tarjetas; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
 const recoveryLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas solicitudes; prueba más tarde.' } });
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 7 } });
 const uploadFields = upload.fields([{ name: 'image', maxCount: 1 }, { name: 'album', maxCount: 6 }]);
 const token = (req) => req.get('x-edit-token') || '';
+
+function uploadErrorMessage(error) {
+  if (!error) return '';
+  if (error.code === 'LIMIT_FILE_SIZE') return 'Cada imagen supera 5 MB';
+  if (error.code === 'LIMIT_FILE_COUNT' || error.code === 'LIMIT_UNEXPECTED_FILE') return 'Máximo 6 fotos en el álbum y una imagen principal';
+  return 'Las imágenes no son válidas';
+}
 
 async function processImage(file, maxSize = 1400, quality = 82, maxBytes = 1_500_000) {
   const meta = await sharp(file.buffer, { failOn: 'error', limitInputPixels: 40_000_000 }).metadata();
@@ -47,11 +54,11 @@ function specialRouter() {
 
   router.post('/', createLimiter, (req, res, next) => {
     uploadFields(req, res, async (uploadError) => {
-      if (uploadError) return res.status(400).json({ error: 'Las imágenes superan 5 MB o no son válidas' });
+      if (uploadError) return res.status(400).json({ error: uploadErrorMessage(uploadError) });
       if (String(req.body?._hp || '').trim()) return res.status(202).json({ ok: true });
-      if (!consume(req.app.locals.db, 'special_cards', Number(process.env.DAILY_SPECIAL_LIMIT || 200))) return res.status(429).json({ error: 'Cupo diario de felicitaciones alcanzado; prueba mañana.' });
+      if (!consume(req.app.locals.db, 'special_cards', Number(process.env.DAILY_SPECIAL_LIMIT || 200))) return res.status(429).json({ error: 'Cupo diario de tarjetas alcanzado; prueba mañana.' });
       const consent = req.body?.consent === true || req.body?.consent === 'true' || req.body?.consent === 'on';
-      if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la felicitación' });
+      if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la tarjeta' });
       let links = [];
       try { links = JSON.parse(String(req.body?.links || '[]')); } catch { return res.status(400).json({ error: 'Enlaces no válidos' }); }
       try {
@@ -74,9 +81,9 @@ function specialRouter() {
 
   router.patch('/:id', writeLimiter, (req, res, next) => {
     uploadFields(req, res, async (uploadError) => {
-      if (uploadError) return res.status(400).json({ error: 'Las imágenes superan 5 MB o no son válidas' });
+      if (uploadError) return res.status(400).json({ error: uploadErrorMessage(uploadError) });
       const consent = req.body?.consent === true || req.body?.consent === 'true' || req.body?.consent === 'on';
-      if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la felicitación' });
+      if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la tarjeta' });
       let links = [];
       try { links = JSON.parse(String(req.body?.links || '[]')); } catch { return res.status(400).json({ error: 'Enlaces no válidos' }); }
       try {
@@ -96,7 +103,7 @@ function specialRouter() {
 
   router.post('/recovery', recoveryLimiter, async (req, res) => {
     const recoveryEmail = String(req.body?.email || '').trim().toLowerCase();
-    if (recoveryEmail && !consume(req.app.locals.db, emailKey('special_recovery', recoveryEmail), 5)) return res.status(202).json({ ok: true, message: 'Si existe alguna felicitación con ese email, recibirás los enlaces.' });
+    if (recoveryEmail && !consume(req.app.locals.db, emailKey('special_recovery', recoveryEmail), 5)) return res.status(202).json({ ok: true, message: 'Si existe alguna tarjeta con ese email, recibirás los enlaces.' });
     if (!emailConfigured()) return res.status(503).json({ error: 'La recuperación por email no está configurada' });
     const result = service(req).requestRecovery(req.body?.email);
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
@@ -104,7 +111,7 @@ function specialRouter() {
       try { await sendSpecialListEmail(result.email, result.items); }
       catch (error) { console.error('special recovery email', error.message); }
     }
-    return res.status(202).json({ ok: true, message: 'Si existe alguna felicitación con ese email, recibirás los enlaces.' });
+    return res.status(202).json({ ok: true, message: 'Si existe alguna tarjeta con ese email, recibirás los enlaces.' });
   });
 
   router.get('/:id', (req, res) => {
@@ -141,7 +148,7 @@ function specialRouter() {
   router.get('/:id/card.png', async (req, res, next) => {
     try {
       const row = service(req).raw(req.params.id);
-      if (!row) return res.status(404).json({ error: 'Felicitación no encontrada' });
+      if (!row) return res.status(404).json({ error: 'Tarjeta no encontrada' });
       const png = await specialCardPng(row, req.app.locals.baseUrl);
       res.set('Content-Type', 'image/png').set('Content-Disposition', `attachment; filename="felicitacion-${row.id}.png"`).set('Cache-Control', 'public, max-age=3600');
       return res.send(png);

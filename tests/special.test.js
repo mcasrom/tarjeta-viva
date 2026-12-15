@@ -63,3 +63,18 @@ test('Tarjetas Especiales: plantilla Recuerdo / Viaje', async () => {
   assert.equal(removed.status, 204);
   db.close();
 });
+
+test('Tarjetas Especiales: máximo 6 fotos en el álbum', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const image = await sharp({ create: { width: 240, height: 240, channels: 3, background: '#8a2f2f' } }).png().toBuffer();
+  const req = request(app).post('/api/especial')
+    .field('modality', 'personal').field('template', 'memory')
+    .field('title', 'Nuestro viaje').field('message', 'Un recuerdo de prueba para el álbum.')
+    .field('consent', 'true');
+  for (let i = 0; i < 7; i += 1) req.attach('album', image, `foto-${i}.png`);
+  const response = await req;
+  assert.equal(response.status, 400);
+  assert.match(response.body.error, /Máximo 6 fotos/);
+  db.close();
+});

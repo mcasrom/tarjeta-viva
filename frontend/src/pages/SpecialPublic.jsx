@@ -8,10 +8,10 @@ export default function SpecialPublic() {
   const [error, setError] = useState('');
   const [shared, setShared] = useState(false);
   useEffect(() => {
-    getSpecialCard(id).then((data) => { setCard(data); document.title = `${data.title} · Felicitación`; }).catch((err) => setError(err.message));
+    getSpecialCard(id).then((data) => { setCard(data); document.title = `${data.title} · Tarjeta Viva Especiales`; }).catch((err) => setError(err.message));
   }, [id]);
-  if (error) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] px-5 text-center text-[#fff8ef]"><div><p className="font-display text-4xl">Esta felicitación no está disponible.</p><Link to="/felicitaciones" className="mt-6 inline-block text-sm underline underline-offset-4">Crear una felicitación</Link></div></main>;
-  if (!card) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] text-sm text-[#fff8ef]/70">Abriendo felicitación…</main>;
+  if (error) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] px-5 text-center text-[#fff8ef]"><div><p className="font-display text-4xl">Esta tarjeta no está disponible.</p><Link to="/felicitaciones" className="mt-6 inline-block text-sm underline underline-offset-4">Crear una tarjeta</Link></div></main>;
+  if (!card) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] text-sm text-[#fff8ef]/70">Abriendo tarjeta…</main>;
   const colors = card.template_colors || { background: '#0b2f2a', secondary: '#103a33', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' };
   async function share() {
     try {
@@ -24,7 +24,7 @@ export default function SpecialPublic() {
     <main className="min-h-screen px-4 py-5 sm:px-6 sm:py-10" style={{ backgroundColor: colors.background, color: colors.text }}>
       <div className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border shadow-[0_30px_90px_rgba(0,0,0,.28)]" style={{ borderColor: `${colors.accent}99`, backgroundColor: colors.secondary }}>
         <div className="px-6 pb-8 pt-9 sm:px-10 sm:pt-12">
-          <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: colors.accent }}><span>{card.template_eyebrow || "Felicitación"}</span><span>Tarjeta Viva</span></div>
+          <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: colors.accent }}><span>{card.template_eyebrow || "Tarjeta Viva"}</span><span>Tarjeta Viva</span></div>
           {card.image_url && <img src={card.image_url} alt="" className="mt-6 max-h-96 w-full rounded-2xl bg-black/10 object-contain ring-1 ring-[#d2ad68]/30" />}
           {card.album?.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2">{card.album.map((image, index) => <img key={image} src={image} alt={`Recuerdo ${index + 1}`} loading="lazy" className="h-24 w-full rounded-xl bg-black/10 object-contain ring-1 ring-white/10 sm:h-32" />)}</div>}
           <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
@@ -41,13 +41,13 @@ export default function SpecialPublic() {
           <div className="mt-5 flex flex-wrap gap-3">
             <a href={`https://wa.me/?text=${encodeURIComponent(`${card.title} · ${card.public_url}`)}`} target="_blank" rel="nofollow noopener noreferrer" className="rounded-xl bg-[#d2ad68] px-4 py-3 text-xs font-bold text-[#0b2f2a] hover:bg-[#fff8ef]">Compartir por WhatsApp</a>
             <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(card.public_url)}`} target="_blank" rel="nofollow noopener noreferrer" className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Facebook</a>
-            <a href={specialCardPngUrl(card.id)} download={`felicitacion-${card.id}.png`} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Descargar tarjeta</a>
+            <a href={specialCardPngUrl(card.id)} download={`tarjeta-${card.id}.png`} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Descargar tarjeta</a>
             <button type="button" onClick={share} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{shared ? 'Enlace copiado' : 'Compartir'}</button>
           </div>
         </div>
       </div>
       <p className="mx-auto mt-6 max-w-md text-center text-[10px] uppercase tracking-[0.18em] text-[#fff8ef]/35">Tarjeta Viva · Especiales con QR</p>
-      <p className="mx-auto mt-3 max-w-md text-center text-[10px] leading-4 text-[#fff8ef]/45">Contenido publicado por el usuario; Tarjeta Viva no verifica identidad ni titularidad. <a className="underline underline-offset-2" href={`mailto:info@pruebapublica.com?subject=${encodeURIComponent(`Denunciar felicitación ${card.id}`)}`}>Denunciar contenido</a>.</p>
+      <p className="mx-auto mt-3 max-w-md text-center text-[10px] leading-4 text-[#fff8ef]/45">Contenido publicado por el usuario; Tarjeta Viva no verifica identidad ni titularidad. <a className="underline underline-offset-2" href={`mailto:info@pruebapublica.com?subject=${encodeURIComponent(`Denunciar contenido ${card.id}`)}`}>Denunciar contenido</a>.</p>
     </main>
   );
 }
