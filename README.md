@@ -223,6 +223,7 @@ Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
 - La página pública `/felicitacion/:id` se comparte por enlace o QR y no exige registro al destinatario; es `noindex`.
 - El álbum se limita a 6 fotos para mantener el procesado de imágenes y el peso de la página bajo control.
 - La página pública permite ampliar la imagen principal y las fotos del álbum en un lightbox nativo; el enlace opcional «Mapa» se muestra como botón externo, sin incrustar mapas ni usar geolocalización.
+- Las páginas públicas de tarjetas, especiales (excepto condolencia) y eventos incluyen un pie discreto «Hecho con Tarjeta Viva · Soluciones ↗» con UTM; no se añade a la tarjeta PNG, OG ni VuelveQR público.
 
 ## Eventos
 

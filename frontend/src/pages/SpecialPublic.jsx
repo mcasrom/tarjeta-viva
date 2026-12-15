@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getSpecialCard, specialCardPngUrl } from '../lib/api';
 import { isMapUrl } from '../lib/map';
+import SolucionesLink from '../components/SolucionesLink';
 
 export default function SpecialPublic() {
   const { id } = useParams();
@@ -95,6 +96,7 @@ export default function SpecialPublic() {
         </div>
       </div>
       <p className="mx-auto mt-6 max-w-md text-center text-[10px] uppercase tracking-[0.18em] text-[#fff8ef]/35">Tarjeta Viva · Especiales con QR</p>
+      {card.template !== 'condolence' && <p className="mx-auto mt-2 max-w-md text-center text-[10px] leading-4 text-[#fff8ef]/35"><SolucionesLink content={card.template === 'memory' ? 'special-memory' : 'special'} className="underline decoration-current/30 underline-offset-4 hover:text-[#d2ad68]" /></p>}
       <p className="mx-auto mt-3 max-w-md text-center text-[10px] leading-4 text-[#fff8ef]/45">Contenido publicado por el usuario; Tarjeta Viva no verifica identidad ni titularidad. <a className="underline underline-offset-2" href={`mailto:info@pruebapublica.com?subject=${encodeURIComponent(`Denunciar contenido ${card.id}`)}`}>Denunciar contenido</a>.</p>
       {lightbox !== null && images[lightbox] && (
         <div ref={dialogRef} className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" role="dialog" aria-modal="true" aria-label="Imagen ampliada" onClick={() => setLightbox(null)}>
