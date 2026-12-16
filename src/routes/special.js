@@ -89,11 +89,13 @@ function specialRouter() {
     uploadFields(req, res, async (uploadError) => {
       if (uploadError) return res.status(400).json({ error: uploadErrorMessage(uploadError) });
       if (String(req.body?._hp || '').trim()) return res.status(202).json({ ok: true });
-      if (!consume(req.app.locals.db, 'special_cards', Number(process.env.DAILY_SPECIAL_LIMIT || 200))) return res.status(429).json({ error: 'Cupo diario de tarjetas alcanzado; prueba mañana.' });
       const consent = req.body?.consent === true || req.body?.consent === 'true' || req.body?.consent === 'on';
       if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la tarjeta' });
       let links = [];
       try { links = JSON.parse(String(req.body?.links || '[]')); } catch { return res.status(400).json({ error: 'Enlaces no válidos' }); }
+      const svc = service(req);
+      const check = svc.validateCreate(payload(req, links));
+      if (!check.ok) return res.status(check.status || 400).json({ error: check.error });
       try {
         const image = req.files?.image?.[0] ? await processImage(req.files.image[0]) : null;
         const albumFiles = (req.files?.album || []).slice(0, 6);
@@ -106,7 +108,8 @@ function specialRouter() {
           const pdfMb = Math.max(1, Math.ceil(attachment.size / (1024 * 1024)));
           if (!consume(req.app.locals.db, 'special_pdf_mb', Number(process.env.DAILY_SPECIAL_PDF_MB || 100), pdfMb)) return res.status(429).json({ error: 'Cupo diario de documentos alcanzado; prueba mañana.' });
         }
-        const result = service(req).create(payload(req, links), image, album, attachment);
+        if (!consume(req.app.locals.db, 'special_cards', Number(process.env.DAILY_SPECIAL_LIMIT || 200))) return res.status(429).json({ error: 'Cupo diario de tarjetas alcanzado; prueba mañana.' });
+        const result = svc.create(payload(req, links), image, album, attachment);
         if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
         return res.status(201).json({ data: result.data });
       } catch (error) {
@@ -124,6 +127,9 @@ function specialRouter() {
       if (!consent) return res.status(400).json({ error: 'Falta el consentimiento para publicar la tarjeta' });
       let links = [];
       try { links = JSON.parse(String(req.body?.links || '[]')); } catch { return res.status(400).json({ error: 'Enlaces no válidos' }); }
+      const svc = service(req);
+      const check = svc.validateUpdate(req.params.id, token(req), payload(req, links));
+      if (!check.ok) return res.status(check.status || 400).json({ error: check.error });
       try {
         const image = req.files?.image?.[0] ? await processImage(req.files.image[0]) : null;
         const albumFiles = (req.files?.album || []).slice(0, 6);
@@ -135,7 +141,7 @@ function specialRouter() {
           if (!consume(req.app.locals.db, 'special_pdf_mb', Number(process.env.DAILY_SPECIAL_PDF_MB || 100), pdfMb)) return res.status(429).json({ error: 'Cupo diario de documentos alcanzado; prueba mañana.' });
         }
         const removeAttachment = ['true', '1', 'on'].includes(String(req.body?.remove_attachment || '').toLowerCase());
-        const result = service(req).update(req.params.id, token(req), payload(req, links), image, album, attachment, removeAttachment);
+        const result = svc.update(req.params.id, token(req), payload(req, links), image, album, attachment, removeAttachment);
         if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
         return res.json({ data: result.data });
       } catch (error) {

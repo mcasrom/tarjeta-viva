@@ -36,6 +36,11 @@ export default function SpecialManage() {
           <a href={specialCardPngUrl(card.id)} download={`tarjeta-${card.id}.png`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Descargar tarjeta</a>
           <a href={`/felicitacion/${card.id}/editar#${token}`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Editar</a>
         </div>
+        {card.attachment && <div className="mt-8 rounded-2xl border border-ink/10 bg-white/55 p-5 text-xs leading-5 text-ink/65">
+          <p className="font-semibold text-ink">Documento adjunto</p>
+          <p className="mt-1 break-all">{card.attachment.filename} · PDF · {card.attachment.size >= 1024 * 1024 ? `${(card.attachment.size / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(card.attachment.size / 1024))} KB`}</p>
+          <a href={card.attachment.url} download={card.attachment.filename} rel="nofollow noopener noreferrer" className="mt-3 inline-flex rounded-xl border border-ink/20 px-4 py-2 font-bold hover:border-clay hover:text-clay">Descargar PDF</a>
+        </div>}
         <div className="mt-8 rounded-2xl border border-ink/10 bg-white/55 p-5 text-xs leading-5 text-ink/65">
           <p className="font-semibold text-ink">Retirar la tarjeta</p>
           <p className="mt-1">Al retirarla, el enlace público y el QR dejan de funcionar de inmediato. No se puede deshacer.</p>

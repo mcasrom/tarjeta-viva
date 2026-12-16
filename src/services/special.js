@@ -33,6 +33,21 @@ const specialSchema = z.object({
   owner_email: z.union([z.literal(''), z.string().trim().email('Email no válido').max(160)]).optional().default(''),
 });
 
+function parseSpecialInput(input, fallbackModality) {
+  const parsed = specialSchema.safeParse({ ...(input || {}), modality: input?.modality || fallbackModality });
+  if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
+  const data = parsed.data;
+  if (data.negocio_url) {
+    try {
+      const url = new URL(data.negocio_url);
+      if (url.protocol !== 'https:' || url.hostname !== 'negocio.pruebapublica.com') return { ok: false, status: 400, error: 'El enlace de Negocio Visible debe ser de negocio.pruebapublica.com' };
+    } catch {
+      return { ok: false, status: 400, error: 'Enlace de Negocio Visible no válido' };
+    }
+  }
+  return { ok: true, data };
+}
+
 function publicSpecial(row, baseUrl, attachment = null) {
   let links = [];
   try { links = JSON.parse(row.links || '[]'); } catch { links = []; }
@@ -70,7 +85,9 @@ function createSpecialService(db, baseUrl) {
   const byIdAny = db.prepare('SELECT * FROM special_cards WHERE id = ?');
   const remove = db.prepare('DELETE FROM special_cards WHERE id = ?');
   const attachmentMeta = db.prepare('SELECT card_id, filename, mime, size FROM special_attachments WHERE card_id = ?');
-  const attachmentData = db.prepare('SELECT filename, mime, size, data FROM special_attachments WHERE card_id = ?');
+  const attachmentData = db.prepare(`SELECT a.filename, a.mime, a.size, a.data
+    FROM special_attachments a JOIN special_cards c ON c.id = a.card_id
+    WHERE a.card_id = ? AND c.published = 1`);
   const upsertAttachment = db.prepare(`INSERT INTO special_attachments (card_id, filename, mime, size, data, created_at)
     VALUES (@card_id, @filename, @mime, @size, @data, @created_at)
     ON CONFLICT(card_id) DO UPDATE SET filename=excluded.filename, mime=excluded.mime, size=excluded.size, data=excluded.data, created_at=excluded.created_at`);
@@ -82,14 +99,20 @@ function createSpecialService(db, baseUrl) {
   return {
     templates: SPECIAL_TEMPLATES,
     modalities: MODALITIES,
+    validateCreate(input) {
+      const check = parseSpecialInput(input);
+      return check.ok ? { ok: true } : check;
+    },
+    validateUpdate(id, token, input) {
+      const row = byIdAny.get(id);
+      if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
+      const check = parseSpecialInput(input, row.modality);
+      return check.ok ? { ok: true } : check;
+    },
     create(input, image = null, album = [], attachment = null) {
-      const parsed = specialSchema.safeParse(input);
-      if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
-      const data = parsed.data;
-      if (data.negocio_url) {
-        try { const url = new URL(data.negocio_url); if (url.protocol !== 'https:' || url.hostname !== 'negocio.pruebapublica.com') return { ok: false, status: 400, error: 'El enlace de Negocio Visible debe ser de negocio.pruebapublica.com' }; }
-        catch { return { ok: false, status: 400, error: 'Enlace de Negocio Visible no válido' }; }
-      }
+      const check = parseSpecialInput(input);
+      if (!check.ok) return check;
+      const data = check.data;
       const id = nanoid(10);
       const token = newEditToken();
       const now = new Date().toISOString();
@@ -146,13 +169,9 @@ function createSpecialService(db, baseUrl) {
     update(id, token, input, image = null, album = null, attachment = null, removeAttachment = false) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
-      const parsed = specialSchema.safeParse({ ...(input || {}), modality: input?.modality || row.modality });
-      if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
-      const data = parsed.data;
-      if (data.negocio_url) {
-        try { const url = new URL(data.negocio_url); if (url.protocol !== 'https:' || url.hostname !== 'negocio.pruebapublica.com') return { ok: false, status: 400, error: 'El enlace de Negocio Visible debe ser de negocio.pruebapublica.com' }; }
-        catch { return { ok: false, status: 400, error: 'Enlace de Negocio Visible no válido' }; }
-      }
+      const check = parseSpecialInput(input, row.modality);
+      if (!check.ok) return check;
+      const data = check.data;
       update.run({
         id,
         template: data.template,
@@ -188,8 +207,7 @@ function createSpecialService(db, baseUrl) {
     remove(id, token) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
-      deleteAttachment.run(id);
-      remove.run(id);
+      db.transaction(() => { deleteAttachment.run(id); remove.run(id); })();
       return { ok: true };
     },
   };

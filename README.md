@@ -220,6 +220,7 @@ Antes de ejecutar, el DNS `tarjetas.pruebapublica.com` debe apuntar al servidor.
 - Modalidad de Tarjeta Viva para felicitaciones y recuerdos: 12 plantillas (`christmas`, `birthday`, `anniversary`, `memory`, `thanks`, `retirement`, `newyear`, `wedding`, `newborn`, `father`, `mother`, `condolence`).
 - La plantilla **Recuerdo / Viaje** (`memory`) usa el título «Nuestro viaje» y un mensaje de recuerdo; sirve para álbumes de viaje, rutas y recuerdos con amigos.
 - Cada tarjeta admite una imagen principal, **hasta 6 fotos** de álbum (límite en cliente y servidor), mensaje, firma y vídeo/enlaces opcionales.
+- **Documento PDF opcional:** uno por tarjeta, máximo **2 MB**, guardado en `special_attachments` como BLOB y ofrecido solo como descarga (`GET /api/especial/:id/attachment`), sin incrustarlo en la página. Se puede añadir, sustituir o quitar al editar; al retirar la tarjeta se elimina. Solo se acepta PDF válido (cabecera `%PDF-`), con cuota diaria de 100 MB; no se admiten `.doc` ni `.docx`.
 - La página pública `/felicitacion/:id` se comparte por enlace o QR y no exige registro al destinatario; es `noindex`.
 - El álbum se limita a 6 fotos para mantener el procesado de imágenes y el peso de la página bajo control.
 - La página pública permite ampliar la imagen principal y las fotos del álbum en un lightbox nativo; el enlace opcional «Mapa» se muestra como botón externo, sin incrustar mapas ni usar geolocalización.

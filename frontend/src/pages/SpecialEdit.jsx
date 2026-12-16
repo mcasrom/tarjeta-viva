@@ -51,7 +51,8 @@ export default function SpecialEdit() {
     const file = event.target.files?.[0];
     setError('');
     if (!file) { setAttachmentFile(null); return; }
-    if (file.type !== 'application/pdf' || !file.name.toLowerCase().endsWith('.pdf') || file.size > 2 * 1024 * 1024) {
+    const isPdf = file.name.toLowerCase().endsWith('.pdf') && (file.type === 'application/pdf' || !file.type);
+    if (!isPdf || file.size > 2 * 1024 * 1024) {
       setError('El documento debe ser un PDF y no superar 2 MB.');
       event.target.value = '';
       setAttachmentFile(null);
@@ -83,7 +84,7 @@ export default function SpecialEdit() {
   return (
     <Layout compact>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:py-16">
-        <div><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark">Editar tarjeta</p><h1 className="mt-3 font-display text-4xl leading-tight tracking-[-0.03em]">{card.title}</h1><p className="mt-3 text-sm text-ink/60">La dirección y el QR no cambian.</p><div className="mt-7"><SpecialPreview title={form.title} message={form.message} signature={form.signature} modality={card.modality} imageUrl={preview || card.image_url} template={selectedTemplate || { background: '#0b2f2a', secondary: '#17463b', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3', eyebrow: card.template_eyebrow || 'Tarjeta Viva' }} /></div></div>
+        <div><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark">Editar tarjeta</p><h1 className="mt-3 font-display text-4xl leading-tight tracking-[-0.03em]">{card.title}</h1><p className="mt-3 text-sm text-ink/60">La dirección y el QR no cambian.</p><div className="mt-7"><SpecialPreview title={form.title} message={form.message} signature={form.signature} modality={card.modality} imageUrl={preview || card.image_url} template={selectedTemplate || { background: '#0b2f2a', secondary: '#17463b', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3', eyebrow: card.template_eyebrow || 'Tarjeta Viva' }} attachmentName={attachmentFile?.name || (removeAttachment ? '' : card.attachment?.filename) || ''} /></div></div>
         <form onSubmit={submit} className="space-y-5 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10 sm:p-7">
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-template">Diseño</label><select id="edit-template" value={form.template} onChange={(e) => update('template', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay">{templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>)}</select></div>
           <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="edit-title">Título *</label><input id="edit-title" required minLength={2} maxLength={90} value={form.title} onChange={(e) => update('title', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>

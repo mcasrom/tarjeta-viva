@@ -132,6 +132,7 @@ test('Tarjetas Especiales: PDF opcional, descarga y borrado con la tarjeta', asy
   assert.match(download.headers['content-disposition'], /^attachment;/);
   assert.equal(download.headers['cache-control'], 'no-store');
   assert.equal(Number(download.headers['content-length']), pdf.length);
+  assert.equal(Buffer.compare(download.body, pdf), 0);
   const token = data.manage_url.split('#')[1];
   const removed = await request(app).delete(`/api/especial/${data.id}`).set('X-Edit-Token', token);
   assert.equal(removed.status, 204);
@@ -154,6 +155,44 @@ test('Tarjetas Especiales: rechaza documentos que no son PDF o superan 2 MB', as
   const oversized = await make().attach('attachment', big, 'grande.pdf');
   assert.equal(oversized.status, 413);
   assert.match(oversized.body.error, /2 MB/);
+  db.close();
+});
+
+test('Tarjetas Especiales: el PDF no se sirve si la tarjeta deja de estar publicada', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const pdf = Buffer.from('%PDF-1.4\n%%EOF\n');
+  const created = await request(app).post('/api/especial')
+    .field('modality', 'institutional').field('template', 'thanks')
+    .field('title', 'Gracias').field('message', 'Un mensaje de prueba para ocultar la tarjeta.')
+    .field('consent', 'true').attach('attachment', pdf, 'memoria.pdf');
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const id = created.body.data.id;
+  db.prepare('UPDATE special_cards SET published = 0 WHERE id = ?').run(id);
+  const hidden = await request(app).get(`/api/especial/${id}/attachment`);
+  assert.equal(hidden.status, 404);
+  const card = await request(app).get(`/api/especial/${id}`);
+  assert.equal(card.status, 404);
+  db.close();
+});
+
+test('Tarjetas Especiales: un token inválido no consume la cuota de PDF', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const created = await request(app).post('/api/especial')
+    .field('modality', 'personal').field('template', 'thanks')
+    .field('title', 'Gracias').field('message', 'Un mensaje de prueba para la cuota del documento.')
+    .field('consent', 'true');
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const id = created.body.data.id;
+  const pdf = Buffer.from('%PDF-1.4\n%%EOF\n');
+  const response = await request(app).patch(`/api/especial/${id}`)
+    .set('X-Edit-Token', 'token-invalido')
+    .field('template', 'thanks').field('title', 'Gracias').field('message', 'Un mensaje de prueba para la cuota del documento.')
+    .field('consent', 'true').attach('attachment', pdf, 'logros.pdf');
+  assert.equal(response.status, 401);
+  const used = db.prepare("SELECT used FROM daily_usage WHERE key = 'special_pdf_mb'").get();
+  assert.equal(used, undefined);
   db.close();
 });
 

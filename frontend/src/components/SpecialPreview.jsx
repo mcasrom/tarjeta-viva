@@ -1,4 +1,4 @@
-export default function SpecialPreview({ title, message, signature, imageUrl, modality, template }) {
+export default function SpecialPreview({ title, message, signature, imageUrl, modality, template, attachmentName = '' }) {
   const label = { personal: 'Personal', institutional: 'Institucional', commercial: 'Comercial' }[modality] || 'Personal';
   const colors = template || { background: '#0b2f2a', secondary: '#17463b', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' };
   const eyebrow = template?.eyebrow || 'Felicitación';
@@ -14,6 +14,7 @@ export default function SpecialPreview({ title, message, signature, imageUrl, mo
         <h2 className="mt-5 font-display text-3xl leading-[1.02] tracking-[-0.035em] sm:text-4xl">{title || 'Tu felicitación'}</h2>
         <p className="mt-4 whitespace-pre-line text-sm leading-7" style={{ color: `${colors.soft}d9` }}>{message || 'Escribe un mensaje cálido para compartir.'}</p>
         {signature && <p className="mt-4 whitespace-pre-line font-display text-xl italic" style={{ color: colors.accent }}>{signature}</p>}
+        {attachmentName && <p className="mt-4 break-all rounded-lg border px-3 py-2 text-[10px]" style={{ borderColor: `${colors.accent}55`, color: colors.soft }}>Documento adjunto: {attachmentName}</p>}
         <div className="mt-6 flex items-center justify-between border-t pt-4 text-[9px] uppercase tracking-[0.18em]" style={{ borderColor: `${colors.accent}55`, color: colors.accent }}>
           <span>Tarjeta Viva</span><span>QR al abrir</span>
         </div>
