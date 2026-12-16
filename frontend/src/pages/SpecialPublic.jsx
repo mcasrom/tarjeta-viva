@@ -50,6 +50,7 @@ export default function SpecialPublic() {
   const colors = card.template_colors || { background: '#0b2f2a', secondary: '#103a33', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' };
   const images = [card.image_url, ...(card.album || [])].filter(Boolean);
   const sized = (url, width) => `${url}${url.includes('?') ? '&' : '?'}w=${width}`;
+  const formatSize = (bytes) => bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
   const mapLinks = (card.links || []).filter((link) => link.label === 'Mapa');
   const mapLink = mapLinks.find((link) => isMapUrl(link.url));
   const otherLinks = (card.links || []).filter((link) => link !== mapLink);
@@ -78,6 +79,7 @@ export default function SpecialPublic() {
           <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
           <p className="mt-6 whitespace-pre-line text-[15px] leading-8 text-[#f4e8d3]/85">{card.message}</p>
           {card.signature && <p className="mt-5 whitespace-pre-line font-display text-2xl italic" style={{ color: colors.accent }}>{card.signature}</p>}
+          {card.attachment && <div className="mt-7 rounded-2xl border p-4" style={{ borderColor: `${colors.accent}55`, backgroundColor: `${colors.background}66` }}><p className="text-[10px] font-bold uppercase tracking-[0.16em]" style={{ color: colors.accent }}>Documento adjunto</p><p className="mt-2 break-all text-sm text-[#f4e8d3]/85">{card.attachment.filename}</p><p className="mt-1 text-[10px] text-[#fff8ef]/45">PDF · {formatSize(card.attachment.size)} · se descarga como archivo</p><a href={card.attachment.url} download={card.attachment.filename} rel="nofollow noopener noreferrer" className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#d2ad68]/60 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Descargar PDF</a></div>}
           {card.video_url && <a href={card.video_url} target="_blank" rel="nofollow noopener noreferrer" className="mt-7 inline-flex items-center gap-2 rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Ver vídeo ↗</a>}
           {mapLink && <div className="mt-7"><a href={mapLink.url} target="_blank" rel="nofollow noopener noreferrer" className="inline-flex items-center gap-2 rounded-full border border-[#d2ad68]/60 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Ver punto en el mapa ↗</a><p className="mt-2 text-[10px] leading-4 text-[#fff8ef]/45">Enlace externo; cualquiera con la tarjeta puede verlo.</p></div>}
           {(card.negocio_url || otherLinks.length > 0) && <div className="mt-7 flex flex-wrap gap-3">{[card.negocio_url ? { label: 'Ver ficha en Negocio Visible', url: card.negocio_url } : null, ...otherLinks].filter(Boolean).map((link) => <a key={`${link.label}-${link.url}`} href={link.url} target="_blank" rel="nofollow noopener noreferrer" className="rounded-full border border-[#d2ad68]/50 px-4 py-2 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{link.label} ↗</a>)}</div>}

@@ -110,3 +110,78 @@ test('Tarjetas Especiales: editar sin modality conserva la modalidad', async () 
   assert.equal(removed.status, 204);
   db.close();
 });
+
+test('Tarjetas Especiales: PDF opcional, descarga y borrado con la tarjeta', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n');
+  const created = await request(app).post('/api/especial')
+    .field('modality', 'institutional').field('template', 'thanks')
+    .field('title', 'Gracias').field('message', 'Gracias por vuestro apoyo durante este año.')
+    .field('consent', 'true')
+    .attach('attachment', pdf, 'memoria-fundacion.pdf');
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const data = created.body.data;
+  assert.equal(data.attachment.filename, 'memoria-fundacion.pdf');
+  assert.equal(data.attachment.mime, 'application/pdf');
+  assert.equal(data.attachment.size, pdf.length);
+  assert.match(data.attachment.url, /\/attachment$/);
+  const download = await request(app).get(`/api/especial/${data.id}/attachment`);
+  assert.equal(download.status, 200);
+  assert.equal(download.headers['content-type'], 'application/pdf');
+  assert.match(download.headers['content-disposition'], /^attachment;/);
+  assert.equal(download.headers['cache-control'], 'no-store');
+  assert.equal(Number(download.headers['content-length']), pdf.length);
+  const token = data.manage_url.split('#')[1];
+  const removed = await request(app).delete(`/api/especial/${data.id}`).set('X-Edit-Token', token);
+  assert.equal(removed.status, 204);
+  const gone = await request(app).get(`/api/especial/${data.id}/attachment`);
+  assert.equal(gone.status, 404);
+  db.close();
+});
+
+test('Tarjetas Especiales: rechaza documentos que no son PDF o superan 2 MB', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const make = () => request(app).post('/api/especial')
+    .field('modality', 'personal').field('template', 'thanks')
+    .field('title', 'Gracias').field('message', 'Un mensaje de prueba para validar el documento.')
+    .field('consent', 'true');
+  const fake = await make().attach('attachment', Buffer.from('no es un pdf'), 'falso.pdf');
+  assert.equal(fake.status, 400);
+  assert.match(fake.body.error, /PDF/);
+  const big = Buffer.alloc(2 * 1024 * 1024 + 1, 0x20); big.write('%PDF-', 0, 'ascii');
+  const oversized = await make().attach('attachment', big, 'grande.pdf');
+  assert.equal(oversized.status, 413);
+  assert.match(oversized.body.error, /2 MB/);
+  db.close();
+});
+
+test('Tarjetas Especiales: añadir, sustituir y quitar el PDF al editar', async () => {
+  const db = openDb(':memory:');
+  const app = createApp({ db, baseUrl: 'https://tarjetas.example.test' });
+  const created = await request(app).post('/api/especial')
+    .field('modality', 'personal').field('template', 'thanks')
+    .field('title', 'Gracias').field('message', 'Un mensaje de prueba para editar el documento.')
+    .field('consent', 'true');
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const data = created.body.data;
+  const token = data.manage_url.split('#')[1];
+  const pdf = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n');
+  const added = await request(app).patch(`/api/especial/${data.id}`)
+    .set('X-Edit-Token', token)
+    .field('template', 'thanks').field('title', 'Gracias').field('message', 'Un mensaje de prueba para editar el documento.')
+    .field('consent', 'true')
+    .attach('attachment', pdf, 'logros.pdf');
+  assert.equal(added.status, 200, JSON.stringify(added.body));
+  assert.equal(added.body.data.attachment.filename, 'logros.pdf');
+  const removed = await request(app).patch(`/api/especial/${data.id}`)
+    .set('X-Edit-Token', token)
+    .field('template', 'thanks').field('title', 'Gracias').field('message', 'Un mensaje de prueba para editar el documento.')
+    .field('consent', 'true').field('remove_attachment', 'true');
+  assert.equal(removed.status, 200, JSON.stringify(removed.body));
+  assert.equal(removed.body.data.attachment, null);
+  const gone = await request(app).get(`/api/especial/${data.id}/attachment`);
+  assert.equal(gone.status, 404);
+  db.close();
+});

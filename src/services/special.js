@@ -33,7 +33,7 @@ const specialSchema = z.object({
   owner_email: z.union([z.literal(''), z.string().trim().email('Email no válido').max(160)]).optional().default(''),
 });
 
-function publicSpecial(row, baseUrl) {
+function publicSpecial(row, baseUrl, attachment = null) {
   let links = [];
   try { links = JSON.parse(row.links || '[]'); } catch { links = []; }
   let album = [];
@@ -55,6 +55,7 @@ function publicSpecial(row, baseUrl) {
     public_url: `${baseUrl}/felicitacion/${row.id}`,
     image_url: row.image_data ? `${baseUrl}/api/especial/${row.id}/image` : '',
     album: album.map((_, index) => `${baseUrl}/api/especial/${row.id}/album/${index}`),
+    attachment: attachment ? { url: `${baseUrl}/api/especial/${row.id}/attachment`, filename: attachment.filename, mime: attachment.mime || 'application/pdf', size: attachment.size } : null,
     qr_url: `${baseUrl}/api/especial/${row.id}/qr.png`,
     card_url: `${baseUrl}/api/especial/${row.id}/card.png`,
     created_at: row.created_at,
@@ -68,13 +69,20 @@ function createSpecialService(db, baseUrl) {
   const byId = db.prepare('SELECT * FROM special_cards WHERE id = ? AND published = 1');
   const byIdAny = db.prepare('SELECT * FROM special_cards WHERE id = ?');
   const remove = db.prepare('DELETE FROM special_cards WHERE id = ?');
+  const attachmentMeta = db.prepare('SELECT card_id, filename, mime, size FROM special_attachments WHERE card_id = ?');
+  const attachmentData = db.prepare('SELECT filename, mime, size, data FROM special_attachments WHERE card_id = ?');
+  const upsertAttachment = db.prepare(`INSERT INTO special_attachments (card_id, filename, mime, size, data, created_at)
+    VALUES (@card_id, @filename, @mime, @size, @data, @created_at)
+    ON CONFLICT(card_id) DO UPDATE SET filename=excluded.filename, mime=excluded.mime, size=excluded.size, data=excluded.data, created_at=excluded.created_at`);
+  const deleteAttachment = db.prepare('DELETE FROM special_attachments WHERE card_id = ?');
+  const meta = (id) => attachmentMeta.get(id) || null;
   const byEmail = db.prepare('SELECT * FROM special_cards WHERE lower(owner_email) = lower(?) ORDER BY created_at DESC');
   const rotateToken = db.prepare('UPDATE special_cards SET access_token_hash = ?, updated_at = ? WHERE id = ?');
   const update = db.prepare(`UPDATE special_cards SET template=@template, modality=@modality, title=@title, message=@message, signature=@signature, video_url=@video_url, links=@links, negocio_url=@negocio_url, owner_email=@owner_email, image_data=COALESCE(@image_data, image_data), image_mime=COALESCE(@image_mime, image_mime), album=COALESCE(@album, album), updated_at=@updated_at WHERE id=@id`);
   return {
     templates: SPECIAL_TEMPLATES,
     modalities: MODALITIES,
-    create(input, image = null, album = []) {
+    create(input, image = null, album = [], attachment = null) {
       const parsed = specialSchema.safeParse(input);
       if (!parsed.success) return { ok: false, status: 400, error: parsed.error.issues[0]?.message || 'Datos no válidos' };
       const data = parsed.data;
@@ -103,12 +111,13 @@ function createSpecialService(db, baseUrl) {
         created_at: now,
         updated_at: now,
       });
+      if (attachment) upsertAttachment.run({ card_id: id, filename: attachment.filename, mime: 'application/pdf', size: attachment.size, data: attachment.data, created_at: now });
       const row = byId.get(id);
-      return { ok: true, data: { ...publicSpecial(row, baseUrl), manage_url: `${baseUrl}/felicitacion/${id}/gestion#${token}` } };
+      return { ok: true, data: { ...publicSpecial(row, baseUrl, meta(id)), manage_url: `${baseUrl}/felicitacion/${id}/gestion#${token}` } };
     },
     get(id) {
       const row = byId.get(id);
-      return row ? { ok: true, data: publicSpecial(row, baseUrl) } : { ok: false, status: 404, error: 'Tarjeta no encontrada' };
+      return row ? { ok: true, data: publicSpecial(row, baseUrl, meta(id)) } : { ok: false, status: 404, error: 'Tarjeta no encontrada' };
     },
     raw(id) {
       return byId.get(id) || null;
@@ -126,12 +135,15 @@ function createSpecialService(db, baseUrl) {
       const item = album[index];
       return item?.data ? { data: item.data, mime: item.mime || 'image/webp' } : null;
     },
+    attachment(id) {
+      return attachmentData.get(id) || null;
+    },
     owner(id, token) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
-      return { ok: true, data: { ...publicSpecial(row, baseUrl), owner_email: row.owner_email || '', manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
+      return { ok: true, data: { ...publicSpecial(row, baseUrl, meta(id)), owner_email: row.owner_email || '', manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
     },
-    update(id, token, input, image = null, album = null) {
+    update(id, token, input, image = null, album = null, attachment = null, removeAttachment = false) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
       const parsed = specialSchema.safeParse({ ...(input || {}), modality: input?.modality || row.modality });
@@ -157,7 +169,9 @@ function createSpecialService(db, baseUrl) {
         album: album ? JSON.stringify(album) : null,
         updated_at: new Date().toISOString(),
       });
-      return { ok: true, data: { ...publicSpecial(byIdAny.get(id), baseUrl), manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
+      if (attachment) upsertAttachment.run({ card_id: id, filename: attachment.filename, mime: 'application/pdf', size: attachment.size, data: attachment.data, created_at: new Date().toISOString() });
+      else if (removeAttachment) deleteAttachment.run(id);
+      return { ok: true, data: { ...publicSpecial(byIdAny.get(id), baseUrl, meta(id)), manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
     },
     requestRecovery(email) {
       const normalized = String(email || '').trim().toLowerCase();
@@ -167,13 +181,14 @@ function createSpecialService(db, baseUrl) {
       const items = rows.map((row) => {
         const fresh = newEditToken();
         rotateToken.run(tokenHash(fresh), now, row.id);
-        return { ...publicSpecial(row, baseUrl), manage_url: `${baseUrl}/felicitacion/${row.id}/gestion#${fresh}` };
+        return { ...publicSpecial(row, baseUrl, meta(row.id)), manage_url: `${baseUrl}/felicitacion/${row.id}/gestion#${fresh}` };
       });
       return { ok: true, email: normalized, items };
     },
     remove(id, token) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
+      deleteAttachment.run(id);
       remove.run(id);
       return { ok: true };
     },

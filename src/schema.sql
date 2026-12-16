@@ -165,6 +165,15 @@ CREATE TABLE IF NOT EXISTS special_cards (
 );
 CREATE INDEX IF NOT EXISTS idx_special_cards_created ON special_cards(created_at);
 
+CREATE TABLE IF NOT EXISTS special_attachments (
+  card_id TEXT PRIMARY KEY REFERENCES special_cards(id) ON DELETE CASCADE,
+  filename TEXT NOT NULL,
+  mime TEXT NOT NULL DEFAULT 'application/pdf',
+  size INTEGER NOT NULL,
+  data BLOB NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS daily_usage (
   day TEXT NOT NULL,
   key TEXT NOT NULL,

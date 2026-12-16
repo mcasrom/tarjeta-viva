@@ -19,6 +19,7 @@ export default function SpecialCreate() {
     signature: '', owner_email: '', video_url: '', negocio_url: '', map_url: '', link_web: '', link_social: '', link_whatsapp: '', consent: false,
   });
   const [imageFile, setImageFile] = useState(null);
+  const [attachmentFile, setAttachmentFile] = useState(null);
   const [preview, setPreview] = useState('');
   const [albumFiles, setAlbumFiles] = useState([]);
   const [albumPreviews, setAlbumPreviews] = useState([]);
@@ -76,6 +77,19 @@ export default function SpecialCreate() {
     setPreview(URL.createObjectURL(file));
   }
 
+  function chooseAttachment(event) {
+    const file = event.target.files?.[0];
+    setError('');
+    if (!file) { setAttachmentFile(null); return; }
+    if (file.type !== 'application/pdf' || !file.name.toLowerCase().endsWith('.pdf') || file.size > 2 * 1024 * 1024) {
+      setError('El documento debe ser un PDF y no superar 2 MB.');
+      event.target.value = '';
+      setAttachmentFile(null);
+      return;
+    }
+    setAttachmentFile(file);
+  }
+
   function chooseAlbum(event) {
     const { files, notice } = selectAlbumFiles(event.target.files);
     setAlbumNotice(notice);
@@ -96,7 +110,7 @@ export default function SpecialCreate() {
         form.link_whatsapp ? { label: 'WhatsApp', url: form.link_whatsapp } : null,
         form.map_url ? { label: 'Mapa', url: form.map_url } : null,
       ].filter(Boolean);
-      const data = await createSpecialCard({ ...form, links }, imageFile, albumFiles);
+      const data = await createSpecialCard({ ...form, links }, imageFile, albumFiles, attachmentFile);
       setCreated(data);
       const token = data.manage_url?.split('#')[1] || '';
       if (token) { try { localStorage.setItem(`special-token-${data.id}`, token); } catch { /* sin almacenamiento */ } }
@@ -180,6 +194,7 @@ export default function SpecialCreate() {
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-message">Mensaje *</label><textarea id="special-message" required minLength={10} maxLength={1200} rows={6} value={form.message} onChange={(e) => update('message', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" /></div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-signature">Firma (opcional)</label><input id="special-signature" maxLength={120} value={form.signature} onChange={(e) => update('signature', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Ej. Ana y Luis · Familia Pérez · Fundación…" /><p className="mt-1 text-[10px] text-ink/45">Se muestra como firma al final. No hace falta repetirla en el mensaje.</p></div>
                         <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-image">Imagen o logotipo (opcional)</label><input id="special-image" type="file" accept="image/jpeg,image/png,image/webp" onChange={chooseImage} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /><p className="mt-1 text-[10px] text-ink/45">Máx. 5 MB · JPEG, PNG o WebP. Se eliminan metadatos.</p></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-attachment">Documento adjunto (opcional)</label><input id="special-attachment" type="file" accept="application/pdf,.pdf" onChange={chooseAttachment} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /><p className="mt-1 text-[10px] text-ink/45">Un PDF, máx. 2 MB. Se descarga desde la tarjeta pública; no se incrusta.</p>{attachmentFile && <p className="mt-1 text-[10px] font-semibold text-clay-dark">{attachmentFile.name} · {Math.max(1, Math.round(attachmentFile.size / 1024))} KB</p>}</div>
             <details className="rounded-xl border border-ink/10 bg-paper/60 p-4" open={albumPreviews.length > 0}>
               <summary className="cursor-pointer text-xs font-semibold text-ink/70">{albumPreviews.length ? `Álbum de recuerdos · ${albumPreviews.length} ${albumPreviews.length === 1 ? 'foto' : 'fotos'}` : 'Añadir álbum de recuerdos (opcional)'}</summary>
               <div className="mt-4"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/60" htmlFor="special-album">Hasta 6 fotos</label><input id="special-album" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={chooseAlbum} className="block w-full text-xs text-ink/65 file:mr-3 file:rounded-lg file:border-0 file:bg-ink file:px-3 file:py-2 file:text-xs file:font-bold file:text-paper" /><p className="mt-1 text-[10px] text-ink/45">Se verán como galería. Máximo 6 fotos y 5 MB por foto.</p>{albumNotice && <p role="status" className="mt-1 text-[10px] font-semibold text-clay-dark">{albumNotice}</p>}{albumPreviews.length > 0 && <div className="mt-3 grid grid-cols-3 gap-2">{albumPreviews.map((url, index) => <img key={url} src={url} alt={`Recuerdo ${index + 1}`} className="h-20 w-full rounded-lg object-cover ring-1 ring-ink/10" />)}</div>}</div>
@@ -196,7 +211,7 @@ export default function SpecialCreate() {
               </div>
             </details>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-owner-email">Email para recuperar la gestión (opcional)</label><input id="special-owner-email" type="email" maxLength={160} value={form.owner_email} onChange={(e) => update('owner_email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="tu@email.com" /><p className="mt-1 text-[10px] text-ink/45">No se publica. Solo sirve para enviarte los enlaces si pierdes el de gestión.</p></div>
-            <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Confirmo que tengo derecho a usar los textos, la imagen y los enlaces, y autorizo su publicación en una página pública mientras no la retire. <Link to="/privacidad" className="underline underline-offset-4">Privacidad</Link>.</span></label>
+            <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Confirmo que tengo derecho a usar los textos, las imágenes, el documento PDF y los enlaces, y autorizo su publicación en una página pública mientras no la retire. <Link to="/privacidad" className="underline underline-offset-4">Privacidad</Link>.</span></label>
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
             <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper hover:bg-clay disabled:opacity-60">{loading ? 'Publicando…' : 'Publicar tarjeta'}</button>
             <p className="text-center text-[10px] leading-4 text-ink/45">No hay cuentas ni cookies de analítica. Guarda el enlace de gestión para retirarla.</p>

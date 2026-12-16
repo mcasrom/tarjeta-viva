@@ -2,6 +2,7 @@ const express = require('express');
 const rateLimit = require('express-rate-limit');
 const multer = require('multer');
 const sharp = require('sharp');
+const path = require('node:path');
 const { createSpecialService } = require('../services/special');
 const { generateQrPng } = require('../services/qr');
 const { specialCardPng } = require('../services/specialCard');
@@ -11,16 +12,31 @@ const { consume, emailKey } = require('../services/usage');
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas tarjetas; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
 const recoveryLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 5, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas solicitudes; prueba más tarde.' } });
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 7 } });
-const uploadFields = upload.fields([{ name: 'image', maxCount: 1 }, { name: 'album', maxCount: 6 }]);
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 5 * 1024 * 1024, files: 8 } });
+const uploadFields = upload.fields([{ name: 'image', maxCount: 1 }, { name: 'album', maxCount: 6 }, { name: 'attachment', maxCount: 1 }]);
 const token = (req) => req.get('x-edit-token') || '';
+const MAX_ATTACHMENT_BYTES = 2 * 1024 * 1024;
 
 function uploadErrorMessage(error) {
   if (!error) return '';
-  if (error.code === 'LIMIT_FILE_SIZE') return 'Cada imagen supera 5 MB';
-  if (error.code === 'LIMIT_FILE_COUNT') return 'Máximo 6 fotos en el álbum y una imagen principal';
-  if (error.code === 'LIMIT_UNEXPECTED_FILE') return error.field === 'album' ? 'Máximo 6 fotos en el álbum' : 'Campo de archivo no válido';
-  return 'Las imágenes no son válidas';
+  if (error.code === 'LIMIT_FILE_SIZE') return 'Cada imagen supera 5 MB o el PDF supera 2 MB';
+  if (error.code === 'LIMIT_FILE_COUNT') return 'Máximo 6 fotos en el álbum, una imagen principal y un PDF';
+  if (error.code === 'LIMIT_UNEXPECTED_FILE') {
+    if (error.field === 'album') return 'Máximo 6 fotos en el álbum';
+    if (error.field === 'attachment') return 'Solo se admite un documento PDF';
+    return 'Campo de archivo no válido';
+  }
+  return 'Las imágenes o el documento no son válidos';
+}
+
+function processAttachment(file) {
+  if (!file) return null;
+  if (!file.buffer?.length) { const error = new Error('El PDF está vacío'); error.status = 400; throw error; }
+  if (file.buffer.length > MAX_ATTACHMENT_BYTES) { const error = new Error('El PDF no puede superar 2 MB'); error.status = 413; throw error; }
+  if (file.buffer.subarray(0, 5).toString('ascii') !== '%PDF-') { const error = new Error('El documento debe ser un PDF válido'); error.status = 400; throw error; }
+  const clean = path.basename(String(file.originalname || 'documento.pdf')).replace(/[\u0000-\u001f\u007f]/g, '').slice(0, 120) || 'documento.pdf';
+  const filename = /\.pdf$/i.test(clean) ? clean : `${clean}.pdf`;
+  return { filename, mime: 'application/pdf', size: file.buffer.length, data: file.buffer };
 }
 
 async function processImage(file, maxSize = 1400, quality = 82, maxBytes = 1_500_000) {
@@ -85,13 +101,18 @@ function specialRouter() {
         for (const file of albumFiles) album.push(await processImage(file, 1200, 80, 1_200_000));
         const imageMb = Math.ceil(((image?.bytes || 0) + album.reduce((sum, item) => sum + (item.bytes || 0), 0)) / (1024 * 1024));
         if (imageMb && !consume(req.app.locals.db, 'special_image_mb', Number(process.env.DAILY_SPECIAL_IMAGE_MB || 500), imageMb)) return res.status(429).json({ error: 'Cupo diario de imágenes alcanzado; prueba mañana.' });
-        const result = service(req).create(payload(req, links), image, album);
+        const attachment = processAttachment(req.files?.attachment?.[0]);
+        if (attachment) {
+          const pdfMb = Math.max(1, Math.ceil(attachment.size / (1024 * 1024)));
+          if (!consume(req.app.locals.db, 'special_pdf_mb', Number(process.env.DAILY_SPECIAL_PDF_MB || 100), pdfMb)) return res.status(429).json({ error: 'Cupo diario de documentos alcanzado; prueba mañana.' });
+        }
+        const result = service(req).create(payload(req, links), image, album, attachment);
         if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
         return res.status(201).json({ data: result.data });
       } catch (error) {
         if (error.status) return res.status(error.status).json({ error: error.message });
         console.error('special create', error.message);
-        return res.status(400).json({ error: 'No se pudieron procesar las imágenes' });
+        return res.status(400).json({ error: 'No se pudieron procesar los archivos' });
       }
     });
   });
@@ -108,12 +129,19 @@ function specialRouter() {
         const albumFiles = (req.files?.album || []).slice(0, 6);
         const album = albumFiles.length ? [] : null;
         if (album) for (const file of albumFiles) album.push(await processImage(file, 1200, 80, 1_200_000));
-        const result = service(req).update(req.params.id, token(req), payload(req, links), image, album);
+        const attachment = processAttachment(req.files?.attachment?.[0]);
+        if (attachment) {
+          const pdfMb = Math.max(1, Math.ceil(attachment.size / (1024 * 1024)));
+          if (!consume(req.app.locals.db, 'special_pdf_mb', Number(process.env.DAILY_SPECIAL_PDF_MB || 100), pdfMb)) return res.status(429).json({ error: 'Cupo diario de documentos alcanzado; prueba mañana.' });
+        }
+        const removeAttachment = ['true', '1', 'on'].includes(String(req.body?.remove_attachment || '').toLowerCase());
+        const result = service(req).update(req.params.id, token(req), payload(req, links), image, album, attachment, removeAttachment);
         if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
         return res.json({ data: result.data });
       } catch (error) {
         if (error.status) return res.status(error.status).json({ error: error.message });
-        return next(error);
+        console.error('special update', error.message);
+        return res.status(400).json({ error: 'No se pudieron procesar los archivos' });
       }
     });
   });
@@ -135,6 +163,20 @@ function specialRouter() {
     const result = service(req).get(req.params.id);
     if (!result.ok) return res.status(result.status || 404).json({ error: result.error });
     return res.json({ data: result.data });
+  });
+
+  router.get('/:id/attachment', (req, res) => {
+    const attachment = service(req).attachment(req.params.id);
+    if (!attachment) return res.status(404).end();
+    const ascii = attachment.filename.replace(/[^\x20-\x7E]/g, '_').replace(/["\\]/g, '_');
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(attachment.filename)}`,
+      'Content-Length': String(attachment.size),
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'no-store',
+    });
+    return res.send(attachment.data);
   });
 
   router.get('/:id/image', async (req, res, next) => {
