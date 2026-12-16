@@ -72,4 +72,7 @@ log "Comprobando servicio"
 sleep 3
 # El resolver local (AdGuard) puede tardar en ver el cambio; comprobamos por IP.
 curl -fsS -A 'Mozilla/5.0' --resolve "$DOMAIN:443:127.0.0.1" "https://$DOMAIN/health" >/dev/null || die "No responde https://$DOMAIN/health"
+log "Purgando caché de build de Docker"
+docker builder prune -f >/dev/null 2>&1 || true
+
 log "Desplegado: https://$DOMAIN"
