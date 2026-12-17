@@ -20,6 +20,7 @@ const { uploadDir } = require('./services/uploads');
 function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localhost:3040' } = {}) {
   if (!db) throw new Error('createApp requiere una base de datos');
   const app = express();
+  app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.locals.db = db;
   app.locals.baseUrl = baseUrl.replace(/\/$/, '');
