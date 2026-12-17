@@ -12,3 +12,4 @@ deploy/letsencrypt/
 deploy/certbot-www/
 logs/
 *.log
+*.bak-*
