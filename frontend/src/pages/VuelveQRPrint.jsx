@@ -9,7 +9,10 @@ const FORMATS = {
   etiqueta: { label: 'Etiqueta de equipaje', count: 6, note: 'Pensada para colgar en una maleta o guardarla en una funda. Incluye una marca para pasar la cinta.' },
   sticker: { label: 'Sticker', count: 12, note: 'Para pegar en una superficie lisa, una carpeta o el interior de una funda.' },
   tarjeta: { label: 'Tarjeta interior', count: 4, note: 'Para llevar dentro de una maleta, mochila o bolso.' },
+  navidad: { label: 'Pack Navidad', count: 6, note: 'Diseño navideño para maletas, llaves y mochilas: 2 etiquetas de cada tipo con el mismo QR.' },
 };
+
+const NAVIDAD = ['Maleta', 'Maleta', 'Llaves', 'Llaves', 'Mochila', 'Mochila'];
 
 const printStyles = `
 @page { size: A4; margin: 9mm; }
@@ -41,6 +44,12 @@ const printStyles = `
 .vq-format-sticker .vq-label .vq-kind { font-size: 7px; }
 .vq-format-sticker .vq-label img { width: 25mm; height: 25mm; margin: 1mm auto; }
 
+.vq-format-navidad .vq-print-grid { grid-template-columns: 1fr 1fr; gap: 5mm; }
+.vq-format-navidad .vq-label { height: 78mm; border: 1.5px dashed #b23a2b; background: #fffaf2; }
+.vq-format-navidad .vq-label .vq-top { color: #b23a2b; }
+.vq-format-navidad .vq-label .vq-name { color: #7a1f16; }
+.vq-format-navidad .vq-label .vq-navidad { position: absolute; top: 3mm; right: 4mm; font: 700 7px Arial, sans-serif; letter-spacing: .09em; text-transform: uppercase; color: #b23a2b; }
+.vq-format-navidad .vq-label .vq-domain { color: #7a1f16; }
 .vq-format-tarjeta .vq-label .vq-name { font-size: 24px; }
 .vq-format-tarjeta .vq-label img { width: 50mm; height: 50mm; margin: 4mm auto; }
 .vq-format-tarjeta .vq-label .vq-privacy-en,
@@ -87,7 +96,8 @@ export default function VuelveQRPrint() {
             {Array.from({ length: selected.count }).map((_, index) => (
               <article className="vq-label" key={index}>
                 {format === 'etiqueta' && <span className="vq-slot" aria-hidden="true"><span>pasa la cinta</span></span>}
-                <span className="vq-top">VuelveQR · Found item</span>
+                {format === 'navidad' && <span className="vq-navidad">{NAVIDAD[index]}</span>}
+                <span className="vq-top">{format === 'navidad' ? 'VuelveQR · Feliz Navidad' : 'VuelveQR · Found item'}</span>
                 <strong className="vq-name">{item.label}</strong>
                 <span className="vq-kind">{kindLabel}</span>
                 <img src={item.qr_url} alt={`QR de ${item.label}`} />

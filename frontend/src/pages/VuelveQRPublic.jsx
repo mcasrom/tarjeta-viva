@@ -30,6 +30,9 @@ const TEXT = {
     noConsent: 'Confirma que aceptas enviar el aviso.',
     home: 'Ir a Tarjeta Viva',
     language: 'Idioma',
+    createTitle: '¿También quieres que te devuelvan lo tuyo?',
+    createText: 'Crea tu etiqueta VuelveQR gratis y pega el QR en tu maleta, llaves o mochila.',
+    createCta: 'Crear mi etiqueta gratis',
   },
   en: {
     eyebrow: 'VuelveQR · Found item',
@@ -55,6 +58,9 @@ const TEXT = {
     noConsent: 'Please confirm that you agree to send the notice.',
     home: 'Go to Tarjeta Viva',
     language: 'Language',
+    createTitle: 'Would you also like your lost items returned?',
+    createText: 'Create a free VuelveQR label and put the QR on your suitcase, keys or backpack.',
+    createCta: 'Create my free label',
   },
 };
 
@@ -166,6 +172,11 @@ export default function VuelveQRPublic() {
             <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:opacity-60">{loading ? t.sending : t.send}</button>
           </form>
         )}
+        <div className="mt-8 rounded-2xl border border-clay/25 bg-[#fff8eb] p-5">
+          <p className="font-display text-xl leading-tight tracking-[-0.02em]">{t.createTitle}</p>
+          <p className="mt-2 text-xs leading-5 text-ink/60">{t.createText}</p>
+          <Link to={`/vuelveqr?utm_source=vuelveqr&utm_medium=found-page&utm_campaign=vuelveqr-2026q4&utm_content=${encodeURIComponent(id)}`} className="mt-4 inline-block rounded-xl bg-ink px-4 py-2.5 text-xs font-bold text-paper transition hover:bg-clay">{t.createCta}</Link>
+        </div>
         <p className="mt-6 text-xs leading-5 text-ink/45">{t.footer}</p>
       </section>
     </Layout>
