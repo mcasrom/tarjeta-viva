@@ -283,7 +283,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       index: false,
       extensions: ['html'],
       setHeaders(res, filePath) {
-        if (/[\\/](sw\.js|manifest\.webmanifest|index\.html|sitemap\.xml|robots\.txt)$/.test(filePath)) {
+        if (/\.html?$/.test(filePath) || /[\\/](sw\.js|manifest\.webmanifest|sitemap\.xml|robots\.txt)$/.test(filePath)) {
           res.setHeader('Cache-Control', 'no-cache');
         } else {
           res.setHeader('Cache-Control', 'public, max-age=604800, immutable');

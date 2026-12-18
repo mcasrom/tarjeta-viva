@@ -1,4 +1,4 @@
-const CACHE = 'tarjeta-viva-v2';
+const CACHE = 'tarjeta-viva-v3';
 const ASSETS = ['/', '/favicon.svg', '/icon-192.png', '/icon-512.png', '/manifest.webmanifest', '/og-image.png', '/vuelveqr-logo.png'];
 
 self.addEventListener('install', (event) => {

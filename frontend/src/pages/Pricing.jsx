@@ -53,7 +53,7 @@ export default function Pricing() {
           <section id="especiales" className="scroll-mt-24 rounded-2xl border border-clay/30 bg-[#fff8eb] p-6 sm:p-8">
             <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Tarjeta Viva Especiales</p>
             <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">Tarjetas Especiales: precios previstos.</h2>
-            <p className="mt-3 text-sm leading-6 text-ink/65">Crear y publicar una tarjeta especial es gratis ahora. Las modalidades Especial y Personalizada son una previsión sin cobro activo; su detalle está en su propia página.</p>
+            <p className="mt-3 text-sm leading-6 text-ink/65">Crear y publicar una tarjeta especial es gratis ahora e incluye mensaje, firma, imagen y álbum de hasta 6 fotos. Las modalidades Especial y Personalizada son una previsión sin cobro activo; su detalle está en su propia página.</p>
             <div className="mt-5 flex flex-wrap items-center gap-4"><Link to="/felicitaciones/precios" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Ver precios de Especiales</Link><Link to="/felicitaciones" className="text-sm font-semibold underline decoration-clay/40 underline-offset-4 hover:text-clay">Crear gratis</Link></div>
           </section>
 
