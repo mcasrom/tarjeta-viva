@@ -30,7 +30,7 @@ export default function Pricing() {
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Pro</p>
               <span className="rounded-full border border-paper/20 px-3 py-1 text-[9px] uppercase tracking-[0.14em] text-paper/70">Próximamente</span>
             </div>
-            <p className="mt-4 font-display text-5xl">9,90 € <span className="font-sans text-base font-normal text-paper/60">/ año</span></p>
+            <p className="mt-4 font-display text-5xl">9,90 € <span className="font-sans text-base font-normal text-paper/60">/ año</span></p><p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-paper/55">Precio previsto · sin cobro activo</p>
             <p className="mt-2 text-sm leading-6 text-paper/65">Para una identidad profesional más cuidada.</p>
             <ul className="mt-7 space-y-3 text-sm text-paper/80">
               <li>Plantilla Pro</li>
