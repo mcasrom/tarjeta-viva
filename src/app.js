@@ -211,7 +211,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         },
       },
     };
-    app.get('/felicitaciones/', (req, res) => res.redirect(301, '/felicitaciones'));
+    app.get(/^\/felicitaciones\/$/, (req, res) => res.redirect(301, '/felicitaciones'));
     for (const [route, meta] of Object.entries(legalPages)) {
       app.get(route, (req, res) => {
         const legalFile = path.join(frontendDist, `${route.slice(1)}.html`);
