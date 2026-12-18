@@ -4,6 +4,7 @@ import { render } from '../dist-server/entry-server.js';
 
 const dist = path.resolve('dist');
 const base = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
+fs.writeFileSync(path.join(dist, 'shell.html'), base);
 const site = 'https://tarjetas.pruebapublica.com';
 const routes = [
   { path: '/', file: 'index.html', title: 'Tarjeta Viva · Identificación y acceso con QR', description: 'Crea una tarjeta personal o profesional con QR: identidad, contacto, servicios, eventos, proyectos y objetos perdidos. Sin apps. Sin cuenta para empezar.', canonical: `${site}/` },

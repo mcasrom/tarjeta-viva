@@ -16,6 +16,7 @@ export default function SpecialPublic() {
   const touchStartX = useRef(null);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
     getSpecialCard(id).then((data) => { setCard(data); document.title = `${data.title} · Tarjeta Viva Especiales`; }).catch((err) => setError(err.message));
@@ -33,10 +34,10 @@ export default function SpecialPublic() {
   const imageCount = card ? (card.image_url ? 1 : 0) + (card.album?.length || 0) : 0;
   useEffect(() => { if (lightbox !== null) setSlide(lightbox); }, [lightbox]);
   useEffect(() => {
-    if (imageCount < 2 || paused || lightboxOpen || reduceMotion) return undefined;
+    if (imageCount < 2 || paused || userPaused || lightboxOpen || reduceMotion) return undefined;
     const timer = window.setInterval(() => setSlide((current) => (current + 1) % imageCount), 5000);
     return () => window.clearInterval(timer);
-  }, [imageCount, paused, lightboxOpen, reduceMotion]);
+  }, [imageCount, paused, userPaused, lightboxOpen, reduceMotion]);
   useEffect(() => {
     if (!lightboxOpen) return undefined;
     const total = (card?.image_url ? 1 : 0) + (card?.album?.length || 0);
@@ -109,7 +110,7 @@ export default function SpecialPublic() {
                   const isMain = Boolean(card.image_url) && index === 0;
                   const albumNumber = index - albumOffset + 1;
                   return (
-                    <button key={image} type="button" onClick={() => openLightbox(index)} tabIndex={index === activeSlide ? 0 : -1} aria-hidden={index !== activeSlide} className={`block w-full cursor-zoom-in ${index === activeSlide ? 'relative' : 'pointer-events-none absolute inset-0'}`} aria-label={isMain ? 'Ampliar imagen principal' : `Ampliar recuerdo ${albumNumber}`}>
+                    <button key={`${image}-${index}`} type="button" onClick={() => openLightbox(index)} tabIndex={index === activeSlide ? 0 : -1} aria-hidden={index !== activeSlide} className={`block w-full cursor-zoom-in ${index === activeSlide ? 'relative' : 'pointer-events-none absolute inset-0'}`} aria-label={isMain ? 'Ampliar imagen principal' : `Ampliar recuerdo ${albumNumber}`}>
                       <img src={sized(image, 900)} alt={isMain ? card.title : `Recuerdo ${albumNumber}`} fetchPriority={isMain ? 'high' : undefined} decoding="async" loading={index === activeSlide ? 'eager' : 'lazy'} className={`max-h-96 w-full rounded-2xl bg-black/10 object-contain ${reduceMotion ? '' : 'transition-opacity duration-500'} ${index === activeSlide ? 'opacity-100' : 'opacity-0'}`} />
                     </button>
                   );
@@ -124,6 +125,7 @@ export default function SpecialPublic() {
                       <button key={index} type="button" onClick={() => goToSlide(index)} aria-label={`Ver imagen ${index + 1}`} aria-current={index === activeSlide ? 'true' : undefined} className={`h-2.5 rounded-full ${reduceMotion ? '' : 'transition-all'} ${index === activeSlide ? 'w-6 bg-[#d2ad68]' : 'w-2.5 bg-[#d2ad68]/35 hover:bg-[#d2ad68]/60'}`} />
                     ))}
                     <span className="ml-2 text-[10px] font-bold tabular-nums text-[#d2ad68]">{activeSlide + 1} / {images.length}</span>
+                    {!reduceMotion && <button type="button" onClick={() => { setUserPaused((current) => !current); setPaused(false); }} aria-pressed={userPaused} aria-label={userPaused ? 'Reanudar rotación de fotos' : 'Pausar rotación de fotos'} className="ml-1 rounded-full border border-[#d2ad68]/50 px-2.5 py-1 text-[10px] font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{userPaused ? '▶ Reanudar' : '❚❚ Pausar'}</button>}
                   </div>
                 </>
               )}
@@ -135,7 +137,7 @@ export default function SpecialPublic() {
                 const imageIndex = index + albumOffset;
                 const isActive = activeSlide === imageIndex;
                 return (
-                  <button key={image} type="button" onClick={() => goToSlide(imageIndex)} className={`cursor-pointer overflow-hidden rounded-xl ring-2 ${isActive ? 'ring-[#d2ad68]' : 'ring-transparent hover:ring-[#d2ad68]/40'}`} aria-label={`Ver recuerdo ${index + 1}`} aria-current={isActive ? 'true' : undefined}>
+                  <button key={`${image}-${index}`} type="button" onClick={() => goToSlide(imageIndex)} className={`cursor-pointer overflow-hidden rounded-xl ring-2 ${isActive ? 'ring-[#d2ad68]' : 'ring-transparent hover:ring-[#d2ad68]/40'}`} aria-label={`Ver recuerdo ${index + 1}`} aria-current={isActive ? 'true' : undefined}>
                     <img src={sized(image, 360)} srcSet={`${sized(image, 240)} 240w, ${sized(image, 360)} 360w, ${sized(image, 720)} 720w`} sizes="(min-width: 640px) 180px, 30vw" alt={`Recuerdo ${index + 1}`} loading="lazy" decoding="async" className="h-24 w-full rounded-xl bg-black/10 object-contain sm:h-32" />
                   </button>
                 );

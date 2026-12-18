@@ -6,14 +6,14 @@ const ES = {
   subtitle: 'Identificación y acceso con QR',
   solutions: 'Soluciones', myCards: 'Mis tarjetas', recover: 'Recuperar', pricing: 'Precios', create: 'Crear tarjeta',
   modes: [['/', 'Tarjeta'], ['/felicitaciones', 'Especiales'], ['/qr', 'Proyectos'], ['/eventos', 'Eventos']], utility: 'Utilidad',
-  footer: 'Tarjeta Viva · identificación y acceso con QR', createYours: 'Crear la tuya', privacy: 'Privacidad', qr: 'QR proyectos', vuelveqr: 'VuelveQR', events: 'Eventos', terms: 'Términos',
+  footer: 'Tarjeta Viva · identificación y acceso con QR', createYours: 'Crear la tuya', privacy: 'Privacidad', qr: 'QR proyectos', special: 'Especiales', vuelveqr: 'VuelveQR', events: 'Eventos', terms: 'Términos',
   legal: 'Comercializa: MJ Martinez · Desarrollo: soluciones propias',
 };
 const EN = {
   subtitle: 'QR identification and access',
   solutions: 'Solutions', myCards: 'My cards', recover: 'Recover', pricing: 'Pricing', create: 'Create card',
   modes: [['/', 'Card'], ['/felicitaciones', 'Special'], ['/qr', 'Projects'], ['/eventos', 'Events']], utility: 'Utility',
-  footer: 'Tarjeta Viva · digital cards with QR', createYours: 'Create yours', privacy: 'Privacy', qr: 'QR projects', vuelveqr: 'VuelveQR', events: 'Events', terms: 'Terms',
+  footer: 'Tarjeta Viva · digital cards with QR', createYours: 'Create yours', privacy: 'Privacy', qr: 'QR projects', special: 'Special', vuelveqr: 'VuelveQR', events: 'Events', terms: 'Terms',
   legal: 'Commercialised by MJ Martinez · Built by the author',
 };
 
@@ -61,7 +61,7 @@ export default function Layout({ children }) {
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/">{t.createYours}</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to={privacy}>{t.privacy}</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/qr">{t.qr}</Link>
-          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/felicitaciones">Especiales</Link>
+          <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/felicitaciones">{t.special}</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to={vq}>{t.vuelveqr}</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/precios">{t.pricing}</Link>
           <a className="underline decoration-clay/40 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer&amp;utm_campaign=catalogo-2026q4">{t.solutions}</a>

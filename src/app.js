@@ -109,11 +109,13 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   // Fase 4: OG dinámico para la vista pública.
   const frontendDist = path.join(__dirname, '..', 'frontend', 'dist');
   const indexFile = path.join(frontendDist, 'index.html');
+  const shellFile = path.join(frontendDist, 'shell.html');
+  const appShell = () => (fs.existsSync(shellFile) ? shellFile : indexFile);
   if (fs.existsSync(indexFile)) {
     app.get('/tarjeta/:id', (req, res, next) => {
       const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
       const card = service.get(req.params.id);
-      const html = fs.readFileSync(indexFile, 'utf8');
+      const html = fs.readFileSync(appShell(), 'utf8');
       if (!card) return res.status(404).send(html);
       service.recordView(card.id, { qr: req.query.src === 'qr' });
       const title = `${card.name} · Tarjeta Viva`;
@@ -152,6 +154,10 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       '/precios': {
         title: 'Precios · Tarjeta Viva',
         description: 'Tarjeta Viva gratis para empezar. Pro previsto (9,90 €/año) sin cobro activo; licencia en tramitación.',
+      },
+      '/felicitaciones': {
+        title: 'Tarjeta Viva Especiales · Felicitaciones digitales con QR',
+        description: 'Crea una felicitación o un recuerdo de viaje para Navidad, cumpleaños, aniversarios o agradecimientos. Con foto, álbum de hasta 6 imágenes, mensaje y QR; sin registro para quien la recibe.',
       },
       '/felicitaciones/precios': {
         title: 'Precios de Tarjetas Especiales · Tarjeta Viva',
@@ -205,10 +211,11 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
         },
       },
     };
+    app.get('/felicitaciones/', (req, res) => res.redirect(301, '/felicitaciones'));
     for (const [route, meta] of Object.entries(legalPages)) {
       app.get(route, (req, res) => {
         const legalFile = path.join(frontendDist, `${route.slice(1)}.html`);
-        const html = fs.readFileSync(fs.existsSync(legalFile) ? legalFile : indexFile, 'utf8');
+        const html = fs.readFileSync(fs.existsSync(legalFile) ? legalFile : appShell(), 'utf8');
         const url = `${req.app.locals.baseUrl}${route}`;
         return res.type('html').send(injectMeta(html, {
           ...meta,
@@ -224,7 +231,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   if (fs.existsSync(indexFile)) {
     app.get('/felicitacion/:id', (req, res) => {
       const result = createSpecialService(req.app.locals.db, req.app.locals.baseUrl).get(req.params.id);
-      const html = fs.readFileSync(indexFile, 'utf8');
+      const html = fs.readFileSync(appShell(), 'utf8');
       if (!result.ok) return res.status(404).type('html').send(html);
       const url = `${req.app.locals.baseUrl}/felicitacion/${encodeURIComponent(result.data.id)}`;
       return res.type('html').send(injectMeta(html, {
@@ -244,7 +251,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     app.get('/v/:id', (req, res) => {
       const svc = createVuelveQRService(req.app.locals.db, req.app.locals.baseUrl);
       const result = svc.public(req.params.id);
-      const html = fs.readFileSync(indexFile, 'utf8');
+      const html = fs.readFileSync(appShell(), 'utf8');
       if (!result.ok) return res.status(404).type('html').send(html);
       const url = `${req.app.locals.baseUrl}/v/${encodeURIComponent(result.data.id)}`;
       return res.type('html').send(injectMeta(html, {
@@ -262,9 +269,9 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     app.get('/e/:id', (req, res) => {
       const svc = createEventsService(req.app.locals.db, req.app.locals.baseUrl);
       const event = svc.get(req.params.id);
-      if (!event) return res.status(404).type('html').send(fs.readFileSync(indexFile, 'utf8'));
+      if (!event) return res.status(404).type('html').send(fs.readFileSync(appShell(), 'utf8'));
       svc.recordView(event.id, { qr: req.query.src === 'qr' });
-      const html = fs.readFileSync(indexFile, 'utf8');
+      const html = fs.readFileSync(appShell(), 'utf8');
       const url = `${req.app.locals.baseUrl}/e/${encodeURIComponent(event.id)}`;
       return res.type('html').send(injectMeta(html, {
         title: `${event.name} · Tarjeta Viva`,
@@ -292,7 +299,8 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api') || req.path === '/health' || req.path.includes('.')) return next();
-      return res.sendFile(path.join(frontendDist, 'index.html'));
+      const shell = fs.readFileSync(appShell(), 'utf8').replace(/<meta name="robots" content="[^"]*"/, '<meta name="robots" content="noindex,follow"');
+      return res.type('html').send(shell);
     });
   }
 
