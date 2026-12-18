@@ -132,11 +132,11 @@ export default function VuelveQRPublic() {
     finally { setLoading(false); }
   }
 
-  if (error && !item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">{t.home}</Link></div></Layout>;
-  if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">{t.loading}</div></Layout>;
+  if (error && !item) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">{t.home}</Link></div></Layout>;
+  if (!item) return <Layout><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">{t.loading}</div></Layout>;
 
   return (
-    <Layout compact>
+    <Layout>
       <section className="mx-auto max-w-xl px-5 py-14 sm:px-8 lg:py-20">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">{t.eyebrow}</p>

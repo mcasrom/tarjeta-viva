@@ -80,11 +80,11 @@ export default function EditCard() {
     } catch (err) { setError(err.message); }
   }
 
-  if (error && !form) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
-  if (!form) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Abriendo editor…</div></Layout>;
+  if (error && !form) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
+  if (!form) return <Layout><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Abriendo editor…</div></Layout>;
 
   return (
-    <Layout compact>
+    <Layout>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-16">
         <div>
           <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay"><span className="h-px w-8 bg-clay" />Edición privada</p>

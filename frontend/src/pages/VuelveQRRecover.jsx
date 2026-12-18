@@ -20,7 +20,7 @@ export default function VuelveQRRecover() {
   }
 
   return (
-    <Layout compact>
+    <Layout>
       <section className="mx-auto max-w-xl px-5 py-14 sm:px-8 lg:py-20">
         <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">VuelveQR · Acceso privado</p>
         <h1 className="font-display text-4xl leading-tight tracking-[-0.03em]">Recuperar la gestión.</h1>

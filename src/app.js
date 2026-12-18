@@ -299,7 +299,11 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     }));
     app.get('*', (req, res, next) => {
       if (req.path.startsWith('/api') || req.path === '/health' || req.path.includes('.')) return next();
-      const shell = fs.readFileSync(appShell(), 'utf8').replace(/<meta name="robots" content="[^"]*"/, '<meta name="robots" content="noindex,follow"');
+      const canonical = `${req.app.locals.baseUrl}${req.path}`.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+      const shell = fs.readFileSync(appShell(), 'utf8')
+        .replace(/<meta name="robots" content="[^"]*"/, '<meta name="robots" content="noindex,follow"')
+        .replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${canonical}">`)
+        .replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${canonical}">`);
       return res.type('html').send(shell);
     });
   }

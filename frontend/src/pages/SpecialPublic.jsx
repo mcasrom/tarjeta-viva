@@ -111,7 +111,7 @@ export default function SpecialPublic() {
                   const albumNumber = index - albumOffset + 1;
                   return (
                     <button key={`${image}-${index}`} type="button" onClick={() => openLightbox(index)} tabIndex={index === activeSlide ? 0 : -1} aria-hidden={index !== activeSlide} className={`block w-full cursor-zoom-in ${index === activeSlide ? 'relative' : 'pointer-events-none absolute inset-0'}`} aria-label={isMain ? 'Ampliar imagen principal' : `Ampliar recuerdo ${albumNumber}`}>
-                      <img src={sized(image, 900)} alt={isMain ? card.title : `Recuerdo ${albumNumber}`} fetchPriority={isMain ? 'high' : undefined} decoding="async" loading={index === activeSlide ? 'eager' : 'lazy'} className={`max-h-96 w-full rounded-2xl bg-black/10 object-contain ${reduceMotion ? '' : 'transition-opacity duration-500'} ${index === activeSlide ? 'opacity-100' : 'opacity-0'}`} />
+                      <img src={sized(image, 720)} alt={isMain ? card.title : `Recuerdo ${albumNumber}`} fetchPriority={isMain ? 'high' : undefined} decoding="async" loading={index === activeSlide ? 'eager' : 'lazy'} className={`max-h-96 w-full rounded-2xl bg-black/10 object-contain ${reduceMotion ? '' : 'transition-opacity duration-500'} ${index === activeSlide ? 'opacity-100' : 'opacity-0'}`} />
                     </button>
                   );
                 })}

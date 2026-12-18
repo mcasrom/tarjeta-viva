@@ -22,9 +22,9 @@ export default function SpecialManage() {
     setBusy(true); setError('');
     try { await deleteSpecialCard(id, token); setRemoved(true); } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
-  if (removed) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/70">La tarjeta ha sido retirada. Su enlace y su QR ya no funcionan. Puedes restaurarla durante 14 días desde Mis tarjetas.</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><Link to="/mis-tarjetas" className="font-semibold underline underline-offset-4">Ir a Mis tarjetas</Link><Link to="/felicitaciones" className="underline underline-offset-4">Crear otra tarjeta</Link></div></div></Layout>;
-  if (error && !card) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link to="/" className="mt-5 inline-block text-sm underline">Volver</Link></div></Layout>;
-  if (!card) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando tarjeta…</div></Layout>;
+  if (removed) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/70">La tarjeta ha sido retirada. Su enlace y su QR ya no funcionan. Puedes restaurarla durante 14 días desde Mis tarjetas.</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><Link to="/mis-tarjetas" className="font-semibold underline underline-offset-4">Ir a Mis tarjetas</Link><Link to="/felicitaciones" className="underline underline-offset-4">Crear otra tarjeta</Link></div></div></Layout>;
+  if (error && !card) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link to="/" className="mt-5 inline-block text-sm underline">Volver</Link></div></Layout>;
+  if (!card) return <Layout><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando tarjeta…</div></Layout>;
   return (
     <Layout>
       <section className="mx-auto max-w-3xl px-5 py-12 sm:px-8 lg:py-20">

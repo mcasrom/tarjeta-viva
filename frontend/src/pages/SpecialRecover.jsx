@@ -16,7 +16,7 @@ export default function SpecialRecover() {
     } catch (err) { setError(err.message); } finally { setLoading(false); }
   }
   return (
-    <Layout compact>
+    <Layout>
       <section className="mx-auto max-w-xl px-5 py-16 sm:px-8 lg:py-24">
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay-dark">Tarjeta Viva Especiales · Mis tarjetas</p>
         <h1 className="mt-3 font-display text-5xl leading-[0.98] tracking-[-0.04em]">Recuperar la gestión.</h1>

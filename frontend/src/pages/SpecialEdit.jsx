@@ -77,12 +77,12 @@ export default function SpecialEdit() {
       setCard(data); setSaved(true);
     } catch (err) { setError(err.message); } finally { setLoading(false); }
   }
-  if (error && !card) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link to="/" className="mt-5 inline-block text-sm underline">Volver</Link></div></Layout>;
-  if (!card) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando tarjeta…</div></Layout>;
+  if (error && !card) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link to="/" className="mt-5 inline-block text-sm underline">Volver</Link></div></Layout>;
+  if (!card) return <Layout><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando tarjeta…</div></Layout>;
   const selectedTemplate = templates.find((item) => item.id === form.template);
-  if (saved) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/70">Cambios guardados. La misma dirección y el mismo QR ya muestran la versión actualizada.</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><a href={card.public_url} className="font-semibold underline underline-offset-4">Abrir tarjeta</a><a href={`/felicitacion/${id}/gestion#${token}`} className="underline underline-offset-4">Volver a gestión</a></div></div></Layout>;
+  if (saved) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/70">Cambios guardados. La misma dirección y el mismo QR ya muestran la versión actualizada.</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><a href={card.public_url} className="font-semibold underline underline-offset-4">Abrir tarjeta</a><a href={`/felicitacion/${id}/gestion#${token}`} className="underline underline-offset-4">Volver a gestión</a></div></div></Layout>;
   return (
-    <Layout compact>
+    <Layout>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[.9fr_1.1fr] lg:py-16">
         <div><p className="text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark">Editar tarjeta</p><h1 className="mt-3 font-display text-4xl leading-tight tracking-[-0.03em]">{card.title}</h1><p className="mt-3 text-sm text-ink/60">La dirección y el QR no cambian.</p><div className="mt-7"><SpecialPreview title={form.title} message={form.message} signature={form.signature} modality={card.modality} imageUrl={preview || card.image_url} template={selectedTemplate || { background: '#0b2f2a', secondary: '#17463b', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3', eyebrow: card.template_eyebrow || 'Tarjeta Viva' }} attachmentName={attachmentFile?.name || (removeAttachment ? '' : card.attachment?.filename) || ''} /></div></div>
         <form onSubmit={submit} className="space-y-5 rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10 sm:p-7">

@@ -50,7 +50,7 @@ export default function CreateCard() {
   }
 
   return (
-    <Layout compact>
+    <Layout>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-16">
         <div>
           <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark"><span className="h-px w-8 bg-clay" />Tarjeta Viva · {profileMode === 'profesional' ? 'Profesional' : 'Personal'}</p>

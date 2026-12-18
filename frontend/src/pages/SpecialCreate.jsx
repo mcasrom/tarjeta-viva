@@ -131,7 +131,7 @@ export default function SpecialCreate() {
   }
 
   if (created) return (
-    <Layout compact>
+    <Layout>
       <section className="mx-auto grid max-w-5xl gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1fr_.9fr] lg:items-center lg:py-20">
         <div>
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay-dark">Tarjeta publicada</p>
@@ -160,7 +160,7 @@ export default function SpecialCreate() {
   );
 
   return (
-    <Layout compact>
+    <Layout>
       <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-16">
         <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark">Tarjeta Viva Especiales · Felicitaciones y recuerdos</p>
         <div className="mt-3 max-w-3xl">

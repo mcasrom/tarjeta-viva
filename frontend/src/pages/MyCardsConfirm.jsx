@@ -133,8 +133,8 @@ export default function MyCardsConfirm() {
   const allIds = allVisibleIds();
   const allSelected = allIds.cards.every((id) => selected.cards.includes(id)) && allIds.vuelveqr.every((id) => selected.vuelveqr.includes(id)) && allIds.special.every((id) => selected.special.includes(id)) && (allIds.cards.length + allIds.vuelveqr.length + allIds.special.length) > 0;
 
-  if (error && cards === null) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><Link className="underline" to="/mis-tarjetas">Pedir un enlace nuevo</Link><Link className="underline" to="/">Volver</Link></div></div></Layout>;
-  if (cards === null) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Comprobando el enlace…</div></Layout>;
+  if (error && cards === null) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><Link className="underline" to="/mis-tarjetas">Pedir un enlace nuevo</Link><Link className="underline" to="/">Volver</Link></div></div></Layout>;
+  if (cards === null) return <Layout><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Comprobando el enlace…</div></Layout>;
 
   return (
     <Layout>

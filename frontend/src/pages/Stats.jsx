@@ -15,11 +15,11 @@ export default function Stats() {
     getStats(id, token).then(setStats).catch((err) => setError(err.message));
   }, [id, token]);
 
-  if (error) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
-  if (!stats) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando estadísticas…</div></Layout>;
+  if (error) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
+  if (!stats) return <Layout><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando estadísticas…</div></Layout>;
 
   return (
-    <Layout compact>
+    <Layout>
       <section className="mx-auto max-w-3xl px-5 py-12 sm:px-8 lg:py-20">
         <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-moss">Rendimiento</p>
         <h1 className="font-display text-4xl leading-tight tracking-[-0.03em] sm:text-5xl">Tu tarjeta, en cifras.</h1>

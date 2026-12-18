@@ -67,14 +67,14 @@ export default function VuelveQRPrint() {
     getVuelveQRPublic(id).then(setItem).catch((err) => setError(err.message));
   }, [id]);
 
-  if (error) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
-  if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
+  if (error) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link className="mt-5 inline-block text-sm underline" to="/">Volver</Link></div></Layout>;
+  if (!item) return <Layout><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
 
   const selected = FORMATS[format];
   const kindLabel = KIND_EN[item.kind] ? `${item.kind} · ${KIND_EN[item.kind]}` : item.kind;
 
   return (
-    <Layout compact>
+    <Layout>
       <style>{printStyles}</style>
       <section className="mx-auto max-w-4xl px-5 py-10 sm:px-8">
         <div className="no-print mb-6 flex flex-wrap items-center justify-between gap-4">

@@ -52,9 +52,9 @@ export default function VuelveQRManage() {
     } catch (err) { setError(err.message); }
   }
 
-  if (error && !item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><Link className="underline" to="/vuelveqr/recuperar">Recuperar enlace</Link><Link className="underline" to="/">Volver</Link></div></div></Layout>;
-  if (!item) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
-  if (item.deleted) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/65">Identificador eliminado.</p><Link className="mt-5 inline-block text-sm underline" to="/vuelveqr">Crear otro</Link></div></Layout>;
+  if (error && !item) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><Link className="underline" to="/vuelveqr/recuperar">Recuperar enlace</Link><Link className="underline" to="/">Volver</Link></div></div></Layout>;
+  if (!item) return <Layout><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando identificador…</div></Layout>;
+  if (item.deleted) return <Layout><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/65">Identificador eliminado.</p><Link className="mt-5 inline-block text-sm underline" to="/vuelveqr">Crear otro</Link></div></Layout>;
 
   return (
     <Layout>
