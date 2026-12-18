@@ -228,11 +228,11 @@ export async function getMine(manageToken) {
   return payload.data;
 }
 
-export async function deleteMine(manageToken, { cards = [], vuelveqr = [] }) {
+export async function deleteMine(manageToken, { cards = [], vuelveqr = [], special = [] }) {
   const payload = await request('/api/mine/delete', {
     method: 'POST',
     headers: { 'X-Manage-Token': manageToken },
-    body: JSON.stringify({ cards, vuelveqr }),
+    body: JSON.stringify({ cards, vuelveqr, special }),
   });
   return payload.data;
 }

@@ -93,6 +93,7 @@ export default function SpecialPublic() {
             <a href={`https://wa.me/?text=${encodeURIComponent(`${card.title} · ${card.public_url}`)}`} target="_blank" rel="nofollow noopener noreferrer" className="rounded-xl bg-[#d2ad68] px-4 py-3 text-xs font-bold text-[#0b2f2a] hover:bg-[#fff8ef]">Compartir por WhatsApp</a>
             <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(card.public_url)}`} target="_blank" rel="nofollow noopener noreferrer" className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Facebook</a>
             <a href={specialCardPngUrl(card.id)} download={`tarjeta-${card.id}.png`} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Descargar tarjeta</a>
+            <a href={card.qr_url} download={`qr-${card.id}.png`} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">Descargar QR</a>
             <button type="button" onClick={share} className="rounded-xl border border-[#d2ad68]/50 px-4 py-3 text-xs font-bold text-[#d2ad68] hover:bg-[#d2ad68]/10">{shared ? 'Enlace copiado' : 'Compartir'}</button>
           </div>
         </div>

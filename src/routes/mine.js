@@ -35,7 +35,19 @@ function mineRouter() {
       public_url: `${baseUrl}/v/${item.id}`,
       created_at: item.created_at,
     }));
-    return { cards, vuelveqr };
+    const special = db.prepare(`SELECT id, title, template, modality, created_at FROM special_cards
+      WHERE published = 1 AND lower(owner_email) = lower(?) ORDER BY created_at DESC`).all(email).map((row) => ({
+      type: 'special',
+      id: row.id,
+      name: row.title,
+      template: row.template,
+      modality: row.modality,
+      public_url: `${baseUrl}/felicitacion/${row.id}`,
+      qr_url: `${baseUrl}/api/especial/${row.id}/qr.png`,
+      card_png_url: `${baseUrl}/api/especial/${row.id}/card.png`,
+      created_at: row.created_at,
+    }));
+    return { cards, vuelveqr, special };
   }
 
   router.use((req, res, next) => {
@@ -52,14 +64,21 @@ function mineRouter() {
     const email = session(req);
     const cards = Array.isArray(req.body?.cards) ? [...new Set(req.body.cards.map(String))].slice(0, 100) : [];
     const vuelveqr = Array.isArray(req.body?.vuelveqr) ? [...new Set(req.body.vuelveqr.map(String))].slice(0, 100) : [];
+    const special = Array.isArray(req.body?.special) ? [...new Set(req.body.special.map(String))].slice(0, 100) : [];
     const db = req.app.locals.db;
     const selectedCards = cards.length
       ? db.prepare(`SELECT id, logo_url, photo_url FROM cards WHERE published = 1 AND lower(email) = lower(?) AND id IN (${cards.map(() => '?').join(',')})`).all(email, ...cards)
       : [];
+    const selectedSpecial = special.length
+      ? db.prepare(`SELECT id FROM special_cards WHERE published = 1 AND lower(owner_email) = lower(?) AND id IN (${special.map(() => '?').join(',')})`).all(email, ...special)
+      : [];
     const delCard = db.prepare('DELETE FROM cards WHERE id = ? AND lower(email) = lower(?)');
     const delVq = db.prepare('DELETE FROM vuelveqr_items WHERE id = ? AND lower(owner_email) = lower(?)');
+    const delSpecialAttachment = db.prepare('DELETE FROM special_attachments WHERE card_id = ?');
+    const delSpecial = db.prepare('DELETE FROM special_cards WHERE id = ? AND lower(owner_email) = lower(?)');
     let deletedCards = 0;
     let deletedVuelveqr = 0;
+    let deletedSpecial = 0;
     db.transaction(() => {
       for (const card of selectedCards) {
         deletedCards += delCard.run(card.id, email).changes;
@@ -67,8 +86,12 @@ function mineRouter() {
         deleteLocalUpload(card.photo_url, req.app.locals.baseUrl);
       }
       for (const id of vuelveqr) deletedVuelveqr += delVq.run(id, email).changes;
+      for (const item of selectedSpecial) {
+        delSpecialAttachment.run(item.id);
+        deletedSpecial += delSpecial.run(item.id, email).changes;
+      }
     })();
-    return res.json({ data: { cards: deletedCards, vuelveqr: deletedVuelveqr } });
+    return res.json({ data: { cards: deletedCards, vuelveqr: deletedVuelveqr, special: deletedSpecial } });
   });
 
   router.patch('/note', writeLimiter, (req, res) => {

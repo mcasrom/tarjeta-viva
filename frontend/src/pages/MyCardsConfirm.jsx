@@ -27,16 +27,18 @@ function Check({ checked, onChange, label }) {
 export default function MyCardsConfirm() {
   const [cards, setCards] = useState(null);
   const [vuelveqr, setVuelveqr] = useState([]);
+  const [special, setSpecial] = useState([]);
   const [manageToken, setManageToken] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [query, setQuery] = useState('');
-  const [selected, setSelected] = useState({ cards: [], vuelveqr: [] });
+  const [selected, setSelected] = useState({ cards: [], vuelveqr: [], special: [] });
   const [busy, setBusy] = useState(false);
 
   function apply(data, token) {
     setCards(data.cards || []);
     setVuelveqr(data.vuelveqr || []);
+    setSpecial(data.special || []);
     setManageToken(token || data.manage_token || '');
     if (data.manage_token) sessionStorage.setItem('tarjeta-viva-manage-token', data.manage_token);
   }
@@ -73,7 +75,8 @@ export default function MyCardsConfirm() {
   function allVisibleIds() {
     const c = filteredCards.map((card) => card.id);
     const v = filteredVuelveqr.map((item) => item.id);
-    return { cards: c, vuelveqr: v };
+    const s = filteredSpecial.map((item) => item.id);
+    return { cards: c, vuelveqr: v, special: s };
   }
 
   async function saveNote(type, id, note) {
@@ -85,17 +88,21 @@ export default function MyCardsConfirm() {
   }
 
   async function removeItems(payload) {
-    if (!payload.cards.length && !payload.vuelveqr.length) return;
-    if (!window.confirm(`¿Eliminar ${payload.cards.length + payload.vuelveqr.length} elemento(s)? Esta acción no se puede deshacer.`)) return;
+    const clean = { cards: payload.cards || [], vuelveqr: payload.vuelveqr || [], special: payload.special || [] };
+    const total = clean.cards.length + clean.vuelveqr.length + clean.special.length;
+    if (!total) return;
+    if (!window.confirm(`¿Eliminar ${total} elemento(s)? Esta acción no se puede deshacer.`)) return;
     setBusy(true); setError(''); setNotice('');
     try {
-      const result = await deleteMine(manageToken, payload);
-      const cardIds = new Set(payload.cards);
-      const vqIds = new Set(payload.vuelveqr);
+      const result = await deleteMine(manageToken, clean);
+      const cardIds = new Set(clean.cards);
+      const vqIds = new Set(clean.vuelveqr);
+      const spIds = new Set(clean.special);
       setCards((current) => current.filter((card) => !cardIds.has(card.id)));
       setVuelveqr((current) => current.filter((item) => !vqIds.has(item.id)));
-      setSelected((current) => ({ cards: current.cards.filter((id) => !cardIds.has(id)), vuelveqr: current.vuelveqr.filter((id) => !vqIds.has(id)) }));
-      setNotice(`Eliminados: ${result.cards} tarjeta(s) y ${result.vuelveqr} VuelveQR.`);
+      setSpecial((current) => current.filter((item) => !spIds.has(item.id)));
+      setSelected((current) => ({ cards: current.cards.filter((id) => !cardIds.has(id)), vuelveqr: current.vuelveqr.filter((id) => !vqIds.has(id)), special: current.special.filter((id) => !spIds.has(id)) }));
+      setNotice(`Eliminados: ${result.cards} tarjeta(s), ${result.vuelveqr} VuelveQR y ${result.special || 0} Tarjeta(s) Especial(es).`);
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
@@ -112,9 +119,10 @@ export default function MyCardsConfirm() {
   const term = query.trim().toLowerCase();
   const filteredCards = (cards || []).filter((card) => !term || `${card.name} ${card.note}`.toLowerCase().includes(term));
   const filteredVuelveqr = vuelveqr.filter((item) => !term || `${item.name} ${item.kind} ${item.note}`.toLowerCase().includes(term));
-  const selectedCount = selected.cards.length + selected.vuelveqr.length;
+  const filteredSpecial = special.filter((item) => !term || `${item.name} ${item.modality || ''}`.toLowerCase().includes(term));
+  const selectedCount = selected.cards.length + selected.vuelveqr.length + selected.special.length;
   const allIds = allVisibleIds();
-  const allSelected = allIds.cards.every((id) => selected.cards.includes(id)) && allIds.vuelveqr.every((id) => selected.vuelveqr.includes(id)) && (allIds.cards.length + allIds.vuelveqr.length) > 0;
+  const allSelected = allIds.cards.every((id) => selected.cards.includes(id)) && allIds.vuelveqr.every((id) => selected.vuelveqr.includes(id)) && allIds.special.every((id) => selected.special.includes(id)) && (allIds.cards.length + allIds.vuelveqr.length + allIds.special.length) > 0;
 
   if (error && cards === null) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><Link className="underline" to="/mis-tarjetas">Pedir un enlace nuevo</Link><Link className="underline" to="/">Volver</Link></div></div></Layout>;
   if (cards === null) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Comprobando el enlace…</div></Layout>;
@@ -124,12 +132,12 @@ export default function MyCardsConfirm() {
       <section className="mx-auto max-w-4xl px-5 py-12 sm:px-8 lg:py-16">
         <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Acceso privado</p>
         <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em]">Tus tarjetas y QR.</h1>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-ink/65">Aquí están las Tarjetas Viva y los VuelveQR creados con tu email. Puedes poner una nota privada, desactivar un VuelveQR o eliminar lo que ya no uses.</p>
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-ink/65">Aquí están las Tarjetas Viva, los VuelveQR y las Tarjetas Especiales creadas con tu email. Puedes descargar sus QR, poner una nota privada, desactivar un VuelveQR o eliminar lo que ya no uses. Las Tarjetas Especiales solo aparecen si indicaste un email de recuperación al crearlas.</p>
         <p className="mt-2 text-xs leading-5 text-ink/50">Mismo panel, distintos identificadores: cada uno conserva su QR, su página y sus acciones de gestión.</p>
 
         <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-ink/10 bg-white/55 p-4 sm:flex-row sm:items-center">
           <input value={query} onChange={(event) => setQuery(event.target.value)} className="min-w-0 flex-1 rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="Buscar por nombre o nota…" />
-          <button type="button" onClick={() => setSelected(allSelected ? { cards: [], vuelveqr: [] } : allIds)} className="rounded-xl border border-ink/15 px-4 py-2.5 text-xs font-bold hover:border-clay">{allSelected ? 'Quitar selección' : 'Seleccionar todo'}</button>
+          <button type="button" onClick={() => setSelected(allSelected ? { cards: [], vuelveqr: [], special: [] } : allIds)} className="rounded-xl border border-ink/15 px-4 py-2.5 text-xs font-bold hover:border-clay">{allSelected ? 'Quitar selección' : 'Seleccionar todo'}</button>
           <button type="button" onClick={() => removeItems(selected)} disabled={busy || selectedCount === 0} className="rounded-xl bg-red-700 px-4 py-2.5 text-xs font-bold text-white disabled:opacity-45">{busy ? 'Eliminando…' : `Eliminar${selectedCount ? ` (${selectedCount})` : ''}`}</button>
         </div>
         {notice && <p className="mt-4 rounded-lg bg-moss/10 px-3 py-2 text-xs text-ink/70">{notice}</p>}
@@ -192,6 +200,40 @@ export default function MyCardsConfirm() {
                         <button type="button" onClick={() => toggleActive(item)} className="underline underline-offset-4">{item.active ? 'Desactivar' : 'Reactivar'}</button>
                         <Link className="underline underline-offset-4" to="/vuelveqr/recuperar">Recuperar acceso</Link>
                         <button type="button" onClick={() => removeItems({ cards: [], vuelveqr: [item.id] })} disabled={busy} className="text-red-700 underline underline-offset-4">Eliminar</button>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section className="mt-10">
+          <div className="flex items-baseline justify-between gap-3 border-b border-ink/10 pb-3">
+            <h2 className="font-display text-3xl">Tarjetas Especiales <span className="text-base text-ink/45">({filteredSpecial.length})</span></h2>
+            <Link to="/felicitaciones" className="text-xs font-semibold underline underline-offset-4">Crear una</Link>
+          </div>
+          {filteredSpecial.length === 0 ? <p className="mt-5 text-sm text-ink/55">No hay Tarjetas Especiales asociadas a este email. Solo aparecen las creadas con email de recuperación.</p> : (
+            <div className="mt-4 space-y-3">
+              {filteredSpecial.map((item) => (
+                <article key={item.id} className="rounded-2xl border border-ink/10 bg-white/55 p-4 sm:p-5">
+                  <div className="flex gap-3">
+                    <Check checked={selected.special.includes(item.id)} onChange={() => toggle('special', item.id)} label={`Seleccionar ${item.name}`} />
+                    <img src={item.qr_url} alt={`QR de ${item.name}`} className="h-20 w-20 rounded-lg bg-paper p-1 ring-1 ring-ink/10" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h3 className="font-display text-2xl leading-tight">{item.name}</h3>
+                        <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-clay-dark">Especial</span>
+                      </div>
+                      <p className="mt-1 text-xs text-ink/55">{item.modality || 'personal'} · {new Date(item.created_at).toLocaleDateString('es-ES')}</p>
+                      <a className="mt-1 block break-all text-xs text-ink/55 underline underline-offset-4" href={item.public_url}>{item.public_url}</a>
+                      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                        <a className="font-semibold underline underline-offset-4" href={item.public_url} target="_blank" rel="noreferrer">Abrir</a>
+                        <a className="underline underline-offset-4" href={item.qr_url} download={`qr-${item.id}.png`}>Descargar QR</a>
+                        <a className="underline underline-offset-4" href={item.card_png_url} download={`tarjeta-${item.id}.png`}>Descargar tarjeta</a>
+                        <Link className="underline underline-offset-4" to="/felicitaciones/recuperar">Recuperar enlace de gestión</Link>
+                        <button type="button" onClick={() => removeItems({ cards: [], vuelveqr: [], special: [item.id] })} disabled={busy} className="text-red-700 underline underline-offset-4">Eliminar</button>
                       </div>
                     </div>
                   </div>

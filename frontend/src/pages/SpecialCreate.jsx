@@ -28,6 +28,7 @@ export default function SpecialCreate() {
   const [loading, setLoading] = useState(false);
   const [created, setCreated] = useState(null);
   const [shared, setShared] = useState(false);
+  const [createdNoEmail, setCreatedNoEmail] = useState(false);
 
   useEffect(() => {
     getSpecialTemplates().then((data) => { if (data?.templates?.length) setTemplates(data.templates); }).catch(() => {});
@@ -112,6 +113,7 @@ export default function SpecialCreate() {
         form.map_url ? { label: 'Mapa', url: form.map_url } : null,
       ].filter(Boolean);
       const data = await createSpecialCard({ ...form, links }, imageFile, albumFiles, attachmentFile);
+      setCreatedNoEmail(!String(form.owner_email || '').trim());
       setCreated(data);
       const token = data.manage_url?.split('#')[1] || '';
       if (token) { try { localStorage.setItem(`special-token-${data.id}`, token); } catch { /* sin almacenamiento */ } }
@@ -147,6 +149,7 @@ export default function SpecialCreate() {
             <Link to="/felicitaciones" className="underline underline-offset-4 hover:text-clay">Crear otra tarjeta</Link><Link to="/felicitaciones/recuperar" className="underline underline-offset-4 hover:text-clay">Recuperar gestión por email</Link>
           </div>
           <div className="mt-5 rounded-xl border border-clay/25 bg-amber-50/60 p-4 text-xs leading-5 text-ink/65">Guarda el enlace de gestión: permite retirar la tarjeta. Mientras esté publicada, su dirección no cambia.</div>
+          {createdNoEmail && <div className="mt-3 rounded-xl border border-red-300 bg-red-50 p-4 text-xs leading-5 text-red-800">No indicaste email de recuperación. Guarda el enlace de gestión: si lo pierdes, no podrás recuperar esta tarjeta.</div>}
         </div>
         <div className="rounded-2xl bg-white/55 p-5 ring-1 ring-ink/10">
           <img src={specialQrUrl(created.id)} alt="QR de la tarjeta" className="mx-auto w-64 rounded-xl bg-paper p-3" />
@@ -164,6 +167,7 @@ export default function SpecialCreate() {
           <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una tarjeta que se abre con un gesto.</h1>
           <p className="mt-5 text-sm leading-7 text-ink/65">Crea una tarjeta para una ocasión o un recuerdo de viaje: añade tu mensaje, una imagen, un PDF opcional y tus enlaces. La compartes por WhatsApp o la imprimes con un QR; quien la recibe la abre en el móvil sin registro ni instalación.</p>
           <p className="mt-3 text-xs font-semibold text-ink/55">Gratis ahora · <Link to="/precios#especiales" className="underline decoration-clay/40 underline-offset-4 hover:text-clay">Especial y Personalizada: precios previstos, sin cobro</Link></p>
+          <p className="mt-2 text-xs"><Link to="/felicitaciones/recuperar" className="font-semibold underline underline-offset-4 hover:text-clay">¿Ya creaste una tarjeta? Recuperar gestión por email</Link></p>
         </div>
         <div className="mt-10 grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">
           <div className="lg:sticky lg:top-6">
@@ -211,7 +215,7 @@ export default function SpecialCreate() {
                 {form.modality === 'commercial' && <div><label className="mb-1 block text-[10px] font-bold uppercase tracking-[0.12em] text-ink/60" htmlFor="special-negocio">Enlace a tu ficha de Negocio Visible</label><input id="special-negocio" type="url" value={form.negocio_url} onChange={(e) => update('negocio_url', e.target.value)} placeholder="https://negocio.pruebapublica.com/…" className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" /></div>}
               </div>
             </details>
-            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-owner-email">Email para recuperar la gestión (opcional)</label><input id="special-owner-email" type="email" maxLength={160} value={form.owner_email} onChange={(e) => update('owner_email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="tu@email.com" /><p className="mt-1 text-[10px] text-ink/45">No se publica. Solo sirve para enviarte los enlaces si pierdes el de gestión.</p></div>
+            <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/70" htmlFor="special-owner-email">Email para recuperar la gestión (recomendado)</label><input id="special-owner-email" type="email" maxLength={160} value={form.owner_email} onChange={(e) => update('owner_email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none focus:border-clay" placeholder="tu@email.com" /><p className="mt-1 text-[10px] leading-4 text-clay-dark">Si lo dejas vacío y pierdes el enlace de gestión, la tarjeta no se podrá recuperar: sin email solo es posible gestionarla con ese enlace. No se publica.</p></div>
             <label className="flex items-start gap-3 rounded-xl border border-ink/10 bg-paper/60 p-4 text-xs leading-5 text-ink/65"><input type="checkbox" checked={form.consent} onChange={(e) => update('consent', e.target.checked)} className="mt-0.5 accent-[#c96f4a]" /><span>Confirmo que tengo derecho a usar los textos, las imágenes, el documento PDF y los enlaces, y autorizo su publicación en una página pública mientras no la retire. <Link to="/privacidad" className="underline underline-offset-4">Privacidad</Link>.</span></label>
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
             <button disabled={loading} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper hover:bg-clay disabled:opacity-60">{loading ? 'Publicando…' : 'Publicar tarjeta'}</button>

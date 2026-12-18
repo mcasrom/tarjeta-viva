@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { deleteSpecialCard, getSpecialOwner, specialCardPngUrl } from '../lib/api';
+import { deleteSpecialCard, getSpecialOwner, specialCardPngUrl, specialQrUrl } from '../lib/api';
 import Layout from '../components/Layout';
 
 export default function SpecialManage() {
@@ -34,6 +34,7 @@ export default function SpecialManage() {
         <div className="mt-7 flex flex-wrap gap-3">
           <a href={card.public_url} target="_blank" rel="noreferrer" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-clay">Abrir tarjeta</a>
           <a href={specialCardPngUrl(card.id)} download={`tarjeta-${card.id}.png`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Descargar tarjeta</a>
+          <a href={specialQrUrl(card.id)} download={`qr-${card.id}.png`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Descargar QR</a>
           <a href={`/felicitacion/${card.id}/editar#${token}`} className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Editar</a>
         </div>
         {card.attachment && <div className="mt-8 rounded-2xl border border-ink/10 bg-white/55 p-5 text-xs leading-5 text-ink/65">
