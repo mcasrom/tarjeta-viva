@@ -14,10 +14,29 @@ export default function SpecialPublic() {
   const closeButtonRef = useRef(null);
   const previousFocusRef = useRef(null);
   const touchStartX = useRef(null);
+  const [slide, setSlide] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduceMotion, setReduceMotion] = useState(false);
   useEffect(() => {
     getSpecialCard(id).then((data) => { setCard(data); document.title = `${data.title} · Tarjeta Viva Especiales`; }).catch((err) => setError(err.message));
   }, [id]);
+  useEffect(() => { setSlide(0); }, [id]);
+  useEffect(() => {
+    const media = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (!media) return undefined;
+    const update = () => setReduceMotion(Boolean(media.matches));
+    update();
+    media.addEventListener?.('change', update);
+    return () => media.removeEventListener?.('change', update);
+  }, []);
   const lightboxOpen = lightbox !== null;
+  const imageCount = card ? (card.image_url ? 1 : 0) + (card.album?.length || 0) : 0;
+  useEffect(() => { if (lightbox !== null) setSlide(lightbox); }, [lightbox]);
+  useEffect(() => {
+    if (imageCount < 2 || paused || lightboxOpen || reduceMotion) return undefined;
+    const timer = window.setInterval(() => setSlide((current) => (current + 1) % imageCount), 5000);
+    return () => window.clearInterval(timer);
+  }, [imageCount, paused, lightboxOpen, reduceMotion]);
   useEffect(() => {
     if (!lightboxOpen) return undefined;
     const total = (card?.image_url ? 1 : 0) + (card?.album?.length || 0);
@@ -49,6 +68,7 @@ export default function SpecialPublic() {
   if (!card) return <main className="grid min-h-screen place-items-center bg-[#0b2f2a] text-sm text-[#fff8ef]/70">Abriendo tarjeta…</main>;
   const colors = card.template_colors || { background: '#0b2f2a', secondary: '#103a33', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' };
   const images = [card.image_url, ...(card.album || [])].filter(Boolean);
+  const activeSlide = images.length ? slide % images.length : 0;
   const sized = (url, width) => `${url}${url.includes('?') ? '&' : '?'}w=${width}`;
   const formatSize = (bytes) => bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
   const mapLinks = (card.links || []).filter((link) => link.label === 'Mapa');
@@ -57,6 +77,13 @@ export default function SpecialPublic() {
   function openLightbox(index) {
     previousFocusRef.current = document.activeElement;
     setLightbox(index);
+  }
+  function goToSlide(index) {
+    if (!images.length) return;
+    setSlide((index + images.length) % images.length);
+  }
+  function moveSlide(delta) {
+    goToSlide(activeSlide + delta);
   }
   function moveLightbox(delta) {
     if (images.length < 2) return;
@@ -74,8 +101,42 @@ export default function SpecialPublic() {
       <div className="mx-auto max-w-2xl overflow-hidden rounded-[2rem] border shadow-[0_30px_90px_rgba(0,0,0,.28)]" style={{ borderColor: `${colors.accent}99`, backgroundColor: colors.secondary }}>
         <div className="px-6 pb-8 pt-9 sm:px-10 sm:pt-12">
           <div className="flex items-center justify-between text-[9px] font-bold uppercase tracking-[0.22em]" style={{ color: colors.accent }}><span>{card.template_eyebrow || "Tarjeta Viva"}</span><span>Tarjeta Viva</span></div>
-          {card.image_url && <button type="button" onClick={() => openLightbox(0)} className="mt-6 block w-full cursor-zoom-in" aria-label="Ampliar imagen principal"><img src={sized(card.image_url, 900)} srcSet={`${sized(card.image_url, 640)} 640w, ${sized(card.image_url, 960)} 960w, ${sized(card.image_url, 1400)} 1400w`} sizes="(min-width: 672px) 672px, 100vw" alt={card.title} fetchPriority="high" decoding="async" className="max-h-96 w-full rounded-2xl bg-black/10 object-contain ring-1 ring-[#d2ad68]/30" /></button>}
-          {card.album?.length > 0 && <div className="mt-4 grid grid-cols-3 gap-2">{card.album.map((image, index) => <button key={image} type="button" onClick={() => openLightbox(index + (card.image_url ? 1 : 0))} className="cursor-zoom-in rounded-xl" aria-label={`Ampliar recuerdo ${index + 1}`}><img src={sized(image, 360)} srcSet={`${sized(image, 240)} 240w, ${sized(image, 360)} 360w, ${sized(image, 720)} 720w`} sizes="(min-width: 640px) 180px, 30vw" alt={`Recuerdo ${index + 1}`} loading="lazy" decoding="async" className="h-24 w-full rounded-xl bg-black/10 object-contain ring-1 ring-white/10 sm:h-32" /></button>)}</div>}
+          {images.length > 0 && (
+            <div className="relative mt-6" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)} onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}>
+              <div className="relative overflow-hidden rounded-2xl bg-black/10 ring-1 ring-[#d2ad68]/30">
+                {images.map((image, index) => (
+                  <button key={image} type="button" onClick={() => openLightbox(index)} tabIndex={index === activeSlide ? 0 : -1} aria-hidden={index !== activeSlide} className={`block w-full cursor-zoom-in ${index === activeSlide ? 'relative' : 'pointer-events-none absolute inset-0'}`} aria-label={index === 0 ? 'Ampliar imagen principal' : `Ampliar recuerdo ${index}`}>
+                    <img src={sized(image, 900)} alt={index === 0 ? card.title : `Recuerdo ${index}`} fetchPriority={index === 0 ? 'high' : undefined} decoding="async" loading={index === activeSlide ? 'eager' : 'lazy'} className={`max-h-96 w-full rounded-2xl bg-black/10 object-contain ${reduceMotion ? '' : 'transition-opacity duration-500'} ${index === activeSlide ? 'opacity-100' : 'opacity-0'}`} />
+                  </button>
+                ))}
+              </div>
+              {images.length > 1 && (
+                <>
+                  <button type="button" onClick={() => moveSlide(-1)} aria-label="Imagen anterior" className="absolute left-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/55 px-3 py-2 text-lg text-white hover:bg-black/75 focus:outline-none focus:ring-2 focus:ring-[#d2ad68]">‹</button>
+                  <button type="button" onClick={() => moveSlide(1)} aria-label="Imagen siguiente" className="absolute right-3 top-1/2 z-10 -translate-y-1/2 rounded-full bg-black/55 px-3 py-2 text-lg text-white hover:bg-black/75 focus:outline-none focus:ring-2 focus:ring-[#d2ad68]">›</button>
+                  <div className="mt-3 flex items-center justify-center gap-2" role="group" aria-label="Fotos de la tarjeta">
+                    {images.map((_, index) => (
+                      <button key={index} type="button" onClick={() => goToSlide(index)} aria-label={`Ver imagen ${index + 1}`} aria-current={index === activeSlide ? 'true' : undefined} className={`h-2.5 rounded-full ${reduceMotion ? '' : 'transition-all'} ${index === activeSlide ? 'w-6 bg-[#d2ad68]' : 'w-2.5 bg-[#d2ad68]/35 hover:bg-[#d2ad68]/60'}`} />
+                    ))}
+                    <span className="ml-2 text-[10px] font-bold tabular-nums text-[#d2ad68]">{activeSlide + 1} / {images.length}</span>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+          {card.album?.length > 0 && (
+            <div className="mt-3 grid grid-cols-3 gap-2">
+              {card.album.map((image, index) => {
+                const imageIndex = index + (card.image_url ? 1 : 0);
+                const isActive = activeSlide === imageIndex;
+                return (
+                  <button key={image} type="button" onClick={() => goToSlide(imageIndex)} className={`cursor-pointer overflow-hidden rounded-xl ring-2 ${isActive ? 'ring-[#d2ad68]' : 'ring-transparent hover:ring-[#d2ad68]/40'}`} aria-label={`Ver recuerdo ${index + 1}`} aria-current={isActive ? 'true' : undefined}>
+                    <img src={sized(image, 360)} srcSet={`${sized(image, 240)} 240w, ${sized(image, 360)} 360w, ${sized(image, 720)} 720w`} sizes="(min-width: 640px) 180px, 30vw" alt={`Recuerdo ${index + 1}`} loading="lazy" decoding="async" className="h-24 w-full rounded-xl bg-black/10 object-contain sm:h-32" />
+                  </button>
+                );
+              })}
+            </div>
+          )}
           <h1 className="mt-7 font-display text-5xl leading-[0.98] tracking-[-0.04em] text-[#fff8ef] sm:text-6xl">{card.title}</h1>
           <p className="mt-6 whitespace-pre-line text-[15px] leading-8 text-[#f4e8d3]/85">{card.message}</p>
           {card.signature && <p className="mt-5 whitespace-pre-line font-display text-2xl italic" style={{ color: colors.accent }}>{card.signature}</p>}
