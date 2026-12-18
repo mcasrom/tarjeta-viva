@@ -69,6 +69,7 @@ export default function SpecialPublic() {
   const colors = card.template_colors || { background: '#0b2f2a', secondary: '#103a33', accent: '#d2ad68', text: '#fff8ef', soft: '#f4e8d3' };
   const images = [card.image_url, ...(card.album || [])].filter(Boolean);
   const activeSlide = images.length ? slide % images.length : 0;
+  const albumOffset = card.image_url ? 1 : 0;
   const sized = (url, width) => `${url}${url.includes('?') ? '&' : '?'}w=${width}`;
   const formatSize = (bytes) => bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
   const mapLinks = (card.links || []).filter((link) => link.label === 'Mapa');
@@ -104,11 +105,15 @@ export default function SpecialPublic() {
           {images.length > 0 && (
             <div className="relative mt-6" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={() => setPaused(false)} onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)}>
               <div className="relative overflow-hidden rounded-2xl bg-black/10 ring-1 ring-[#d2ad68]/30">
-                {images.map((image, index) => (
-                  <button key={image} type="button" onClick={() => openLightbox(index)} tabIndex={index === activeSlide ? 0 : -1} aria-hidden={index !== activeSlide} className={`block w-full cursor-zoom-in ${index === activeSlide ? 'relative' : 'pointer-events-none absolute inset-0'}`} aria-label={index === 0 ? 'Ampliar imagen principal' : `Ampliar recuerdo ${index}`}>
-                    <img src={sized(image, 900)} alt={index === 0 ? card.title : `Recuerdo ${index}`} fetchPriority={index === 0 ? 'high' : undefined} decoding="async" loading={index === activeSlide ? 'eager' : 'lazy'} className={`max-h-96 w-full rounded-2xl bg-black/10 object-contain ${reduceMotion ? '' : 'transition-opacity duration-500'} ${index === activeSlide ? 'opacity-100' : 'opacity-0'}`} />
-                  </button>
-                ))}
+                {images.map((image, index) => {
+                  const isMain = Boolean(card.image_url) && index === 0;
+                  const albumNumber = index - albumOffset + 1;
+                  return (
+                    <button key={image} type="button" onClick={() => openLightbox(index)} tabIndex={index === activeSlide ? 0 : -1} aria-hidden={index !== activeSlide} className={`block w-full cursor-zoom-in ${index === activeSlide ? 'relative' : 'pointer-events-none absolute inset-0'}`} aria-label={isMain ? 'Ampliar imagen principal' : `Ampliar recuerdo ${albumNumber}`}>
+                      <img src={sized(image, 900)} alt={isMain ? card.title : `Recuerdo ${albumNumber}`} fetchPriority={isMain ? 'high' : undefined} decoding="async" loading={index === activeSlide ? 'eager' : 'lazy'} className={`max-h-96 w-full rounded-2xl bg-black/10 object-contain ${reduceMotion ? '' : 'transition-opacity duration-500'} ${index === activeSlide ? 'opacity-100' : 'opacity-0'}`} />
+                    </button>
+                  );
+                })}
               </div>
               {images.length > 1 && (
                 <>
@@ -127,7 +132,7 @@ export default function SpecialPublic() {
           {card.album?.length > 0 && (
             <div className="mt-3 grid grid-cols-3 gap-2">
               {card.album.map((image, index) => {
-                const imageIndex = index + (card.image_url ? 1 : 0);
+                const imageIndex = index + albumOffset;
                 const isActive = activeSlide === imageIndex;
                 return (
                   <button key={image} type="button" onClick={() => goToSlide(imageIndex)} className={`cursor-pointer overflow-hidden rounded-xl ring-2 ${isActive ? 'ring-[#d2ad68]' : 'ring-transparent hover:ring-[#d2ad68]/40'}`} aria-label={`Ver recuerdo ${index + 1}`} aria-current={isActive ? 'true' : undefined}>
