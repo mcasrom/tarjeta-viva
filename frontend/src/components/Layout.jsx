@@ -17,7 +17,7 @@ const EN = {
   legal: 'Commercialised by MJ Martinez · Built by the author',
 };
 
-export default function Layout({ children, compact = false }) {
+export default function Layout({ children }) {
   const { pathname } = useLocation();
   const en = pathname === '/en' || pathname.startsWith('/en/');
   const t = en ? EN : ES;
@@ -56,7 +56,6 @@ export default function Layout({ children, compact = false }) {
           </div>
       </nav>
       <main>{children}</main>
-      {!compact ? (
         <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-10 text-sm text-ink/75 sm:px-8">
           <span>{t.footer}</span>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/">{t.createYours}</Link>
@@ -73,21 +72,6 @@ export default function Layout({ children, compact = false }) {
           <span>v{APP_VERSION} · {formatBuildDate(locale)} · AGPL-3.0 · {t.legal}</span>
           <InstallPWA lang={en ? 'en' : 'es'} />
         </footer>
-      ) : (
-        <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-7 text-[13px] text-ink/75 sm:px-8">
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to={privacy}>{t.privacy}</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/qr">{t.qr}</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to={vq}>{t.vuelveqr}</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/precios">{t.pricing}</Link>
-          <a className="underline decoration-clay/30 underline-offset-4 hover:text-clay" href="https://soluciones.pruebapublica.com/?utm_source=tarjeta-viva&amp;utm_medium=footer&amp;utm_campaign=catalogo-2026q4">{t.solutions}</a>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/eventos">{t.events}</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/mis-tarjetas">{t.myCards}</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/recuperar">{t.recover}</Link>
-          <Link className="underline decoration-clay/30 underline-offset-4 hover:text-clay" to="/terminos">{t.terms}</Link>
-          <span>v{APP_VERSION} · {formatBuildDate(locale)} · AGPL-3.0 · {t.legal}</span>
-          <InstallPWA lang={en ? 'en' : 'es'} />
-        </footer>
-      )}
     </div>
   );
 }
