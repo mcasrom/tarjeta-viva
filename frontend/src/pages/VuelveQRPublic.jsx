@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getVuelveQRPublic, sendVuelveQRMessage } from '../lib/api';
 import Layout from '../components/Layout';
 
-const KIND_EN = { Maleta: 'Suitcase', Mochila: 'Backpack', Bolso: 'Bag', Cartera: 'Wallet', Llaves: 'Keys', Equipo: 'Equipment', Otro: 'Other' };
+const KIND_EN = { Maleta: 'Suitcase', Mochila: 'Backpack', Bolso: 'Bag', Cartera: 'Wallet', Llaves: 'Keys', Equipo: 'Equipment', 'Material deportivo': 'Sports gear', 'Material escolar': 'School gear', 'Equipamiento profesional': 'Professional equipment', 'Material de asociaciones': 'Association equipment', Otro: 'Other' };
 
 const TEXT = {
   es: {

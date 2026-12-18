@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getVuelveQRPublic } from '../lib/api';
 import Layout from '../components/Layout';
 
-const KIND_EN = { Maleta: 'Suitcase', Mochila: 'Backpack', Bolso: 'Bag', Cartera: 'Wallet', Llaves: 'Keys', Equipo: 'Equipment', Otro: 'Other' };
+const KIND_EN = { Maleta: 'Suitcase', Mochila: 'Backpack', Bolso: 'Bag', Cartera: 'Wallet', Llaves: 'Keys', Equipo: 'Equipment', 'Material deportivo': 'Sports gear', 'Material escolar': 'School gear', 'Equipamiento profesional': 'Professional equipment', 'Material de asociaciones': 'Association equipment', Otro: 'Other' };
 
 const FORMATS = {
   etiqueta: { label: 'Etiqueta de equipaje', count: 6, note: 'Pensada para colgar en una maleta o guardarla en una funda. Incluye una marca para pasar la cinta.' },

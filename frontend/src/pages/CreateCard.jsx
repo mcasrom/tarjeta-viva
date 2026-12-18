@@ -17,6 +17,7 @@ export default function CreateCard() {
   const [templates, setTemplates] = useState([]);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [profileMode, setProfileMode] = useState(() => (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('tipo') === 'profesional' ? 'profesional' : 'personal'));
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -52,9 +53,9 @@ export default function CreateCard() {
     <Layout compact>
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-10 sm:px-8 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 lg:py-16">
         <div>
-          <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark"><span className="h-px w-8 bg-clay" />Tarjeta Viva · Personal</p>
-          <h1 className="max-w-xl font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una tarjeta que sigue viva.</h1>
-          <p className="mt-5 max-w-lg text-[15px] leading-7 text-ink/70">Rellena tus datos, elige una piel y comparte un enlace. El QR lleva a tu tarjeta pública; puedes descargarlo y llevarlo en el móvil, en la solapa o en la firma.</p>
+          <p className="mb-4 flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.22em] text-clay-dark"><span className="h-px w-8 bg-clay" />Tarjeta Viva · {profileMode === 'profesional' ? 'Profesional' : 'Personal'}</p>
+          <h1 className="max-w-xl font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">{profileMode === 'profesional' ? 'Tu identidad profesional, con QR.' : 'Una tarjeta que sigue viva.'}</h1>
+          <p className="mt-5 max-w-lg text-[15px] leading-7 text-ink/70">{profileMode === 'profesional' ? 'Presenta tu empresa, servicios, contacto y presencia comercial con un enlace y un QR estable. Edita los datos sin reimprimir el código.' : 'Rellena tus datos, elige una piel y comparte un enlace. El QR lleva a tu tarjeta pública; puedes descargarlo y llevarlo en el móvil, en la solapa o en la firma.'}</p>
           <div className="mt-8">
             <p className="mb-3 text-[9px] font-bold uppercase tracking-[0.18em] text-ink/70">Cómo funciona</p>
             <div className="grid gap-3 text-sm text-ink/70 sm:grid-cols-3">
@@ -74,14 +75,27 @@ export default function CreateCard() {
 
         <div className="rounded-2xl bg-white/55 p-4 shadow-[0_18px_60px_rgba(16,42,47,0.08)] ring-1 ring-ink/8 sm:p-6">
           <form onSubmit={submit} className="space-y-5">
+            <div className="grid gap-2 sm:grid-cols-2" role="group" aria-label="Tipo de tarjeta">
+              <button type="button" onClick={() => setProfileMode('personal')} aria-pressed={profileMode === 'personal'} className={`rounded-xl border p-3 text-left transition ${profileMode === 'personal' ? 'border-clay bg-amber-50/70 ring-2 ring-clay/20' : 'border-ink/10 bg-paper/60 hover:border-ink/30'}`}>
+                <strong className="block text-sm">Tarjeta personal</strong>
+                <span className="mt-1 block text-[10px] leading-4 text-ink/60">Crear y compartir</span>
+              </button>
+              <button type="button" onClick={() => setProfileMode('profesional')} aria-pressed={profileMode === 'profesional'} className={`rounded-xl border p-3 text-left transition ${profileMode === 'profesional' ? 'border-clay bg-amber-50/70 ring-2 ring-clay/20' : 'border-ink/10 bg-paper/60 hover:border-ink/30'}`}>
+                <strong className="block text-sm">Tarjeta profesional</strong>
+                <span className="mt-1 block text-[10px] leading-4 text-ink/60">Identidad visual, servicios y contacto</span>
+              </button>
+            </div>
+            <p className="text-[10px] leading-4 text-ink/50">Personal: solo lo necesario para crear y compartir. Profesional: añade empresa, cargo, servicios, ubicación, logo, foto y redes.</p>
             <div>
               <label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="name">Nombre *</label>
               <input id="name" required minLength={2} maxLength={80} value={form.name} onChange={(e) => update('name', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Ana Martín" />
             </div>
+{profileMode === 'profesional' && (
             <div className="grid gap-4 sm:grid-cols-2">
               <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="company">Empresa</label><input id="company" value={form.company} onChange={(e) => update('company', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Estudio Norte" /></div>
               <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="role">Cargo</label><input id="role" value={form.role} onChange={(e) => update('role', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Diseñadora" /></div>
             </div>
+            )}
             <div className="grid gap-4 sm:grid-cols-[1.65fr_1fr]">
               <div className="min-w-0"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="email">Email *</label><input id="email" type="email" required value={form.email} onChange={(e) => update('email', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="ana@estudio.com" /></div>
               <div className="min-w-0"><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="phone">Teléfono</label><input id="phone" value={form.phone} onChange={(e) => update('phone', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="+34 600 000 000" /></div>
@@ -89,8 +103,9 @@ export default function CreateCard() {
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="website">Web</label><input id="website" value={form.website} onChange={(e) => update('website', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="tudominio.com" /></div>
             <div><label className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75" htmlFor="note">Nota privada</label><input id="note" maxLength={160} value={form.note} onChange={(e) => update('note', e.target.value)} className="w-full rounded-xl border border-ink/15 bg-paper px-4 py-3 text-sm outline-none transition focus:border-clay" placeholder="Ej. QR para mi esposa" /><p className="mt-1 text-[10px] leading-4 text-ink/50">No se publica. Solo aparece en Mis tarjetas.</p></div>
 
-            <details className="rounded-xl border border-ink/10 bg-paper/60 p-4">
-              <summary className="cursor-pointer text-xs font-semibold text-ink/70">Perfil profesional (opcional)</summary>
+{profileMode === 'profesional' && (
+            <details open className="rounded-xl border border-ink/10 bg-paper/60 p-4">
+              <summary className="cursor-pointer text-xs font-semibold text-ink/70">Perfil profesional</summary>
               <div className="mt-4 space-y-3">
                 <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor="specialty">Especialidad</label><input id="specialty" value={form.specialty} onChange={(e) => update('specialty', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Electricidad industrial" /></div>
                 <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor="description">Descripción breve</label><textarea id="description" rows={3} maxLength={600} value={form.description} onChange={(e) => update('description', e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="Qué haces y para quién" /></div>
@@ -105,15 +120,18 @@ export default function CreateCard() {
                 </div>
               </div>
             </details>
+            )}
 
+{profileMode === 'profesional' && (
             <details className="rounded-xl border border-ink/10 bg-paper/60 p-4">
-              <summary className="cursor-pointer text-xs font-semibold text-ink/70">Añadir redes sociales</summary>
+              <summary className="cursor-pointer text-xs font-semibold text-ink/70">Redes sociales</summary>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {['linkedin', 'x', 'instagram', 'github', 'facebook', 'tiktok'].map((key) => (
                   <div key={key}><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/70" htmlFor={`social-${key}`}>{key}</label><input id={`social-${key}`} value={form.socials[key]} onChange={(e) => updateSocial(key, e.target.value)} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="usuario o enlace" /></div>
                 ))}
               </div>
             </details>
+            )}
 
             <div>
               <span className="mb-2 block text-[10px] font-bold uppercase tracking-[0.16em] text-ink/75">Plantilla</span>
@@ -138,9 +156,22 @@ export default function CreateCard() {
             </div>
 
             {error && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800">{error}</p>}
-            <button disabled={saving} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:cursor-wait disabled:opacity-60">{saving ? 'Creando tarjeta…' : 'Crear mi tarjeta'}</button>
+            <button disabled={saving} className="w-full rounded-xl bg-ink px-5 py-4 text-sm font-bold text-paper transition hover:bg-clay disabled:cursor-wait disabled:opacity-60">{saving ? 'Creando tarjeta…' : (profileMode === 'profesional' ? 'Crear mi tarjeta profesional' : 'Crear mi tarjeta personal')}</button>
             <p className="text-center text-[10px] leading-4 text-ink/70">Al crearla, la tarjeta será pública. Podrás descargar el QR en el siguiente paso.</p>
           </form>
+        </div>
+      </section>
+      <section className="mx-auto max-w-6xl px-5 pb-4 sm:px-8">
+        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Identificación y acceso con QR</p>
+        <h2 className="mt-2 font-display text-3xl leading-tight tracking-[-0.03em] sm:text-4xl">Un QR, varios usos.</h2>
+        <p className="mt-3 max-w-2xl text-xs leading-6 text-ink/65">Tarjeta Viva no es solo una tarjeta de presentación: es un sistema de identificación y acceso mediante QR. Elige el uso que encaje contigo.</p>
+        <div className="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <Link to="/?tipo=profesional" className="rounded-xl border border-ink/10 bg-white/55 p-4 transition hover:border-clay"><strong className="block text-sm">QR para profesionales</strong><span className="mt-1 block text-[11px] leading-5 text-ink/60">Identidad visual, servicios, contacto y presencia comercial.</span></Link>
+          <Link to="/eventos" className="rounded-xl border border-ink/10 bg-white/55 p-4 transition hover:border-clay"><strong className="block text-sm">QR para eventos</strong><span className="mt-1 block text-[11px] leading-5 text-ink/60">Programa, horario y cómo llegar, con fecha de caducidad.</span></Link>
+          <Link to="/qr" className="rounded-xl border border-ink/10 bg-white/55 p-4 transition hover:border-clay"><strong className="block text-sm">QR para documentación informativa</strong><span className="mt-1 block text-[11px] leading-5 text-ink/60">Instrucciones, normas o información de una página, sin app.</span></Link>
+          <Link to="/qr" className="rounded-xl border border-ink/10 bg-white/55 p-4 transition hover:border-clay"><strong className="block text-sm">QR para proyectos</strong><span className="mt-1 block text-[11px] leading-5 text-ink/60">Portfolio, idea o proyecto personal con un enlace estable.</span></Link>
+          <Link to="/qr" className="rounded-xl border border-ink/10 bg-white/55 p-4 transition hover:border-clay"><strong className="block text-sm">QR para campañas</strong><span className="mt-1 block text-[11px] leading-5 text-ink/60">Un mismo QR impreso que apunta a la información actual.</span></Link>
+          <Link to="/vuelveqr" className="rounded-xl border border-moss/25 bg-moss/10 p-4 transition hover:border-moss"><strong className="block text-sm">QR para objetos perdidos</strong><span className="mt-1 block text-[11px] leading-5 text-ink/60">VuelveQR: quien lo encuentre puede avisarte sin ver tus datos.</span></Link>
         </div>
       </section>
       <section className="mx-auto max-w-6xl px-5 pb-12 sm:px-8">

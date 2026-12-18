@@ -3,18 +3,18 @@ import { Link } from 'react-router-dom';
 import { createVuelveQR, joinVuelveQRPlus } from '../lib/api';
 import Layout from '../components/Layout';
 
-const kinds = ['Maleta', 'Mochila', 'Bolso', 'Cartera', 'Llaves', 'Equipo', 'Otro'];
+const kinds = ['Maleta', 'Mochila', 'Bolso', 'Cartera', 'Llaves', 'Equipo', 'Material deportivo', 'Material escolar', 'Equipamiento profesional', 'Material de asociaciones', 'Otro'];
 
 const benefits = [
   'App opcional',
   'Sin publicar tus datos personales',
-  'Identificadores descargables e imprimibles',
+  'Etiqueta A4 en PDF lista para imprimir en papel adhesivo',
   'Avisos privados por correo electrónico',
 ];
 
 const steps = [
   { number: '01', title: 'Identifica', text: 'Crea el identificador, ponle nombre y asócialo a tu correo.' },
-  { number: '02', title: 'Coloca', text: 'Activa el enlace y descarga el A4 con seis etiquetas para imprimir.' },
+  { number: '02', title: 'Imprime y coloca', text: 'Activa el enlace, descarga el PDF/A4, imprime en papel adhesivo, recorta y pega la etiqueta en el objeto. También puedes guardarlo como PDF o imprimir en A4.' },
   { number: '03', title: 'Recibe avisos', text: 'Recibirás un email con el mensaje y una copia en tu gestión. Si deja un contacto, podrás responderle.' },
 ];
 
@@ -31,6 +31,8 @@ const faqs = [
   ['¿Cómo compruebo que el QR es de VuelveQR?', 'Debe abrir tarjetas.pruebapublica.com/v/… y mostrar el objeto. Si abre otra web o pide datos, no lo uses.'],
   ['¿Puede el hallador enviar una foto?', 'Sí, es opcional. La foto se guarda con el aviso, se envía al propietario y solo se ve desde su gestión. No se publica y no demuestra por sí sola la propiedad del objeto.'],
   ['¿VuelveQR es otra Tarjeta Viva?', 'No. Comparte el acceso y la gestión por email, pero es un identificador independiente con su propio QR, etiquetas y página pública.'],
+  ['¿Cómo imprimo la etiqueta?', 'Crea y activa el identificador, abre la página de impresión y elige formato (etiqueta de equipaje, sticker, tarjeta interior o Pack Navidad). Pulsa Imprimir / Guardar PDF, imprime en A4 a tamaño real (mejor en papel adhesivo), recorta por la línea discontinua y colócala en el objeto.'],
+  ['¿Qué diferencia hay entre Gratis y Plus?', 'Gratis incluye crear y activar identificadores, avisos privados, gestión y los imprimibles (etiqueta de equipaje, sticker, tarjeta interior y Pack Navidad). Plus (9 €/año previsto, todavía no contratable) añadirá más identificadores activos por cuenta, PDF directo con formatos personalizados y estadísticas de escaneos y avisos. No hay cobro activo; te avisaré antes de abrirlo.'],
 ];
 
 export default function VuelveQR() {
@@ -82,7 +84,7 @@ export default function VuelveQR() {
           <div className="mb-7 flex flex-wrap items-start justify-between gap-4"><img src="/vuelveqr-logo.png" alt="VuelveQR" width="900" height="450" className="w-60 sm:w-72" /><Link to="/en/vuelveqr" className="rounded-full border border-ink/15 bg-white/55 px-3 py-1.5 text-[10px] font-bold text-ink/60 hover:border-clay">English</Link></div>
           <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Dentro de Tarjeta Viva</p>
           <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em]">Si alguien encuentra tus cosas, puede avisarte.</h1>
-          <p className="mt-5 max-w-2xl text-sm leading-7 text-ink/65">Identifica maletas, mochilas, bolsos y llaves con un QR único. Quien encuentre tus pertenencias podrá enviarte un aviso sin conocer tu teléfono ni tu correo electrónico.</p>
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-ink/65">Identifica maletas, mochilas, llaves, material deportivo, escolar o de asociaciones con un QR único. Quien encuentre tus pertenencias podrá enviarte un aviso sin conocer tu teléfono ni tu correo electrónico.</p>
           <ul className="mt-5 grid gap-2 text-xs text-ink/70 sm:grid-cols-2">
             {benefits.map((benefit) => <li key={benefit} className="flex items-start gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-clay" />{benefit}</li>)}
           </ul>
@@ -174,21 +176,22 @@ export default function VuelveQR() {
         <section id="plus" className="mt-16 scroll-mt-24 border-t border-ink/10 pt-10">
           <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Plus · en preparación</p>
           <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Más objetos, PDF directo y estadísticas.</h2>
+          <p className="mt-3 max-w-3xl text-xs leading-6 text-ink/65">Gratis cubre el uso personal: crear, activar, recibir avisos y imprimir etiquetas. Plus está pensado para quien gestiona varios objetos, asociaciones o equipamiento profesional. Todavía no se cobra ni hay botón de pago: te avisaré cuando esté listo y el detalle se publicará antes de abrirlo.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <article className="rounded-2xl border border-moss/25 bg-moss/10 p-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-moss">Gratis ahora</p>
               <p className="mt-3 font-display text-2xl leading-none">Lo esencial.</p>
               <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
                 <li>Crear identificadores y activarlos por email.</li>
-                <li>Avisos privados y gestión.</li>
-                <li>Etiqueta, sticker y tarjeta interior.</li>
+                <li>Avisos privados, gestión, renovación y recuperación.</li>
+                <li>Etiqueta de equipaje, sticker, tarjeta interior y Pack Navidad.</li>
               </ul>
             </article>
             <article className="rounded-2xl border border-clay/30 bg-amber-50/60 p-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-clay-dark">Plus · 9 €/año previsto</p>
               <p className="mt-3 font-display text-2xl leading-none">Más control.</p>
               <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
-                <li>Más identificadores activos.</li>
+                <li>Más identificadores activos por cuenta.</li>
                 <li>PDF directo y formatos personalizados.</li>
                 <li>Estadísticas de escaneos y avisos.</li>
               </ul>

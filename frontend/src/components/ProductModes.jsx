@@ -2,18 +2,25 @@ import { Link } from 'react-router-dom';
 
 const modes = [
   {
-    to: '/',
-    name: 'Personal',
-    text: 'Tu tarjeta personal o profesional, con enlace y QR.',
-    cta: 'Crear tarjeta',
+    to: '/?tipo=personal',
+    name: 'Tarjeta personal',
+    text: 'Tu identidad y contacto. Crear y compartir con enlace y QR.',
+    cta: 'Crear tarjeta personal',
     tone: 'border-ink/15 bg-white/55',
+  },
+  {
+    to: '/?tipo=profesional',
+    name: 'Tarjeta profesional',
+    text: 'Identidad visual, servicios, contacto y presencia comercial.',
+    cta: 'Crear tarjeta profesional',
+    tone: 'border-clay/35 bg-[#fff8eb]',
   },
   {
     to: '/felicitaciones',
     name: 'Especiales',
     text: 'Felicitaciones y recuerdos, con álbum y dedicatoria.',
     cta: 'Crear felicitación o recuerdo',
-    tone: 'border-clay/35 bg-[#fff8eb]',
+    tone: 'border-ink/15 bg-white/55',
   },
   {
     to: '/qr',

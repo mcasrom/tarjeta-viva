@@ -6,7 +6,7 @@ const dist = path.resolve('dist');
 const base = fs.readFileSync(path.join(dist, 'index.html'), 'utf8');
 const site = 'https://tarjetas.pruebapublica.com';
 const routes = [
-  { path: '/', file: 'index.html', title: 'Tarjeta Viva · Tarjetas digitales con QR', description: 'Crea una tarjeta digital con QR en segundos. Sin apps. Sin cuenta.', canonical: `${site}/` },
+  { path: '/', file: 'index.html', title: 'Tarjeta Viva · Identificación y acceso con QR', description: 'Crea una tarjeta personal o profesional con QR: identidad, contacto, servicios, eventos, proyectos y objetos perdidos. Sin apps. Sin cuenta para empezar.', canonical: `${site}/` },
   { path: '/privacidad', file: 'privacidad.html', title: 'Privacidad · Tarjeta Viva', description: 'Cómo trata Tarjeta Viva los datos de la tarjeta, la edición privada y las estadísticas agregadas.', canonical: `${site}/privacidad` },
   { path: '/terminos', file: 'terminos.html', title: 'Términos · Tarjeta Viva', description: 'Condiciones de uso de Tarjeta Viva, límites de la tarjeta y responsabilidad del usuario.', canonical: `${site}/terminos` },
   { path: '/precios', file: 'precios.html', title: 'Precios · Tarjeta Viva', description: 'Tarjeta Viva gratis para empezar. Pro en preparación, sin cobros hasta que esté probado.', canonical: `${site}/precios` },
@@ -14,7 +14,7 @@ const routes = [
   { path: '/ejemplo', file: 'ejemplo.html', title: 'Ejemplo de tarjeta · Tarjeta Viva', description: 'Mira cómo se ve una Tarjeta Viva con identidad, servicios y botones de contacto.', canonical: `${site}/ejemplo` },
   { path: '/felicitaciones', file: 'felicitaciones.html', title: 'Tarjeta Viva Especiales · Felicitaciones digitales con QR', description: 'Crea una felicitación o un recuerdo de viaje para Navidad, cumpleaños, aniversarios o agradecimientos. Con foto, álbum de hasta 6 imágenes, mensaje y QR; sin registro para quien la recibe.', canonical: `${site}/felicitaciones` },
   { path: '/eventos', file: 'eventos.html', title: 'Eventos y QR · Tarjeta Viva', description: 'Crea una página de evento con QR y fecha de caducidad. Sin entradas ni control de acceso.', canonical: `${site}/eventos` },
-  { path: '/vuelveqr', file: 'vuelveqr.html', title: 'VuelveQR: identifica maletas y objetos con un QR privado', description: 'Identifica maletas, mochilas, bolsos y llaves con VuelveQR. Descarga tu etiqueta QR y recibe avisos sin publicar tus datos personales.', canonical: `${site}/vuelveqr` },
+  { path: '/vuelveqr', file: 'vuelveqr.html', title: 'VuelveQR: identifica maletas y objetos con un QR privado', description: 'Identifica maletas, mochilas, llaves, material deportivo o escolar con VuelveQR. Descarga la etiqueta A4, imprímela y recibe avisos privados sin publicar tus datos.', canonical: `${site}/vuelveqr` },
   { path: '/en/vuelveqr', file: 'en/vuelveqr.html', title: 'VuelveQR: identify luggage and belongings with a private QR', description: 'Identify luggage, backpacks, bags and keys with a private QR. The finder can notify the owner without seeing their personal data.', canonical: `${site}/en/vuelveqr` },
   { path: '/en/privacidad', file: 'en/privacidad.html', title: 'Privacy · Tarjeta Viva', description: 'How Tarjeta Viva processes card, VuelveQR and visitor data.', canonical: `${site}/en/privacidad` },
 ];

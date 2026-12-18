@@ -3,16 +3,16 @@ import InstallPWA from './InstallPWA';
 import { APP_VERSION, formatBuildDate } from '../lib/build';
 
 const ES = {
-  subtitle: 'Tu identidad, en un gesto',
+  subtitle: 'Identificación y acceso con QR',
   solutions: 'Soluciones', myCards: 'Mis tarjetas', recover: 'Recuperar', pricing: 'Precios', create: 'Crear tarjeta',
-  modes: [['/', 'Personal'], ['/felicitaciones', 'Especiales'], ['/qr', 'Proyectos'], ['/eventos', 'Eventos']], utility: 'Utilidad',
-  footer: 'Tarjeta Viva · tarjetas digitales con QR', createYours: 'Crear la tuya', privacy: 'Privacidad', qr: 'QR proyectos', vuelveqr: 'VuelveQR', events: 'Eventos', terms: 'Términos',
+  modes: [['/', 'Tarjeta'], ['/felicitaciones', 'Especiales'], ['/qr', 'Proyectos'], ['/eventos', 'Eventos']], utility: 'Utilidad',
+  footer: 'Tarjeta Viva · identificación y acceso con QR', createYours: 'Crear la tuya', privacy: 'Privacidad', qr: 'QR proyectos', vuelveqr: 'VuelveQR', events: 'Eventos', terms: 'Términos',
   legal: 'Comercializa: MJ Martinez · Desarrollo: soluciones propias',
 };
 const EN = {
-  subtitle: 'Your identity, in one gesture',
+  subtitle: 'QR identification and access',
   solutions: 'Solutions', myCards: 'My cards', recover: 'Recover', pricing: 'Pricing', create: 'Create card',
-  modes: [['/', 'Personal'], ['/felicitaciones', 'Special'], ['/qr', 'Projects'], ['/eventos', 'Events']], utility: 'Utility',
+  modes: [['/', 'Card'], ['/felicitaciones', 'Special'], ['/qr', 'Projects'], ['/eventos', 'Events']], utility: 'Utility',
   footer: 'Tarjeta Viva · digital cards with QR', createYours: 'Create yours', privacy: 'Privacy', qr: 'QR projects', vuelveqr: 'VuelveQR', events: 'Events', terms: 'Terms',
   legal: 'Commercialised by MJ Martinez · Built by the author',
 };

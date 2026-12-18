@@ -169,7 +169,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       '/en/vuelveqr': {
         lang: 'en',
         title: 'VuelveQR: identify luggage and belongings with a private QR',
-        description: 'Identify luggage, backpacks, bags and keys with a private QR. The finder can notify the owner without seeing their personal data.',
+        description: 'Identify luggage, backpacks, keys, sports or school gear with a private QR. Download a printable A4 label and get private notices without exposing your data.',
         image: '/og-vuelveqr-en.png',
         alternates: [
           { hreflang: 'es', href: 'https://tarjetas.pruebapublica.com/vuelveqr' },
@@ -179,7 +179,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       },
       '/vuelveqr': {
         title: 'VuelveQR: identifica maletas y objetos con un QR privado',
-        description: 'Identifica maletas, mochilas, bolsos y llaves con VuelveQR. Descarga tu etiqueta QR y recibe avisos de quien encuentre tus pertenencias sin publicar tus datos personales.',
+        description: 'Identifica maletas, mochilas, llaves, material deportivo o escolar con VuelveQR. Descarga la etiqueta A4 en PDF, imprímela y recibe avisos privados sin publicar tus datos personales.',
         image: '/og-vuelveqr.png',
         alternates: [
           { hreflang: 'en', href: 'https://tarjetas.pruebapublica.com/en/vuelveqr' },
@@ -190,7 +190,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
           '@type': 'WebApplication',
           name: 'VuelveQR',
           url: 'https://tarjetas.pruebapublica.com/vuelveqr',
-          description: 'Identificador QR privado para maletas, mochilas, bolsos y llaves. Quien encuentre el objeto puede avisar al propietario sin ver sus datos.',
+          description: 'Identificador QR privado para maletas, mochilas, llaves, material deportivo o escolar. Quien encuentre el objeto puede avisar al propietario sin ver sus datos.',
           applicationCategory: 'UtilitiesApplication',
           operatingSystem: 'Web',
           isPartOf: {
