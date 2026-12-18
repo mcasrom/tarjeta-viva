@@ -5,7 +5,7 @@ export default function Pricing() {
   return (
     <Layout>
       <section className="mx-auto max-w-5xl px-5 py-14 sm:px-8 lg:py-20">
-        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay-dark">Precios</p>
+        <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.2em] text-clay-dark">Precios · Tarjeta Viva</p>
         <h1 className="max-w-3xl font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Primero la tarjeta. Después, lo que necesites.</h1>
         <p className="mt-5 max-w-2xl text-[15px] leading-7 text-ink/70">Sin cuenta obligatoria y sin cuotas para empezar. Crear tarjetas, descargar su QR y compartirlas es gratis; no cobro por escanear ni por recibir visitas. La creación básica seguirá siendo gratuita.</p>
 
@@ -20,7 +20,7 @@ export default function Pricing() {
             <p className="mt-4 font-display text-5xl">0 €</p>
             <p className="mt-2 text-sm leading-6 text-ink/60">Para empezar y compartir tu tarjeta, sin trampas.</p>
             <ul className="mt-7 space-y-3 text-sm text-ink/75">
-              <li>Tarjetas personales y profesionales, eventos, proyectos y felicitaciones básicas</li>
+              <li>Tarjetas personales y profesionales, eventos y proyectos</li>
               <li>URL pública y QR PNG/SVG · versión imprimible</li>
               <li>Email, teléfono, web, redes y vCard</li>
               <li>Edición mediante enlace privado</li>
@@ -49,23 +49,21 @@ export default function Pricing() {
           </article>
         </div>
 
-        <section id="especiales" className="mt-10 scroll-mt-24 rounded-2xl border border-clay/30 bg-[#fff8eb] p-6 sm:p-8">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Tarjeta Viva Especiales · planes previstos</p>
-          <h2 className="mt-2 font-display text-4xl leading-none tracking-[-0.03em]">Tarjetas Especiales sin registro para quien las recibe.</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-ink/65">Ahora se puede crear gratis. Estos precios son una previsión: no hay cobro activo ni botón de pago, y la licencia comercial está en tramitación (previsión: mediados de enero de 2027).</p>
-          <div className="mt-6 grid gap-3 md:grid-cols-3">
-            <article className="rounded-xl border border-ink/10 bg-white/60 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-moss">Básica</p><p className="mt-2 font-display text-3xl">Gratis</p><p className="mt-2 text-xs leading-5 text-ink/60">Diseños sencillos y marca Tarjeta Viva.</p></article>
-            <article className="rounded-xl border border-ink/10 bg-white/60 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-clay-dark">Especial</p><p className="mt-2 font-display text-3xl">1,49 € <span className="font-sans text-xs font-normal text-ink/45">previsto</span></p><p className="mt-2 text-xs leading-5 text-ink/60">Diseños premium y personalización.</p></article>
-            <article className="rounded-xl border border-ink/10 bg-white/60 p-4"><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-clay-dark">Personalizada</p><p className="mt-2 font-display text-3xl">3,90 € <span className="font-sans text-xs font-normal text-ink/45">previsto</span></p><p className="mt-2 text-xs leading-5 text-ink/60">Diseño especial, fotografía y composición personalizada.</p></article>
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-4"><Link to="/felicitaciones" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Crear felicitación gratis</Link><a href="mailto:info@pruebapublica.com?subject=Tarjeta%20Viva%20Especiales%20Personalizada" className="text-sm font-semibold underline decoration-clay/40 underline-offset-4 hover:text-clay">Hablar de una personalizada</a></div>
-        </section>
+        <div className="mt-10 grid gap-4 md:grid-cols-2">
+          <section id="especiales" className="scroll-mt-24 rounded-2xl border border-clay/30 bg-[#fff8eb] p-6 sm:p-8">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-clay-dark">Tarjeta Viva Especiales</p>
+            <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">Tarjetas Especiales: precios previstos.</h2>
+            <p className="mt-3 text-sm leading-6 text-ink/65">Crear y publicar una tarjeta especial es gratis ahora. Las modalidades Especial y Personalizada son una previsión sin cobro activo; su detalle está en su propia página.</p>
+            <div className="mt-5 flex flex-wrap items-center gap-4"><Link to="/felicitaciones/precios" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Ver precios de Especiales</Link><Link to="/felicitaciones" className="text-sm font-semibold underline decoration-clay/40 underline-offset-4 hover:text-clay">Crear gratis</Link></div>
+          </section>
 
-        <section id="vuelveqr-planes" className="mt-6 scroll-mt-24 rounded-2xl border border-moss/25 bg-moss/10 p-6 sm:p-8">
-          <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-moss">VuelveQR · planes previstos</p>
-          <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em]">Gratis ahora. Plus 9 €/año previsto.</h2>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-ink/65">En VuelveQR no se cobra por escanear, por recibir un aviso ni por recuperar un objeto. La modalidad gratuita seguirá siendo útil; Plus añadirá capacidad (más objetos activos) y gestión. <Link to="/vuelveqr#plus" className="font-semibold underline underline-offset-4">Ver planes y estado de VuelveQR</Link>.</p>
-        </section>
+          <section id="vuelveqr-planes" className="scroll-mt-24 rounded-2xl border border-moss/25 bg-moss/10 p-6 sm:p-8">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-moss">VuelveQR</p>
+            <h2 className="mt-2 font-display text-2xl leading-tight tracking-[-0.03em]">Gratis ahora. Plus 9 €/año previsto.</h2>
+            <p className="mt-3 text-sm leading-6 text-ink/65">En VuelveQR no se cobra por escanear, por recibir un aviso ni por recuperar un objeto. La modalidad gratuita seguirá siendo útil; Plus añadirá capacidad y gestión. Los planes están detallados en su propia página.</p>
+            <div className="mt-5 flex flex-wrap items-center gap-4"><Link to="/vuelveqr#plus" className="rounded-xl border border-ink/20 px-5 py-3 text-sm font-bold hover:border-clay hover:text-clay">Ver planes de VuelveQR</Link><Link to="/vuelveqr" className="text-sm font-semibold underline decoration-clay/40 underline-offset-4 hover:text-clay">Probar VuelveQR</Link></div>
+          </section>
+        </div>
 
         <div className="mt-10 grid gap-4 md:grid-cols-2">
           <div className="rounded-2xl border border-ink/10 bg-paper/60 p-5 text-xs leading-6 text-ink/65 sm:p-6"><h2 className="font-display text-2xl text-ink">Privacidad</h2><p className="mt-2">La tarjeta pública es pública por diseño: quien tenga el enlace o el QR puede ver los datos que hayas decidido publicar. Lleva <code>noindex</code> para no aparecer en buscadores salvo que actives la indexación. La edición va por un enlace privado con token.</p></div>

@@ -166,7 +166,7 @@ export default function SpecialCreate() {
         <div className="mt-3 max-w-3xl">
           <h1 className="font-display text-5xl leading-[0.98] tracking-[-0.04em] sm:text-6xl">Una tarjeta que se abre con un gesto.</h1>
           <p className="mt-5 text-sm leading-7 text-ink/65">Crea una tarjeta para una ocasión o un recuerdo de viaje: añade tu mensaje, una imagen, un PDF opcional y tus enlaces. La compartes por WhatsApp o la imprimes con un QR; quien la recibe la abre en el móvil sin registro ni instalación.</p>
-          <p className="mt-3 text-xs font-semibold text-ink/55">Gratis ahora · <Link to="/precios#especiales" className="underline decoration-clay/40 underline-offset-4 hover:text-clay">Especial y Personalizada: precios previstos, sin cobro</Link></p>
+          <p className="mt-3 text-xs font-semibold text-ink/55">Gratis ahora · <Link to="/felicitaciones/precios" className="underline decoration-clay/40 underline-offset-4 hover:text-clay">Especial y Personalizada: precios previstos, sin cobro</Link></p>
           <p className="mt-2 text-xs"><Link to="/felicitaciones/recuperar" className="font-semibold underline underline-offset-4 hover:text-clay">¿Ya creaste una tarjeta? Recuperar gestión por email</Link></p>
         </div>
         <div className="mt-10 grid gap-10 lg:grid-cols-[.9fr_1.1fr] lg:items-start">

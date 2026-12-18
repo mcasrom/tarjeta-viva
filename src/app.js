@@ -88,7 +88,7 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
     });
   });
   app.get('/sitemap.xml', (req, res) => {
-    const staticUrls = ['/', '/precios', '/qr', '/vuelveqr', '/en/vuelveqr', '/felicitaciones', '/eventos', '/ejemplo', '/privacidad', '/en/privacidad', '/terminos'];
+    const staticUrls = ['/', '/precios', '/qr', '/vuelveqr', '/en/vuelveqr', '/felicitaciones', '/felicitaciones/precios', '/eventos', '/ejemplo', '/privacidad', '/en/privacidad', '/terminos'];
     const cards = req.app.locals.db.prepare("SELECT id, updated_at FROM cards WHERE published = 1 AND indexable = 1 ORDER BY updated_at DESC LIMIT 5000").all();
     const escape = (value) => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
     const urls = [
@@ -151,7 +151,11 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
       },
       '/precios': {
         title: 'Precios · Tarjeta Viva',
-        description: 'Tarjeta gratis y plan Pro de Tarjeta Viva. Precio de lanzamiento y estado real del pago.',
+        description: 'Tarjeta Viva gratis para empezar. Pro previsto (9,90 €/año) sin cobro activo; licencia en tramitación.',
+      },
+      '/felicitaciones/precios': {
+        title: 'Precios de Tarjetas Especiales · Tarjeta Viva',
+        description: 'Precios previstos de Tarjeta Viva Especiales: Básica gratis, Especial 1,49 € y Personalizada 3,90 €. Sin cobro activo; licencia en tramitación.',
       },
       '/ejemplo': {
         title: 'Ejemplo · Tarjeta Viva',

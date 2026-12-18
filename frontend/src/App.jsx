@@ -31,6 +31,7 @@ import SpecialPublic from './pages/SpecialPublic';
 import SpecialManage from './pages/SpecialManage';
 import SpecialEdit from './pages/SpecialEdit';
 import SpecialRecover from './pages/SpecialRecover';
+import SpecialPricing from './pages/SpecialPricing';
 
 export function AppRoutes() {
   return (
@@ -56,6 +57,7 @@ export function AppRoutes() {
         <Route path="/e/:id" element={<PublicEvent />} />
         <Route path="/editar-evento/:id" element={<EditEvent />} />
         <Route path="/felicitaciones" element={<SpecialCreate />} />
+        <Route path="/felicitaciones/precios" element={<SpecialPricing />} />
         <Route path="/felicitaciones/recuperar" element={<SpecialRecover />} />
         <Route path="/felicitacion/:id" element={<SpecialPublic />} />
         <Route path="/felicitacion/:id/gestion" element={<SpecialManage />} />
