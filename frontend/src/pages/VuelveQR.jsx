@@ -92,7 +92,7 @@ export default function VuelveQR() {
             <a href="#crear" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper transition hover:bg-clay">Rellenar el formulario</a>
             <a href="#como-funciona" className="text-sm font-semibold underline decoration-clay/40 underline-offset-4 hover:text-clay">Ver cómo funciona</a>
           </div>
-          <p className="mt-3 text-xs font-semibold text-ink/55">Gratis ahora · Plus 9 €/año previsto</p>
+          <p className="mt-3 text-xs font-semibold text-ink/55">Gratis ahora · Plus 9 €/año previsto · sin cobro activo (licencia en tramitación, previsión mediados de enero de 2027)</p>
         </div>
 
         <div id="crear" className="mt-12 grid scroll-mt-24 gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
@@ -174,35 +174,39 @@ export default function VuelveQR() {
         </section>
 
         <section id="plus" className="mt-16 scroll-mt-24 border-t border-ink/10 pt-10">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Plus · en preparación</p>
-          <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Más objetos, PDF directo y estadísticas.</h2>
-          <p className="mt-3 max-w-3xl text-xs leading-6 text-ink/65">Gratis cubre el uso personal: crear, activar, recibir avisos y imprimir etiquetas. Plus está pensado para quien gestiona varios objetos, asociaciones o equipamiento profesional. Todavía no se cobra ni hay botón de pago: te avisaré cuando esté listo y el detalle se publicará antes de abrirlo.</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-clay">Planes · generosidad primero</p>
+          <h2 className="mt-2 font-display text-3xl leading-none tracking-[-0.03em] sm:text-4xl">Gratis ahora. Plus, previsto.</h2>
+          <p className="mt-3 max-w-3xl text-xs leading-6 text-ink/65">Mientras la licencia comercial está en tramitación (previsión: mediados de enero de 2027), crear y activar identificadores, recibir avisos, escanear y descargar etiquetas es gratis y sin cupo comercial activo. <strong className="text-ink">No se cobra por escanear, por recibir un aviso ni por recuperar un objeto.</strong> No hay cobro automático ni botón de pago.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <article className="rounded-2xl border border-moss/25 bg-moss/10 p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-moss">Gratis ahora</p>
-              <p className="mt-3 font-display text-2xl leading-none">Lo esencial.</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-moss">Gratis</p>
+              <p className="mt-3 font-display text-2xl leading-none">Lo esencial, sin trampas.</p>
               <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
-                <li>Crear identificadores y activarlos por email.</li>
-                <li>Avisos privados, gestión, renovación y recuperación.</li>
-                <li>Etiqueta de equipaje, sticker, tarjeta interior y Pack Navidad.</li>
+                <li>Crear y activar identificadores.</li>
+                <li>Avisos privados ilimitados, gestión, renovación y recuperación.</li>
+                <li>Etiquetas imprimibles: equipaje, sticker, tarjeta interior y Pack Navidad.</li>
+                <li>Sin cobro por escaneo, aviso ni recuperación.</li>
+                <li>La modalidad gratuita seguirá siendo útil; los QR impresos actuales tendrán transición y aviso antes de cualquier cambio.</li>
               </ul>
             </article>
             <article className="rounded-2xl border border-clay/30 bg-amber-50/60 p-5">
               <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-clay-dark">Plus · 9 €/año previsto</p>
-              <p className="mt-3 font-display text-2xl leading-none">Más control.</p>
+              <p className="mt-3 font-display text-2xl leading-none">Más capacidad y gestión.</p>
+              <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.12em] text-clay-dark">Precio previsto · sin cobro activo · no contractual</p>
               <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
-                <li>Más identificadores activos por cuenta.</li>
-                <li>PDF directo y formatos personalizados.</li>
-                <li>Estadísticas de escaneos y avisos.</li>
+                <li>Más identificadores activos por cuenta (previsión: hasta 10).</li>
+                <li>Etiquetas personalizadas y PDF directo cuando estén disponibles.</li>
+                <li>Estadísticas agregadas en preparación.</li>
+                <li>El plan gratuito seguirá cubriendo el uso personal.</li>
               </ul>
             </article>
             <article className="rounded-2xl border border-ink/10 bg-white/55 p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/55">Pack físico · 12–19 € previsto</p>
-              <p className="mt-3 font-display text-2xl leading-none">Ya impreso.</p>
+              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-ink/55">Más adelante · Familiar/Grupos y packs</p>
+              <p className="mt-3 font-display text-2xl leading-none">Sin anunciar precios cerrados.</p>
               <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
-                <li>Etiquetas, stickers y tarjetas interiores.</li>
-                <li>Pago único, sin suscripción.</li>
-                <li>Pensado para quien no quiere imprimir.</li>
+                <li>Familiar/Grupos (previsión 14,90 €/año hasta 25 objetos) y packs de activaciones o etiquetas solo se anunciarán cuando estén desarrollados y con condiciones cerradas.</li>
+                <li>No se venderán packs que canibalicen Plus ni alojamiento perpetuo por un pago único.</li>
+                <li>La licencia comercial y las condiciones finales se publicarán antes de abrir pagos.</li>
               </ul>
             </article>
           </div>
@@ -212,9 +216,9 @@ export default function VuelveQR() {
             {plusStatus ? <p className="mt-4 rounded-lg bg-moss/10 px-3 py-2 text-xs text-ink/70">{plusStatus}</p> : (
               <form onSubmit={joinPlus} className="mt-4 grid gap-3 sm:grid-cols-[1.3fr_.8fr_auto] sm:items-end">
                 <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="plus-email">Email</label><input id="plus-email" type="email" required maxLength={160} value={plus.email} onChange={(e) => setPlus((current) => ({ ...current, email: e.target.value }))} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay" placeholder="tu@email.com" /></div>
-                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="plus-interest">Me interesa</label><select id="plus-interest" value={plus.interest} onChange={(e) => setPlus((current) => ({ ...current, interest: e.target.value }))} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay"><option value="plus">Plus digital</option><option value="pack">Pack físico</option><option value="both">Ambos</option></select></div>
+                <div><label className="mb-1 block text-[10px] uppercase tracking-[0.12em] text-ink/50" htmlFor="plus-interest">Me interesa</label><select id="plus-interest" value={plus.interest} onChange={(e) => setPlus((current) => ({ ...current, interest: e.target.value }))} className="w-full rounded-lg border border-ink/15 bg-white px-3 py-2 text-xs outline-none focus:border-clay"><option value="plus">Plus digital</option><option value="pack">Pack o Familiar (más adelante)</option><option value="both">Ambos</option></select></div>
                 <button disabled={plusLoading} className="rounded-lg bg-ink px-4 py-2.5 text-xs font-bold text-paper hover:bg-clay disabled:opacity-60">{plusLoading ? 'Enviando…' : 'Avísame'}</button>
-                <label className="flex items-start gap-2 text-[10px] leading-4 text-ink/55 sm:col-span-3"><input type="checkbox" checked={plus.consent} onChange={(e) => setPlus((current) => ({ ...current, consent: e.target.checked }))} className="mt-0.5 accent-[#c96f4a]" /><span>Acepto que me avises sobre Plus y el pack físico. <Link className="underline underline-offset-4" to="/privacidad">Privacidad</Link>.</span></label>
+                <label className="flex items-start gap-2 text-[10px] leading-4 text-ink/55 sm:col-span-3"><input type="checkbox" checked={plus.consent} onChange={(e) => setPlus((current) => ({ ...current, consent: e.target.checked }))} className="mt-0.5 accent-[#c96f4a]" /><span>Acepto que me avises sobre Plus y futuros packs o planes. <Link className="underline underline-offset-4" to="/privacidad">Privacidad</Link>.</span></label>
                 {plusError && <p role="alert" className="rounded-lg bg-red-50 px-3 py-2 text-xs text-red-800 sm:col-span-3">{plusError}</p>}
               </form>
             )}

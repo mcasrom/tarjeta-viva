@@ -51,7 +51,7 @@ export default function VuelveQREn() {
           <li>Optional app</li><li>Your email is never published</li><li>Downloadable, printable labels</li><li>Private email alerts</li>
         </ul>
         <div className="mt-7 flex flex-wrap gap-x-5 gap-y-3"><a href="#create" className="rounded-xl bg-ink px-5 py-3 text-sm font-bold text-paper hover:bg-clay">Fill in the form</a><a href="#how" className="text-sm font-semibold underline decoration-clay/40 underline-offset-4 hover:text-clay">How it works</a></div>
-        <p className="mt-3 text-xs font-semibold text-ink/55">Free now · Plus €9/year planned</p>
+        <p className="mt-3 text-xs font-semibold text-ink/55">Free now · Plus €9/year planned · not charged yet; commercial licence in preparation (expected mid-January 2027)</p>
         <p className="mt-6 text-xs leading-5 text-ink/45">Already have a VuelveQR and lost the management link? <Link className="underline underline-offset-4" to="/vuelveqr/recuperar">Recover access by email</Link>. New links invalidate previous ones.</p>
 
         <div id="create" className="mt-12 grid scroll-mt-24 gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-start">
