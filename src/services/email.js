@@ -90,6 +90,29 @@ async function sendSpecialListEmail(email, items) {
   return true;
 }
 
+async function sendSpecialCreatedEmail(email, item) {
+  if (!emailConfigured()) return false;
+  if (!emailBudget()) throw new Error('Límite diario de correos alcanzado');
+  const title = escapeHtml(item.title || 'Tarjeta Especial');
+  const response = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json', 'User-Agent': 'tarjeta-viva/0.11' },
+    body: JSON.stringify({
+      from: process.env.VUELVEQR_FROM || process.env.RECOVERY_FROM,
+      to: [email],
+      subject: 'Tu Tarjeta Viva Especial ya está publicada',
+      text: `Tu Tarjeta Viva Especial "${item.title}" ya está publicada.\n\nPágina pública: ${item.public_url}\nGestionar o retirar: ${item.manage_url}\nQR: ${item.qr_url}\nTarjeta gráfica: ${item.card_url}\n\nGuarda este correo: el enlace de gestión permite editar o retirar la tarjeta. No lo compartas.`,
+      html: `<p>Tu <strong>Tarjeta Viva Especial</strong> «${title}» ya está publicada.</p><p><a href="${item.manage_url}">Gestionar o retirar</a> · <a href="${item.public_url}">Ver tarjeta</a> · <a href="${item.qr_url}">Descargar QR</a> · <a href="${item.card_url}">Descargar tarjeta</a></p><p>Guarda este correo: el enlace de gestión permite editar o retirar la tarjeta. No lo compartas.</p>`,
+    }),
+  });
+  if (!response.ok) {
+    const body = await response.text().catch(() => '');
+    throw new Error(`Resend ${response.status}: ${body.slice(0, 200)}`);
+  }
+  console.info('special created email accepted by provider');
+  return true;
+}
+
 function escapeHtml(value) {
   return String(value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
 }
@@ -185,4 +208,4 @@ async function sendVuelveQRManageEmail(email, items) {
   return true;
 }
 
-module.exports = { emailConfigured, sendRecoveryEmail, sendCardListEmail, sendSpecialListEmail, sendVuelveQRActivation, sendVuelveQRMessage, sendVuelveQRManageEmail };
+module.exports = { emailConfigured, sendRecoveryEmail, sendCardListEmail, sendSpecialListEmail, sendSpecialCreatedEmail, sendVuelveQRActivation, sendVuelveQRMessage, sendVuelveQRManageEmail };

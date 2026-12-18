@@ -18,11 +18,11 @@ export default function SpecialManage() {
     getSpecialOwner(id, value).then(setCard).catch((err) => setError(err.message));
   }, [id]);
   async function remove() {
-    if (!window.confirm('¿Retirar esta tarjeta? El enlace y el QR dejarán de funcionar.')) return;
+    if (!window.confirm('¿Retirar esta tarjeta? El enlace y el QR dejarán de funcionar. Podrás restaurarla durante 14 días desde Mis tarjetas.')) return;
     setBusy(true); setError('');
     try { await deleteSpecialCard(id, token); setRemoved(true); } catch (err) { setError(err.message); } finally { setBusy(false); }
   }
-  if (removed) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/70">La tarjeta ha sido retirada. Su enlace y su QR ya no funcionan.</p><Link to="/felicitaciones" className="mt-5 inline-block text-sm font-semibold underline underline-offset-4">Crear otra tarjeta</Link></div></Layout>;
+  if (removed) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="text-sm text-ink/70">La tarjeta ha sido retirada. Su enlace y su QR ya no funcionan. Puedes restaurarla durante 14 días desde Mis tarjetas.</p><div className="mt-5 flex flex-wrap gap-4 text-sm"><Link to="/mis-tarjetas" className="font-semibold underline underline-offset-4">Ir a Mis tarjetas</Link><Link to="/felicitaciones" className="underline underline-offset-4">Crear otra tarjeta</Link></div></div></Layout>;
   if (error && !card) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20"><p className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p><Link to="/" className="mt-5 inline-block text-sm underline">Volver</Link></div></Layout>;
   if (!card) return <Layout compact><div className="mx-auto max-w-xl px-5 py-20 text-sm text-ink/60">Cargando tarjeta…</div></Layout>;
   return (
@@ -44,7 +44,7 @@ export default function SpecialManage() {
         </div>}
         <div className="mt-8 rounded-2xl border border-ink/10 bg-white/55 p-5 text-xs leading-5 text-ink/65">
           <p className="font-semibold text-ink">Retirar la tarjeta</p>
-          <p className="mt-1">Al retirarla, el enlace público y el QR dejan de funcionar de inmediato. No se puede deshacer.</p>
+          <p className="mt-1">Al retirarla, el enlace público y el QR dejan de funcionar de inmediato. Queda 14 días en la papelera de Mis tarjetas; después se elimina de forma permanente.</p>
           {error && <p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-red-800">{error}</p>}
           <button type="button" onClick={remove} disabled={busy} className="mt-4 rounded-xl border border-red-300 px-4 py-2 font-bold text-red-800 hover:bg-red-50 disabled:opacity-60">{busy ? 'Retirando…' : 'Retirar tarjeta'}</button>
         </div>

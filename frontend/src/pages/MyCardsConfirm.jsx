@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { confirmCardList, deleteMine, getMine, setMineActive, updateMineNote } from '../lib/api';
+import { confirmCardList, deleteMine, getMine, restoreMineSpecial, setMineActive, updateMineNote } from '../lib/api';
 import { tokenFromHash } from '../lib/edit';
 import Layout from '../components/Layout';
 
@@ -28,6 +28,7 @@ export default function MyCardsConfirm() {
   const [cards, setCards] = useState(null);
   const [vuelveqr, setVuelveqr] = useState([]);
   const [special, setSpecial] = useState([]);
+  const [specialTrash, setSpecialTrash] = useState([]);
   const [manageToken, setManageToken] = useState('');
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -39,6 +40,7 @@ export default function MyCardsConfirm() {
     setCards(data.cards || []);
     setVuelveqr(data.vuelveqr || []);
     setSpecial(data.special || []);
+    setSpecialTrash(data.special_trash || []);
     setManageToken(token || data.manage_token || '');
     if (data.manage_token) sessionStorage.setItem('tarjeta-viva-manage-token', data.manage_token);
   }
@@ -95,14 +97,21 @@ export default function MyCardsConfirm() {
     setBusy(true); setError(''); setNotice('');
     try {
       const result = await deleteMine(manageToken, clean);
-      const cardIds = new Set(clean.cards);
-      const vqIds = new Set(clean.vuelveqr);
-      const spIds = new Set(clean.special);
-      setCards((current) => current.filter((card) => !cardIds.has(card.id)));
-      setVuelveqr((current) => current.filter((item) => !vqIds.has(item.id)));
-      setSpecial((current) => current.filter((item) => !spIds.has(item.id)));
-      setSelected((current) => ({ cards: current.cards.filter((id) => !cardIds.has(id)), vuelveqr: current.vuelveqr.filter((id) => !vqIds.has(id)), special: current.special.filter((id) => !spIds.has(id)) }));
-      setNotice(`Eliminados: ${result.cards} tarjeta(s), ${result.vuelveqr} VuelveQR y ${result.special || 0} Tarjeta(s) Especial(es).`);
+      const fresh = await getMine(manageToken);
+      apply(fresh, manageToken);
+      setSelected({ cards: [], vuelveqr: [], special: [] });
+      setNotice(`Eliminados: ${result.cards} tarjeta(s), ${result.vuelveqr} VuelveQR${result.special ? ` y ${result.special} Tarjeta(s) Especial(es) (recuperables 14 días en la papelera)` : ''}.`);
+    } catch (err) { setError(err.message); }
+    finally { setBusy(false); }
+  }
+
+  async function restoreSpecial(item) {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      await restoreMineSpecial(manageToken, item.id);
+      const fresh = await getMine(manageToken);
+      apply(fresh, manageToken);
+      setNotice('Tarjeta Especial restaurada. Su enlace y su QR vuelven a funcionar.');
     } catch (err) { setError(err.message); }
     finally { setBusy(false); }
   }
@@ -243,12 +252,30 @@ export default function MyCardsConfirm() {
           )}
         </section>
 
+        {specialTrash.length > 0 && (
+          <section className="mt-8 rounded-2xl border border-amber-300 bg-amber-50/60 p-4 sm:p-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-2xl">Papelera de Tarjetas Especiales <span className="text-base text-ink/45">({specialTrash.length})</span></h2>
+              <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-clay-dark">Recuperable 14 días</span>
+            </div>
+            <p className="mt-2 text-xs leading-5 text-ink/60">Las tarjetas retiradas pueden restaurarse durante 14 días. Después se eliminarán de forma permanente.</p>
+            <div className="mt-3 space-y-2">
+              {specialTrash.map((item) => (
+                <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white/60 px-3 py-2 text-xs">
+                  <span><strong>{item.name}</strong> · retirada {new Date(item.deleted_at).toLocaleDateString('es-ES')} · recuperable hasta {new Date(item.restore_until).toLocaleDateString('es-ES')}</span>
+                  <button type="button" onClick={() => restoreSpecial(item)} disabled={busy} className="rounded-lg border border-ink/15 px-3 py-1.5 font-bold hover:border-clay disabled:opacity-50">Restaurar</button>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
         <div className="mt-8 flex flex-wrap gap-5 text-xs">
           <Link to="/mis-tarjetas" className="font-semibold underline underline-offset-4">Pedir otro enlace</Link>
           <Link to="/recuperar" className="underline underline-offset-4">Recuperar acceso a una tarjeta</Link>
           <Link to="/" className="underline underline-offset-4">Crear tarjeta</Link>
         </div>
-        <p className="mt-5 text-xs leading-5 text-ink/45">La sesión de gestión caduca en 30 minutos. Las notas son privadas: no aparecen en las páginas públicas. Eliminar es permanente.</p>
+        <p className="mt-5 text-xs leading-5 text-ink/45">La sesión de gestión caduca en 30 minutos. Las notas son privadas: no aparecen en las páginas públicas. En Tarjetas Viva y VuelveQR eliminar es permanente; las Tarjetas Especiales pasan a una papelera recuperable durante 14 días.</p>
       </section>
     </Layout>
   );

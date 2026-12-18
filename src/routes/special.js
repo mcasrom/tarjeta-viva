@@ -6,7 +6,7 @@ const path = require('node:path');
 const { createSpecialService } = require('../services/special');
 const { generateQrPng } = require('../services/qr');
 const { specialCardPng } = require('../services/specialCard');
-const { emailConfigured, sendSpecialListEmail } = require('../services/email');
+const { emailConfigured, sendSpecialListEmail, sendSpecialCreatedEmail } = require('../services/email');
 const { consume, emailKey } = require('../services/usage');
 
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas tarjetas; prueba más tarde.' } });
@@ -111,6 +111,16 @@ function specialRouter() {
         if (!consume(req.app.locals.db, 'special_cards', Number(process.env.DAILY_SPECIAL_LIMIT || 200))) return res.status(429).json({ error: 'Cupo diario de tarjetas alcanzado; prueba mañana.' });
         const result = svc.create(payload(req, links), image, album, attachment);
         if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+        const ownerEmail = String(req.body?.owner_email || '').trim().toLowerCase();
+        if (ownerEmail) {
+          sendSpecialCreatedEmail(ownerEmail, {
+            title: result.data.title,
+            public_url: result.data.public_url,
+            manage_url: result.data.manage_url,
+            qr_url: result.data.qr_url,
+            card_url: result.data.card_url,
+          }).catch((error) => console.error('special created email', error.message));
+        }
         return res.status(201).json({ data: result.data });
       } catch (error) {
         if (error.status) return res.status(error.status).json({ error: error.message });

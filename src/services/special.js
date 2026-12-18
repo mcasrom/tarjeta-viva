@@ -81,19 +81,20 @@ function createSpecialService(db, baseUrl) {
   const insert = db.prepare(`INSERT INTO special_cards
     (id, template, modality, title, message, signature, image_data, image_mime, album, video_url, links, negocio_url, published, access_token_hash, owner_email, created_at, updated_at)
     VALUES (@id, @template, @modality, @title, @message, @signature, @image_data, @image_mime, @album, @video_url, @links, @negocio_url, 1, @access_token_hash, @owner_email, @created_at, @updated_at)`);
-  const byId = db.prepare('SELECT * FROM special_cards WHERE id = ? AND published = 1');
+  const byId = db.prepare('SELECT * FROM special_cards WHERE id = ? AND published = 1 AND deleted_at IS NULL');
   const byIdAny = db.prepare('SELECT * FROM special_cards WHERE id = ?');
   const remove = db.prepare('DELETE FROM special_cards WHERE id = ?');
+  const softRemove = db.prepare('UPDATE special_cards SET published = 0, deleted_at = ?, updated_at = ? WHERE id = ?');
   const attachmentMeta = db.prepare('SELECT card_id, filename, mime, size FROM special_attachments WHERE card_id = ?');
   const attachmentData = db.prepare(`SELECT a.filename, a.mime, a.size, a.data
     FROM special_attachments a JOIN special_cards c ON c.id = a.card_id
-    WHERE a.card_id = ? AND c.published = 1`);
+    WHERE a.card_id = ? AND c.published = 1 AND c.deleted_at IS NULL`);
   const upsertAttachment = db.prepare(`INSERT INTO special_attachments (card_id, filename, mime, size, data, created_at)
     VALUES (@card_id, @filename, @mime, @size, @data, @created_at)
     ON CONFLICT(card_id) DO UPDATE SET filename=excluded.filename, mime=excluded.mime, size=excluded.size, data=excluded.data, created_at=excluded.created_at`);
   const deleteAttachment = db.prepare('DELETE FROM special_attachments WHERE card_id = ?');
   const meta = (id) => attachmentMeta.get(id) || null;
-  const byEmail = db.prepare('SELECT * FROM special_cards WHERE lower(owner_email) = lower(?) ORDER BY created_at DESC');
+  const byEmail = db.prepare('SELECT * FROM special_cards WHERE lower(owner_email) = lower(?) AND deleted_at IS NULL ORDER BY created_at DESC');
   const rotateToken = db.prepare('UPDATE special_cards SET access_token_hash = ?, updated_at = ? WHERE id = ?');
   const update = db.prepare(`UPDATE special_cards SET template=@template, modality=@modality, title=@title, message=@message, signature=@signature, video_url=@video_url, links=@links, negocio_url=@negocio_url, owner_email=@owner_email, image_data=COALESCE(@image_data, image_data), image_mime=COALESCE(@image_mime, image_mime), album=COALESCE(@album, album), updated_at=@updated_at WHERE id=@id`);
   return {
@@ -164,11 +165,13 @@ function createSpecialService(db, baseUrl) {
     owner(id, token) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
+      if (row.deleted_at || !row.published) return { ok: false, status: 404, error: 'Tarjeta retirada' };
       return { ok: true, data: { ...publicSpecial(row, baseUrl, meta(id)), owner_email: row.owner_email || '', manage_url: `${baseUrl}/felicitacion/${id}/gestion` } };
     },
     update(id, token, input, image = null, album = null, attachment = null, removeAttachment = false) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
+      if (row.deleted_at || !row.published) return { ok: false, status: 404, error: 'Tarjeta retirada' };
       const check = parseSpecialInput(input, row.modality);
       if (!check.ok) return check;
       const data = check.data;
@@ -207,10 +210,37 @@ function createSpecialService(db, baseUrl) {
     remove(id, token) {
       const row = byIdAny.get(id);
       if (!row || !tokenMatches({ edit_token_hash: row.access_token_hash }, token)) return { ok: false, status: 401, error: 'Enlace de gestión no válido' };
-      db.transaction(() => { deleteAttachment.run(id); remove.run(id); })();
+      if (row.deleted_at) return { ok: true };
+      const now = new Date().toISOString();
+      softRemove.run(now, now, id);
       return { ok: true };
+    },
+    restore(id, email) {
+      const normalized = String(email || '').trim().toLowerCase();
+      const row = byIdAny.get(id);
+      if (!row || !normalized || String(row.owner_email || '').toLowerCase() !== normalized) return { ok: false, status: 404, error: 'Tarjeta no encontrada' };
+      if (!row.deleted_at) return { ok: true, data: { id, restored: true } };
+      const deletedMs = Date.parse(row.deleted_at);
+      if (Number.isFinite(deletedMs) && Date.now() - deletedMs > SPECIAL_TRASH_DAYS * 86400000) {
+        db.transaction(() => { deleteAttachment.run(id); remove.run(id); })();
+        return { ok: false, status: 410, error: 'El plazo de recuperación ha caducado' };
+      }
+      db.prepare('UPDATE special_cards SET deleted_at = NULL, published = 1, updated_at = ? WHERE id = ?').run(new Date().toISOString(), id);
+      return { ok: true, data: { id, restored: true } };
     },
   };
 }
 
-module.exports = { createSpecialService, SPECIAL_TEMPLATES, MODALITIES, publicSpecial };
+const SPECIAL_TRASH_DAYS = 14;
+
+function purgeDeletedSpecialCards(db, days = SPECIAL_TRASH_DAYS) {
+  const cutoff = new Date(Date.now() - days * 86400000).toISOString();
+  const rows = db.prepare('SELECT id FROM special_cards WHERE deleted_at IS NOT NULL AND deleted_at < ?').all(cutoff);
+  if (!rows.length) return 0;
+  const delAttachment = db.prepare('DELETE FROM special_attachments WHERE card_id = ?');
+  const delCard = db.prepare('DELETE FROM special_cards WHERE id = ?');
+  db.transaction(() => { for (const row of rows) { delAttachment.run(row.id); delCard.run(row.id); } })();
+  return rows.length;
+}
+
+module.exports = { createSpecialService, SPECIAL_TEMPLATES, MODALITIES, publicSpecial, purgeDeletedSpecialCards, SPECIAL_TRASH_DAYS };

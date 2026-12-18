@@ -36,7 +36,7 @@ function mineRouter() {
       created_at: item.created_at,
     }));
     const special = db.prepare(`SELECT id, title, template, modality, created_at FROM special_cards
-      WHERE published = 1 AND lower(owner_email) = lower(?) ORDER BY created_at DESC`).all(email).map((row) => ({
+      WHERE published = 1 AND deleted_at IS NULL AND lower(owner_email) = lower(?) ORDER BY created_at DESC`).all(email).map((row) => ({
       type: 'special',
       id: row.id,
       name: row.title,
@@ -47,7 +47,14 @@ function mineRouter() {
       card_png_url: `${baseUrl}/api/especial/${row.id}/card.png`,
       created_at: row.created_at,
     }));
-    return { cards, vuelveqr, special };
+    const specialTrash = db.prepare(`SELECT id, title, template, modality, created_at, deleted_at FROM special_cards
+      WHERE deleted_at IS NOT NULL AND lower(owner_email) = lower(?) ORDER BY deleted_at DESC`).all(email).map((row) => ({
+      type: 'special', id: row.id, name: row.title, template: row.template, modality: row.modality,
+      deleted: true, deleted_at: row.deleted_at,
+      restore_until: new Date(Date.parse(row.deleted_at) + 14 * 86400000).toISOString(),
+      public_url: `${baseUrl}/felicitacion/${row.id}`,
+    }));
+    return { cards, vuelveqr, special, special_trash: specialTrash };
   }
 
   router.use((req, res, next) => {
@@ -74,8 +81,8 @@ function mineRouter() {
       : [];
     const delCard = db.prepare('DELETE FROM cards WHERE id = ? AND lower(email) = lower(?)');
     const delVq = db.prepare('DELETE FROM vuelveqr_items WHERE id = ? AND lower(owner_email) = lower(?)');
-    const delSpecialAttachment = db.prepare('DELETE FROM special_attachments WHERE card_id = ?');
-    const delSpecial = db.prepare('DELETE FROM special_cards WHERE id = ? AND lower(owner_email) = lower(?)');
+    const softSpecial = db.prepare('UPDATE special_cards SET published = 0, deleted_at = ?, updated_at = ? WHERE id = ? AND lower(owner_email) = lower(?) AND deleted_at IS NULL');
+    const now = new Date().toISOString();
     let deletedCards = 0;
     let deletedVuelveqr = 0;
     let deletedSpecial = 0;
@@ -86,12 +93,25 @@ function mineRouter() {
         deleteLocalUpload(card.photo_url, req.app.locals.baseUrl);
       }
       for (const id of vuelveqr) deletedVuelveqr += delVq.run(id, email).changes;
-      for (const item of selectedSpecial) {
-        delSpecialAttachment.run(item.id);
-        deletedSpecial += delSpecial.run(item.id, email).changes;
-      }
+      for (const item of selectedSpecial) deletedSpecial += softSpecial.run(now, now, item.id, email).changes;
     })();
     return res.json({ data: { cards: deletedCards, vuelveqr: deletedVuelveqr, special: deletedSpecial } });
+  });
+
+  router.post('/restore', writeLimiter, (req, res) => {
+    const email = session(req);
+    const id = String(req.body?.id || '');
+    const db = req.app.locals.db;
+    const row = db.prepare('SELECT id, deleted_at FROM special_cards WHERE id = ? AND lower(owner_email) = lower(?) AND deleted_at IS NOT NULL').get(id, email);
+    if (!row) return res.status(404).json({ error: 'Tarjeta no encontrada en la papelera' });
+    const deletedMs = Date.parse(row.deleted_at);
+    if (Number.isFinite(deletedMs) && Date.now() - deletedMs > 14 * 86400000) {
+      db.prepare('DELETE FROM special_attachments WHERE card_id = ?').run(id);
+      db.prepare('DELETE FROM special_cards WHERE id = ?').run(id);
+      return res.status(410).json({ error: 'El plazo de recuperación ha caducado' });
+    }
+    db.prepare('UPDATE special_cards SET deleted_at = NULL, published = 1, updated_at = ? WHERE id = ?').run(new Date().toISOString(), id);
+    return res.json({ data: { id, restored: true } });
   });
 
   router.patch('/note', writeLimiter, (req, res) => {
