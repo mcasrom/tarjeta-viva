@@ -8,6 +8,7 @@ const { generateQrPng } = require('../services/qr');
 const { specialCardPng } = require('../services/specialCard');
 const { emailConfigured, sendSpecialListEmail, sendSpecialCreatedEmail } = require('../services/email');
 const { consume, emailKey } = require('../services/usage');
+const { notifyTelegram } = require('../services/telegram');
 
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 12, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas tarjetas; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 60, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
@@ -111,6 +112,7 @@ function specialRouter() {
         if (!consume(req.app.locals.db, 'special_cards', Number(process.env.DAILY_SPECIAL_LIMIT || 200))) return res.status(429).json({ error: 'Cupo diario de tarjetas alcanzado; prueba mañana.' });
         const result = svc.create(payload(req, links), image, album, attachment);
         if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+        notifyTelegram(`🎉 Tarjeta Viva Especiales · nueva tarjeta\n${result.data?.id || '-'} · ${result.data?.title || '-'} · ${req.body?.template || ''}`).catch(() => {});
         const ownerEmail = String(req.body?.owner_email || '').trim().toLowerCase();
         if (ownerEmail) {
           sendSpecialCreatedEmail(ownerEmail, {
@@ -169,6 +171,7 @@ function specialRouter() {
     const result = service(req).requestRecovery(req.body?.email);
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
     if (result.items.length) {
+      notifyTelegram(`🎉 Tarjeta Viva Especiales · recuperación solicitada\n${result.email || 'email'}`).catch(() => {});
       try { await sendSpecialListEmail(result.email, result.items); }
       catch (error) { console.error('special recovery email', error.message); }
     }

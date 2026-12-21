@@ -8,6 +8,7 @@ const { emailConfigured, sendRecoveryEmail, sendCardListEmail } = require('../se
 const { generateQrPng, generateQrSvg } = require('../services/qr');
 const { renderOgSvg } = require('../services/og');
 const { consume, emailKey } = require('../services/usage');
+const { notifyTelegram } = require('../services/telegram');
 
 const createLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
@@ -45,6 +46,7 @@ function cardsRouter() {
     const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
     const result = service.create(req.body || {});
     if (!result.ok) return res.status(400).json({ error: result.error });
+    notifyTelegram(`🪪 Tarjeta Viva · nueva tarjeta\n${result.data?.id || '-'} · ${result.data?.name || '-'}`).catch(() => {});
     return res.status(201).json({ data: result.data });
   });
 
@@ -119,6 +121,7 @@ function cardsRouter() {
     const result = service.requestList(req.body?.email);
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
     if (result.token) {
+      notifyTelegram(`🪪 Tarjeta Viva · solicitud de listado por email\n${result.email || 'email'}`).catch(() => {});
       try {
         await sendCardListEmail(result.email, `${req.app.locals.baseUrl}/mis-tarjetas/confirmar#${result.token}`);
       } catch (error) {
@@ -143,6 +146,7 @@ function cardsRouter() {
     const result = service.requestRecovery(req.body?.email);
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
     if (result.token) {
+      notifyTelegram(`🪪 Tarjeta Viva · solicitud de recuperación\n${result.email || 'email'}`).catch(() => {});
       try {
         await sendRecoveryEmail(result.email, `${req.app.locals.baseUrl}/recuperar/confirmar#${result.token}`);
       } catch (error) {

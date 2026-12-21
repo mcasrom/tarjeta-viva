@@ -6,6 +6,7 @@ const { createVuelveQRService } = require('../services/vuelveqr');
 const { generateQrPng, generateQrSvg } = require('../services/qr');
 const { emailConfigured, sendVuelveQRActivation, sendVuelveQRMessage, sendVuelveQRManageEmail } = require('../services/email');
 const { consume, emailKey } = require('../services/usage');
+const { notifyTelegram } = require('../services/telegram');
 
 const createLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiados identificadores; prueba más tarde.' } });
 const writeLimiter = rateLimit({ windowMs: 60 * 60 * 1000, limit: 40, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Demasiadas operaciones; prueba más tarde.' } });
@@ -26,6 +27,7 @@ function vuelveqrRouter() {
     if (!emailConfigured()) return res.status(503).json({ error: 'La activación por email no está configurada' });
     const result = service(req).create(req.body || {});
     if (!result.ok) return res.status(400).json({ error: result.error });
+    notifyTelegram(`🏷️ VuelveQR · nuevo identificador pendiente de activar\n${result.data?.id || '-'} · ${result.data?.label || '-'}`).catch(() => {});
     try {
       await sendVuelveQRActivation(result.owner_email, result.activation_url, result.label);
     } catch (error) {
@@ -43,6 +45,7 @@ function vuelveqrRouter() {
     if (req.body?.consent !== true) return res.status(400).json({ error: 'Falta el consentimiento para avisarte' });
     const result = service(req).addWaitlist({ email: req.body?.email, interest: req.body?.interest, source: req.body?.source || 'vuelveqr' });
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    notifyTelegram(`🏷️ VuelveQR · lista de espera Plus\n${req.body?.email || 'email'} · ${req.body?.interest || 'plus'}`).catch(() => {});
     return res.status(202).json({ ok: true, message: 'Te avisaré cuando abra Plus.' });
   });
 
@@ -137,6 +140,7 @@ function vuelveqrRouter() {
     };
     const result = service(req).addMessage(req.params.id, payload);
     if (!result.ok) return res.status(result.status || 400).json({ error: result.error });
+    notifyTelegram(`🏷️ VuelveQR · aviso recibido\n${req.params.id} · ${result.label || '-'}\n${String(payload.message || '').slice(0, 400)}`).catch(() => {});
     try {
       await sendVuelveQRMessage(result.owner_email, result.label, payload.message, payload.finder_name, payload.finder_contact, photo);
     } catch (error) {
