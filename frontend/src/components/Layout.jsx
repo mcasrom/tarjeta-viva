@@ -7,14 +7,14 @@ const ES = {
   solutions: 'Soluciones', myCards: 'Mis tarjetas', recover: 'Recuperar', pricing: 'Precios', create: 'Crear tarjeta',
   modes: [['/', 'Tarjeta'], ['/felicitaciones', 'Especiales'], ['/qr', 'Proyectos'], ['/eventos', 'Eventos']], utility: 'Utilidad',
   footer: 'Tarjeta Viva · identificación y acceso con QR', createYours: 'Crear la tuya', privacy: 'Privacidad', qr: 'QR proyectos', special: 'Especiales', vuelveqr: 'VuelveQR', events: 'Eventos', terms: 'Términos',
-  legal: 'Comercializa: MJ Martinez · Desarrollo: soluciones propias',
+  legal: 'Comercialización: MJ Martinez · Desarrollo: M. Castillo',
 };
 const EN = {
   subtitle: 'QR identification and access',
   solutions: 'Solutions', myCards: 'My cards', recover: 'Recover', pricing: 'Pricing', create: 'Create card',
   modes: [['/', 'Card'], ['/felicitaciones', 'Special'], ['/qr', 'Projects'], ['/eventos', 'Events']], utility: 'Utility',
   footer: 'Tarjeta Viva · digital cards with QR', createYours: 'Create yours', privacy: 'Privacy', qr: 'QR projects', special: 'Special', vuelveqr: 'VuelveQR', events: 'Events', terms: 'Terms',
-  legal: 'Commercialised by MJ Martinez · Built by the author',
+  legal: 'Commercialisation: MJ Martinez · Development: M. Castillo',
 };
 
 export default function Layout({ children }) {
