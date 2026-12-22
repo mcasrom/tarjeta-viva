@@ -8,13 +8,13 @@ const kinds = ['Maleta', 'Mochila', 'Bolso', 'Cartera', 'Llaves', 'Equipo', 'Mat
 const benefits = [
   'App opcional',
   'Sin publicar tus datos personales',
-  'Etiqueta A4 en PDF lista para imprimir en papel adhesivo',
+  'Etiquetas y pulseras A4 listas para imprimir',
   'Avisos privados por correo electrónico',
 ];
 
 const steps = [
   { number: '01', title: 'Identifica', text: 'Crea el identificador, ponle nombre y asócialo a tu correo.' },
-  { number: '02', title: 'Imprime y coloca', text: 'Activa el enlace, descarga el PDF/A4, imprime en papel adhesivo, recorta y pega la etiqueta en el objeto. También puedes guardarlo como PDF o imprimir en A4.' },
+  { number: '02', title: 'Imprime y coloca', text: 'Activa el enlace, abre el imprimible y elige formato: etiqueta de equipaje, pulsera para el asa, sticker, tarjeta interior o Pack Navidad. Imprime en A4 al 100 %, recorta por la línea discontinua y colócalo en el objeto. También puedes guardarlo como PDF.' },
   { number: '03', title: 'Recibe avisos', text: 'Recibirás un email con el mensaje y una copia en tu gestión. Si deja un contacto, podrás responderle.' },
 ];
 
@@ -22,7 +22,7 @@ const faqs = [
   ['¿Es un localizador GPS?', 'No. VuelveQR no tiene GPS ni transmite la ubicación del objeto. Sirve para que quien lo encuentre pueda avisarte.'],
   ['¿Qué ve quien encuentra el objeto?', 'Solo el nombre del objeto, su tipo y un formulario para enviarte un aviso. No ve tu email ni tu teléfono.'],
   ['¿Qué recibo cuando alguien lo encuentra?', 'Un correo con el mensaje y, si la persona quiere, un nombre o un medio de contacto. El aviso también queda en tu enlace de gestión. Puedes responder usando el contacto que haya dejado la persona.'],
-  ['¿Puedo imprimir más de una etiqueta?', 'Sí. El imprimible incluye seis etiquetas con el mismo QR para que puedas usar varias en el mismo objeto.'],
+  ['¿Puedo imprimir varias etiquetas o pulseras?', 'Sí. Cada formato imprime varias unidades con el mismo QR: etiqueta de equipaje (6), pulsera de equipaje (7 tiras con 2 QR cada una), sticker (12), tarjeta interior (4) y Pack Navidad (6).'],
   ['¿Cómo controlo el identificador?', 'Desde el enlace privado de gestión puedes editar el nombre y la nota, desactivarlo, reactivarlo o eliminarlo. Si lo desactivas, el QR deja de mostrar la página pública.'],
   ['¿Puedo anular una etiqueta concreta?', 'No por separado: todas las etiquetas de un VuelveQR comparten el mismo QR. Para invalidarlas todas, renueva el QR y reimprime las nuevas.'],
   ['¿Qué pasa si renuevo el QR?', 'El QR anterior deja de funcionar en todas las etiquetas impresas. Los avisos recibidos se conservan, pero hay que imprimir etiquetas nuevas.'],
@@ -31,8 +31,9 @@ const faqs = [
   ['¿Cómo compruebo que el QR es de VuelveQR?', 'Debe abrir tarjetas.pruebapublica.com/v/… y mostrar el objeto. Si abre otra web o pide datos, no lo uses.'],
   ['¿Puede el hallador enviar una foto?', 'Sí, es opcional. La foto se guarda con el aviso, se envía al propietario y solo se ve desde su gestión. No se publica y no demuestra por sí sola la propiedad del objeto.'],
   ['¿VuelveQR es otra Tarjeta Viva?', 'No. Comparte el acceso y la gestión por email, pero es un identificador independiente con su propio QR, etiquetas y página pública.'],
-  ['¿Cómo imprimo la etiqueta?', 'Crea y activa el identificador, abre la página de impresión y elige formato (etiqueta de equipaje, sticker, tarjeta interior o Pack Navidad). Pulsa Imprimir / Guardar PDF, imprime en A4 a tamaño real (mejor en papel adhesivo), recorta por la línea discontinua y colócala en el objeto.'],
-  ['¿Qué diferencia hay entre Gratis y Plus?', 'Gratis incluye crear y activar identificadores, avisos privados, gestión y los imprimibles (etiqueta de equipaje, sticker, tarjeta interior y Pack Navidad). Plus (9 €/año previsto, todavía no contratable) añadirá más identificadores activos por cuenta, PDF directo con formatos personalizados y estadísticas de escaneos y avisos. No hay cobro activo; te avisaré antes de abrirlo.'],
+  ['¿Cómo imprimo la etiqueta?', 'Crea y activa el identificador, abre la página de impresión y elige formato (etiqueta de equipaje, pulsera de equipaje, sticker, tarjeta interior o Pack Navidad). Pulsa Imprimir / Guardar PDF, imprime en A4 al 100 % sin «ajustar a página» (mejor en papel adhesivo), recorta por la línea discontinua y colócala en el objeto. Para uso exterior, plastifica o usa una funda y comprueba que el QR se lee.'],
+  ['¿Cómo imprimo y coloco la pulsera de equipaje?', 'Elige el formato Pulsera de equipaje, imprime en A4 al 100 % y recorta las 7 tiras por la línea discontinua. Pasa la tira por el asa y une las dos mitades por el reverso con cinta de doble cara, sin pegar sobre el asa y sin dejar colas sueltas. Para probar, usa papel adhesivo y cúbrela con forro transparente; el papel normal no aguanta bien lluvia, roce ni cinta de equipaje. Para algo más duradero, prueba poliéster, polipropileno imprimible o Tyvek compatible con tu impresora, comprobando antes que el QR se lee. Si plastificas, evita que el brillo tape el código. No incluyas nombre, teléfono ni dirección y lleva otro QR dentro de la maleta. La pulsera es un imprimible: no incluye material ni pulsera física; no es un localizador GPS ni garantiza la recuperación.'],
+  ['¿Qué diferencia hay entre Gratis y Plus?', 'Gratis incluye crear y activar identificadores, avisos privados, gestión y los imprimibles (etiqueta de equipaje, pulsera de equipaje, sticker, tarjeta interior y Pack Navidad). Plus (9 €/año previsto, todavía no contratable) añadirá más identificadores activos por cuenta, PDF directo con formatos personalizados y estadísticas agregadas cuando estén disponibles; estas funciones están en preparación. No hay cobro activo; te avisaré antes de abrirlo.'],
 ];
 
 export default function VuelveQR() {
@@ -184,7 +185,7 @@ export default function VuelveQR() {
               <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
                 <li>Crear y activar identificadores.</li>
                 <li>Avisos privados ilimitados, gestión, renovación y recuperación.</li>
-                <li>Etiquetas imprimibles: equipaje, sticker, tarjeta interior y Pack Navidad.</li>
+                <li>Imprimibles: etiqueta de equipaje, pulsera de equipaje, sticker, tarjeta interior y Pack Navidad.</li>
                 <li>Sin cobro por escaneo, aviso ni recuperación.</li>
                 <li>La modalidad gratuita seguirá siendo útil; los QR impresos actuales tendrán transición y aviso antes de cualquier cambio.</li>
               </ul>
@@ -196,7 +197,7 @@ export default function VuelveQR() {
               <ul className="mt-4 space-y-2 text-xs leading-5 text-ink/65">
                 <li>Más identificadores activos por cuenta (previsión: hasta 10).</li>
                 <li>Etiquetas personalizadas y PDF directo cuando estén disponibles.</li>
-                <li>Estadísticas agregadas en preparación.</li>
+                <li>Estadísticas agregadas cuando estén disponibles (en preparación).</li>
                 <li>El plan gratuito seguirá cubriendo el uso personal.</li>
               </ul>
             </article>

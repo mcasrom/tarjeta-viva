@@ -26,7 +26,7 @@ export default function Layout({ children }) {
   const privacy = en ? '/en/privacidad' : '/privacidad';
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <header className="border-b border-ink/10">
+      <header className="site-header border-b border-ink/10">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-5 py-5 sm:gap-4 sm:px-8">
           <Link to="/" className="group flex items-center gap-3">
             <span className="grid size-9 place-items-center rounded-full border border-ink/30 text-sm font-semibold tracking-tight transition group-hover:border-clay sm:size-10 sm:text-base">TV</span>
@@ -44,7 +44,7 @@ export default function Layout({ children }) {
           </div>
         </div>
       </header>
-      <nav aria-label="Modalidades de Tarjeta Viva" className="border-b border-ink/10 bg-white/25">
+      <nav aria-label="Modalidades de Tarjeta Viva" className="site-nav border-b border-ink/10 bg-white/25">
           <div className="mx-auto flex max-w-6xl items-center gap-1 overflow-x-auto px-5 py-2 text-xs sm:px-8">
             {t.modes.map(([to, label]) => {
               const active = (to === '/' && pathname === '/') || (to === '/felicitaciones' && (pathname.startsWith('/felicitaciones') || pathname.startsWith('/felicitacion/'))) || (to === '/qr' && pathname === '/qr') || (to === '/eventos' && (pathname === '/eventos' || pathname.startsWith('/evento') || pathname.startsWith('/e/') || pathname.startsWith('/editar-evento')));
@@ -56,7 +56,7 @@ export default function Layout({ children }) {
           </div>
       </nav>
       <main>{children}</main>
-        <footer className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-10 text-sm text-ink/75 sm:px-8">
+        <footer className="site-footer mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 px-5 py-10 text-sm text-ink/75 sm:px-8">
           <span>{t.footer}</span>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to="/">{t.createYours}</Link>
           <Link className="underline decoration-clay/40 underline-offset-4 hover:text-clay" to={privacy}>{t.privacy}</Link>
