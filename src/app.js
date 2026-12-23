@@ -112,6 +112,19 @@ function createApp({ db, baseUrl = process.env.PUBLIC_BASE_URL || 'http://localh
   const shellFile = path.join(frontendDist, 'shell.html');
   const appShell = () => (fs.existsSync(shellFile) ? shellFile : indexFile);
   if (fs.existsSync(indexFile)) {
+    app.get('/', (req, res) => {
+      const html = fs.readFileSync(appShell(), 'utf8');
+      return res.type('html').send(injectMeta(html, {
+        title: 'Tarjeta Viva · Tarjetas digitales con QR',
+        description: 'Crea una tarjeta digital con QR en segundos. Sin apps. Sin cuenta.',
+        url: `${req.app.locals.baseUrl}/`,
+        image: `${req.app.locals.baseUrl}/og-image.png`,
+        robots: 'index,follow',
+        ogType: 'website',
+      }));
+    });
+  }
+  if (fs.existsSync(indexFile)) {
     app.get('/tarjeta/:id', (req, res, next) => {
       const service = createCardsService(req.app.locals.db, req.app.locals.baseUrl);
       const card = service.get(req.params.id);
